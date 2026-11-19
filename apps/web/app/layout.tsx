@@ -15,7 +15,7 @@ const poppins = Poppins({
 export const metadata: Metadata = {
   metadataBase: new URL("https://transportefwd.pe"),
   title: "Transporte Forwarders | Logística y transporte de carga",
-  description: "Soluciones de transporte y logística para empresas en Perú.",
+  description: "Transporte de carga, contenedores y distribución en Lima, provincias y rutas entre Perú y Bolivia.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -25,12 +25,12 @@ export default function SiteHeader() {
       <Image className="brandLogo brandLogoColor" src={logo} alt="" aria-hidden="true" priority />
     </Link>
     <nav aria-label="Navegación principal">
-      <Link href="/#nosotros">Nosotros</Link><Link href="/#servicios">Servicios</Link><Link href="/#operacion">Operación</Link><Link href="/contacto">Contacto</Link>
+      <Link href="/#nosotros">Nosotros</Link><Link href="/#servicios">Servicios</Link><Link href="/#flota">Flota</Link><Link href="/#cobertura">Cobertura</Link><Link href="/contacto">Contacto</Link>
       <Link className="trackingNav" href="/seguimiento">Seguimiento</Link>
     </nav>
     <div className="headerActions">
       <Link className="trackingMobile" href="/seguimiento">Seguimiento</Link>
-      <a className="portal" href="https://portal.transportefwd.pe">Acceso extranet <span>↗</span></a>
+      <a className="portal" href="https://portal.transportefwd.pe">Acceso extranet</a>
     </div>
   </header></>;
 }

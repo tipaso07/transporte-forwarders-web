@@ -9,15 +9,15 @@ a { color:inherit; text-decoration:none; }
 button, input, textarea { font:inherit; }
 
 .siteHeader { width:100%; height:96px; padding:0 clamp(24px,6vw,96px); display:flex; align-items:center; justify-content:space-between; gap:clamp(16px,2.5vw,32px); color:#fff; background:transparent; border-bottom:1px solid rgba(255,255,255,.22); position:fixed; top:0; z-index:20; transition:height .35s ease,background .35s ease,color .35s ease,box-shadow .35s ease,border-color .35s ease; }
-.siteHeader.isScrolled { height:78px; color:var(--ink); background:rgba(255,255,255,.96); border-color:var(--line); box-shadow:0 8px 28px rgba(15,31,53,.08); backdrop-filter:blur(14px); }
+.siteHeader.isScrolled { height:78px; color:#fff; background:rgba(0,0,61,.98); border-color:rgba(255,255,255,.18); box-shadow:0 8px 28px rgba(0,0,40,.24); backdrop-filter:blur(14px); }
 footer img { width:190px; height:auto; display:block; }
 .siteHeader .brand { width:190px; display:grid; align-items:center; transition:width .35s ease; }
 .siteHeader .brandLogo { width:100%; height:auto; display:block; grid-area:1/1; transition:opacity .3s ease; }
 .siteHeader .brandLogoLight { opacity:1; }
 .siteHeader .brandLogoColor { opacity:0; }
 .siteHeader.isScrolled .brand { width:174px; }
-.siteHeader.isScrolled .brandLogoLight { opacity:0; }
-.siteHeader.isScrolled .brandLogoColor { opacity:1; }
+.siteHeader.isScrolled .brandLogoLight { opacity:1; }
+.siteHeader.isScrolled .brandLogoColor { opacity:0; }
 nav { display:flex; gap:clamp(16px,2.2vw,32px); font-size:13px; font-weight:600; }
 nav a,.trackingNav { position:relative; padding:34px 0; }
 nav a::after,.trackingNav::after { content:""; position:absolute; left:0; right:100%; bottom:25px; height:2px; background:currentColor; transition:.25s ease; }
@@ -28,7 +28,8 @@ nav a:hover::after,.trackingNav:hover::after { right:0; }
 .portal { display:flex; align-items:center; gap:12px; padding:13px 17px; color:#fff; background:var(--blue); border:1px solid var(--blue); border-radius:3px; font-size:12px; font-weight:750; letter-spacing:.02em; transition:.3s ease; }
 .siteHeader.isScrolled .portal { background:var(--navy); border-color:var(--navy); }
 .portal:hover { color:var(--navy); background:#fff; border-color:#fff; }
-.siteHeader.isScrolled .portal:hover { color:#fff; background:var(--blue); border-color:var(--blue); }
+.siteHeader.isScrolled .portal { background:var(--blue); border-color:var(--blue); }
+.siteHeader.isScrolled .portal:hover { color:var(--navy); background:#fff; border-color:#fff; }
 
 .tag { margin:0; color:var(--blue); font-size:11px; font-weight:800; letter-spacing:.18em; }
 h1, h2 { margin:20px 0 26px; color:var(--navy); font-family:var(--font-poppins),Arial,sans-serif; font-weight:700; letter-spacing:-.055em; line-height:.98; }
@@ -137,10 +138,11 @@ input:focus,textarea:focus { border-color:var(--blue); }
 .trackingToast { position:fixed; left:50%; bottom:28px; width:min(540px,calc(100vw - 32px)); padding:15px 18px; color:#fff; text-align:center; background:#15243b; border-left:4px solid var(--blue); border-radius:4px; box-shadow:0 14px 40px rgba(0,0,30,.3); font-size:12px; line-height:1.5; transform:translateX(-50%); animation:toastIn .3s ease both; }
 @keyframes toastIn { from{opacity:0;transform:translate(-50%,12px)} to{opacity:1;transform:translate(-50%,0)} }
 
-footer { padding:65px clamp(30px,10vw,160px) 35px; display:grid; grid-template-columns:1fr auto; gap:42px; color:#fff; background:var(--footer); }
+footer { padding:65px clamp(30px,10vw,160px) 35px; display:grid; grid-template-columns:1fr auto auto; gap:42px; color:#fff; background:var(--footer); }
 footer img { filter:brightness(0) invert(1); }
 footer p { max-width:360px; color:#aebed3; font-size:13px; }
 .footerLinks { display:flex; gap:35px; align-items:start; font-size:12px; }
+.footerContact { display:flex; flex-direction:column; gap:9px; color:#dce7f2; font-size:12px; }
 footer>small { grid-column:1/-1; padding-top:28px; color:#71849e; border-top:1px solid rgba(255,255,255,.12); }
 
 .chatFab { position:fixed; right:26px; bottom:26px; z-index:30; width:62px; height:62px; padding:12px; display:grid; place-items:center; background:#fff; border:0; border-radius:50%; box-shadow:0 12px 32px rgba(0,0,89,.26); cursor:pointer; transition:.2s; }
@@ -212,4 +214,248 @@ footer>small { grid-column:1/-1; padding-top:28px; color:#71849e; border-top:1px
   footer>small { grid-column:1; }
   .chatFab { right:17px; bottom:17px; }
   .chat { right:8px; bottom:8px; width:calc(100vw - 16px); height:calc(100vh - 16px); border-radius:14px; }
+}
+
+/* Home page — institutional redesign */
+[id="nosotros"],[id="servicios"],[id="flota"],[id="cobertura"],[id="cotiza"] { scroll-margin-top:78px; }
+.hero { height:clamp(700px,88vh,860px); min-height:700px; max-height:none; }
+.heroShade { background:linear-gradient(90deg,rgba(0,0,46,.9) 0%,rgba(0,0,60,.66) 44%,rgba(0,0,38,.14) 78%),linear-gradient(0deg,rgba(0,0,30,.4),transparent 60%); }
+.heroContent { width:min(1180px,86vw); padding:110px 0 55px; justify-content:center; }
+.heroContent h1 { max-width:810px; margin:22px 0 24px; font-size:clamp(2.9rem,4.25vw,4.65rem); font-weight:700; letter-spacing:-.04em; line-height:1.06; }
+.heroContent .lead { max-width:610px; font-size:17px; line-height:1.7; }
+.heroActions { margin-top:32px; }
+.heroActions .cta { padding:16px 24px; color:var(--navy); background:#fff; border:1px solid #fff; }
+.heroActions .cta:hover { color:#fff; background:var(--blue); border-color:var(--blue); }
+.heroRail { left:auto; right:7vw; bottom:42px; display:flex; gap:8px; }
+.heroRail button { width:46px; height:24px; padding:0; display:flex; align-items:center; background:transparent; border:0; cursor:pointer; }
+.heroRail button span { width:100%; height:2px; background:rgba(255,255,255,.35); overflow:hidden; position:relative; }
+.heroRail button.active span::after { content:""; position:absolute; inset:0; background:#fff; transform-origin:left; animation:slideProgress 7s linear; }
+
+.capabilityStrip { padding:0 clamp(30px,7vw,110px); display:grid; grid-template-columns:repeat(4,1fr); color:#fff; background:var(--navy); }
+.capabilityStrip p { min-height:128px; margin:0; padding:30px clamp(18px,2.2vw,36px); display:flex; flex-direction:column; justify-content:center; border-right:1px solid rgba(255,255,255,.16); }
+.capabilityStrip p:first-child { border-left:1px solid rgba(255,255,255,.16); }
+.capabilityStrip strong { font-size:17px; font-weight:600; }
+.capabilityStrip span { margin-top:7px; color:#a8bfd7; font-size:12px; }
+
+.about { min-height:auto; padding:clamp(105px,9vw,145px) clamp(30px,10vw,160px); display:grid; grid-template-columns:1.15fr .75fr; align-items:start; gap:12%; color:#fff; background:var(--navy); border:0; }
+.about .tag,.aboutStatement h2 { color:#fff; }
+.about .aboutBody { border-color:rgba(255,255,255,.5); }
+.about .aboutBody p { color:rgba(255,255,255,.78); }
+.about .aboutBody .aboutLead { color:#fff; }
+.about .inlineLink { color:#fff; border-color:var(--blue); }
+.aboutStatement h2 { max-width:720px; margin:24px 0 0; font-size:clamp(2.4rem,3.35vw,3.55rem); line-height:1.12; }
+.aboutBody { padding-top:36px; border-top:2px solid var(--navy); }
+.aboutBody p { margin:0 0 22px; color:var(--muted); font-size:16px; line-height:1.75; }
+.aboutBody .aboutLead { color:var(--navy); font-size:21px; font-weight:600; line-height:1.5; }
+.inlineLink,.serviceList a { width:max-content; padding-bottom:5px; color:var(--navy); border-bottom:1px solid var(--blue); font-size:13px; font-weight:700; }
+
+.services { min-height:auto; padding:clamp(100px,8vw,130px) clamp(30px,10vw,160px); color:#fff; background:var(--navy); }
+.services .tag,.services .serviceDetail { color:#fff!important; }
+.services .sectionHeader h2,.services .serviceList h3 { color:#fff; }
+.services .sectionHeader>p,.services .serviceList article>p { color:rgba(255,255,255,.82); }
+.services .serviceList { border-color:rgba(255,255,255,.62); }
+.services .serviceList article { border-color:rgba(255,255,255,.3); }
+.services .serviceList a { color:#fff; border-color:#fff; }
+.sectionHeader { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(260px,.55fr); align-items:end; gap:12%; }
+.sectionHeader h2 { max-width:800px; margin:22px 0 0; font-size:clamp(2.35rem,3.25vw,3.5rem); line-height:1.12; }
+.sectionHeader>p { margin:0 0 7px; color:var(--muted); font-size:16px; line-height:1.75; }
+.serviceList { margin-top:68px; border-top:1px solid #aebdcd; }
+.serviceList article { min-height:190px; padding:34px 0; display:grid; grid-template-columns:240px minmax(260px,.8fr) minmax(300px,1.15fr) 160px; align-items:center; gap:35px; border-bottom:1px solid #cbd6e0; }
+.serviceDetail { margin:0; color:var(--blue)!important; font-size:12px!important; font-weight:700; letter-spacing:.035em; text-transform:uppercase; }
+.serviceList h3 { margin:0; color:var(--navy); font-size:24px; font-weight:600; line-height:1.3; }
+.serviceList article>p { margin:0; color:var(--muted); font-size:14px; line-height:1.7; }
+.serviceList a { justify-self:end; }
+
+.fleet { padding:clamp(100px,8vw,130px) clamp(30px,7vw,110px); color:#fff; background:var(--navy); }
+.fleet .tag,.fleet .sectionHeader h2 { color:#fff; }
+.fleet .sectionHeader>p { color:rgba(255,255,255,.78); }
+.fleetHeader { padding:0 clamp(0px,3vw,50px); }
+.fleetGrid { margin-top:70px; display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+.fleetCard { overflow:hidden; background:#fff; border:1px solid #d5e0e9; transition:transform .25s ease,box-shadow .25s ease; }
+.fleetCard:hover { transform:translateY(-5px); box-shadow:0 20px 45px rgba(10,38,70,.1); }
+.vehiclePhoto { aspect-ratio:1.65; background:linear-gradient(145deg,#cbd5dc 0%,#e1e7eb 58%,#cfd9df 100%); border-bottom:1px solid #bcc9d2; }
+.fleetInfo { padding:28px 30px 30px; }
+.fleetInfo>p { margin:0 0 7px; color:var(--blue); font-size:11px; font-weight:700; text-transform:uppercase; }
+.fleetInfo h3 { min-height:59px; margin:0 0 24px; color:var(--navy); font-size:23px; font-weight:600; line-height:1.3; }
+.fleetInfo dl { margin:0; padding-top:18px; display:grid; grid-template-columns:1fr 1fr; border-top:1px solid #dce5ed; }
+.fleetInfo dl div+div { padding-left:20px; border-left:1px solid #dce5ed; }
+.fleetInfo dt { color:#718094; font-size:10px; text-transform:uppercase; }
+.fleetInfo dd { margin:5px 0 0; color:var(--navy); font-size:18px; font-weight:650; }
+
+.coverage { min-height:670px; padding:clamp(95px,8vw,130px) clamp(30px,10vw,160px); display:grid; grid-template-columns:.82fr 1.18fr; align-items:center; gap:10%; color:#fff; background:var(--navy); overflow:hidden; }
+.coverage .tag { color:#83cef8; }
+.coverage h2 { max-width:590px; margin:22px 0 28px; color:#fff; font-size:clamp(2.4rem,3.4vw,3.65rem); line-height:1.12; }
+.coverageCopy>p:not(.tag) { max-width:590px; color:#bdcde0; font-size:16px; line-height:1.75; }
+.ctaLight { margin-top:24px; color:var(--navy); background:#fff; }
+.ctaLight:hover { color:#fff; background:var(--blue); }
+.coveragePhoto { min-height:410px; background:linear-gradient(145deg,#e8edf1 0%,#f8fafb 58%,#e9eef2 100%); border:1px solid rgba(255,255,255,.24); }
+
+.strengths { padding:clamp(100px,8vw,130px) clamp(30px,10vw,160px); display:grid; grid-template-columns:.8fr 1.2fr; gap:12%; color:#fff; background:var(--navy); }
+.strengths .tag,.strengthsIntro h2,.strengthsList h3 { color:#fff; }
+.strengthsList { border-color:rgba(255,255,255,.62); }
+.strengthsList article { border-color:rgba(255,255,255,.3); }
+.strengthsList p { color:rgba(255,255,255,.82); }
+.strengthsIntro h2 { margin:22px 0 0; font-size:clamp(2.35rem,3.2vw,3.45rem); line-height:1.12; }
+.strengthsList { border-top:1px solid #aebdcd; }
+.strengthsList article { padding:26px 0; display:grid; grid-template-columns:.65fr 1fr; gap:35px; border-bottom:1px solid #d2dce5; }
+.strengthsList h3 { margin:0; color:var(--navy); font-size:17px; font-weight:600; }
+.strengthsList p { margin:0; color:var(--muted); font-size:14px; line-height:1.65; }
+
+.quote { min-height:680px; color:#fff; background:var(--navy); }
+.quote .tag,.quote h2 { color:#fff; }
+.quote>div>p:last-child { color:rgba(255,255,255,.78); }
+.quote form label { color:rgba(255,255,255,.82); }
+.quote input,.quote textarea { color:#fff; border-color:rgba(255,255,255,.5); }
+.quote input::placeholder,.quote textarea::placeholder { color:rgba(255,255,255,.5); }
+.quote form>button { color:var(--navy); background:#fff; }
+.quote form>small { color:rgba(255,255,255,.58); }
+.quote h2 { font-size:clamp(2.35rem,3.25vw,3.5rem); line-height:1.12; }
+.quote form>button { padding:16px 24px; }
+
+@media (max-width:1100px) {
+  .siteHeader { padding-left:35px; padding-right:35px; }
+  nav { gap:18px; }
+  .serviceList article { grid-template-columns:170px 1fr 1.2fr; }
+  .serviceList a { grid-column:2; justify-self:start; }
+  .fleetGrid { grid-template-columns:repeat(2,1fr); }
+}
+
+@media (max-width:900px) {
+  .capabilityStrip { grid-template-columns:repeat(2,1fr); }
+  .about,.coverage,.strengths { grid-template-columns:1fr; gap:55px; }
+  .sectionHeader { grid-template-columns:1fr; gap:28px; }
+  .sectionHeader>p { max-width:650px; }
+  .serviceList article { grid-template-columns:1fr 1.4fr; gap:18px 30px; }
+  .serviceList article>p:not(.serviceDetail) { grid-column:2; }
+  .serviceList a { grid-column:2; }
+  footer { grid-template-columns:1fr 1fr; }
+  .footerLinks { grid-column:1/-1; }
+}
+
+@media (max-width:620px) {
+  .hero { height:760px; min-height:760px; }
+  .heroContent { width:auto; padding:90px 24px 120px; }
+  .heroContent h1 { font-size:clamp(2.55rem,11vw,3.6rem); line-height:1.05; }
+  .heroContent .lead { font-size:15px; }
+  .heroRail { right:24px; bottom:28px; }
+  .heroRail button { width:30px; }
+  .capabilityStrip { padding:0 20px; }
+  .capabilityStrip p { min-height:105px; padding:22px 12px; }
+  .capabilityStrip strong { font-size:14px; }
+  .capabilityStrip span { font-size:10px; }
+  .about,.services,.fleet,.coverage,.strengths { padding:78px 24px; }
+  .aboutStatement h2,.sectionHeader h2,.coverage h2,.strengthsIntro h2,.quote h2 { font-size:clamp(2.3rem,10vw,3.1rem); }
+  .aboutBody { padding-top:28px; }
+  .serviceList { margin-top:45px; }
+  .serviceList article { padding:30px 0; display:block; }
+  .serviceList h3 { margin:10px 0 15px; }
+  .serviceList article>p { margin-bottom:20px; }
+  .fleetGrid { margin-top:45px; grid-template-columns:1fr; }
+  .fleetInfo h3 { min-height:auto; }
+  .coverage { min-height:auto; }
+  .coveragePhoto { min-height:300px; }
+  .strengthsList article { grid-template-columns:1fr; gap:9px; }
+  footer { grid-template-columns:1fr; }
+  .footerContact,.footerLinks { grid-column:1; }
+}
+
+/* Refined content hierarchy */
+.capabilityStrip {
+  width:min(1180px,calc(100% - 48px));
+  margin:-42px auto 0;
+  padding:0;
+  position:relative;
+  z-index:5;
+  color:#fff;
+  background:var(--navy);
+  box-shadow:0 18px 50px rgba(0,0,55,.16);
+}
+.capabilityStrip p { min-height:116px; padding:25px 28px; border-color:rgba(255,255,255,.18); }
+.capabilityStrip p:first-child { border-color:rgba(255,255,255,.18); }
+.capabilityStrip strong { color:#fff; font-size:16px; }
+.capabilityStrip span { color:#8fd5ff; }
+
+.about { padding-top:clamp(120px,10vw,160px); color:var(--ink); background:#f4f9fc; }
+.about .tag { color:var(--blue); }
+.aboutStatement h2 { color:var(--navy); }
+.about .aboutBody { border-color:var(--navy); }
+.about .aboutBody p { color:var(--muted); }
+.about .aboutBody .aboutLead { color:var(--navy); }
+.about .inlineLink { color:var(--navy); border-color:var(--blue); }
+
+.services { color:var(--ink); background:#fff; }
+.services .tag,.services .serviceDetail { color:var(--blue)!important; }
+.services .sectionHeader h2,.services .serviceList h3 { color:var(--navy); }
+.services .sectionHeader>p,.services .serviceList article>p { color:var(--muted); }
+.services .serviceList { margin-top:58px; display:grid; grid-template-columns:repeat(2,1fr); border-top:1px solid #aebdcd; border-left:1px solid #d5e0e9; }
+.services .serviceList article { min-height:250px; padding:34px 38px; display:flex; flex-direction:column; align-items:flex-start; gap:0; border-right:1px solid #d5e0e9; border-bottom:1px solid #d5e0e9; }
+.services .serviceList h3 { margin:16px 0 14px; font-size:22px; }
+.services .serviceList article>p:not(.serviceDetail) { max-width:520px; margin:0 0 24px; }
+.services .serviceList a { margin-top:auto; color:var(--navy); border-color:var(--blue); }
+
+.fleet { padding-top:clamp(90px,7vw,112px); padding-bottom:clamp(90px,7vw,112px); color:#fff; background:var(--navy); }
+.fleetHeader { padding:0; grid-template-columns:minmax(0,1.25fr) auto; gap:60px; }
+.fleet .tag { color:#8fd5ff; }
+.fleet .sectionHeader h2 { max-width:680px; color:#fff; font-size:clamp(2.2rem,3vw,3.2rem); }
+.fleet .fleetRange { align-self:end; margin-bottom:6px; color:#c4d5e6; font-size:14px; white-space:nowrap; }
+.fleetGrid { margin-top:48px; gap:16px; }
+.fleetCard { border:0; box-shadow:none; }
+.fleetCard:hover { transform:translateY(-3px); box-shadow:0 15px 34px rgba(0,0,25,.22); }
+.vehiclePhoto { aspect-ratio:2.15; }
+.fleetInfo { padding:21px 24px 23px; }
+.fleetInfo>p { margin-bottom:5px; }
+.fleetInfo h3 { min-height:auto; margin-bottom:17px; font-size:19px; }
+.fleetInfo dl { padding-top:14px; }
+.fleetInfo dd { font-size:16px; }
+
+.coverage { min-height:590px; background:#eaf5fb; color:var(--ink); }
+.coverage .tag { color:var(--blue); }
+.coverage h2 { color:var(--navy); }
+.coverageCopy>p:not(.tag) { color:var(--muted); }
+.coverage .ctaLight { color:#fff; background:var(--navy); }
+.coverage .ctaLight:hover { background:var(--blue); }
+.coveragePhoto { min-height:360px; border:1px solid #bdcbd4; background:linear-gradient(145deg,#c8d3da 0%,#e1e7eb 58%,#ccd7de 100%); }
+
+.strengths { padding:0; display:grid; grid-template-columns:.78fr 1.22fr; gap:0; color:var(--ink); background:#fff; }
+.strengthsIntro { padding:clamp(75px,7vw,110px) clamp(30px,6vw,96px) clamp(75px,7vw,110px) clamp(30px,10vw,160px); display:flex; flex-direction:column; justify-content:center; background:var(--blue); }
+.strengths .tag { color:#fff; }
+.strengthsIntro h2 { color:#fff; }
+.strengthsList { padding:clamp(65px,6vw,95px) clamp(30px,10vw,160px) clamp(65px,6vw,95px) clamp(30px,6vw,96px); display:grid; grid-template-columns:repeat(2,1fr); border:0; }
+.strengthsList article { min-height:160px; padding:28px; display:block; border:0; border-bottom:1px solid #d7e2ea; }
+.strengthsList article:nth-child(odd) { border-right:1px solid #d7e2ea; }
+.strengthsList article:nth-child(n+3) { border-bottom:0; }
+.strengthsList h3 { margin-bottom:13px; color:var(--navy); font-size:17px; }
+.strengthsList p { color:var(--muted); }
+
+.quote { color:var(--ink); background:#fff; }
+.quote .tag { color:var(--blue); }
+.quote h2 { color:var(--navy); }
+.quote>div>p:last-child { color:var(--muted); }
+.quote form label { color:#536276; }
+.quote input,.quote textarea { color:var(--ink); border-color:#aebdcd; }
+.quote input::placeholder,.quote textarea::placeholder { color:#8795a6; }
+.quote form>button { color:#fff; background:var(--navy); }
+.quote form>small { color:#7e8a9a; }
+
+@media (max-width:900px) {
+  .services .serviceList { grid-template-columns:1fr; }
+  .services .serviceList article { min-height:220px; }
+  .strengths { grid-template-columns:1fr; }
+  .strengthsIntro { padding:75px 30px; }
+  .strengthsList { padding:45px 30px; }
+}
+
+@media (max-width:620px) {
+  .capabilityStrip { width:calc(100% - 32px); margin-top:-30px; grid-template-columns:1fr 1fr; }
+  .capabilityStrip p { min-height:94px; padding:18px 14px; }
+  .about { padding-top:100px; }
+  .services .serviceList { margin-top:38px; border-left:0; }
+  .services .serviceList article { min-height:auto; padding:28px 0; border-right:0; }
+  .fleetHeader { grid-template-columns:1fr; gap:18px; }
+  .fleet .fleetRange { justify-self:start; white-space:normal; }
+  .fleetGrid { margin-top:35px; }
+  .vehiclePhoto { aspect-ratio:2; }
+  .strengthsList { grid-template-columns:1fr; padding:35px 24px; }
+  .strengthsList article,.strengthsList article:nth-child(odd),.strengthsList article:nth-child(n+3) { min-height:auto; padding:24px 0; border-right:0; border-bottom:1px solid #d7e2ea; }
+  .strengthsList article:last-child { border-bottom:0; }
 }

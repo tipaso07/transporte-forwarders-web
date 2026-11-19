@@ -14,9 +14,9 @@ const branches: Record<BranchKey, Choice[]> = {
   start: [
     { label: "Servicios de transporte", reply: "Coordinamos soluciones de transporte terrestre y distribución según el tipo de carga, la ruta y los requerimientos de cada operación.", next: "services" },
     { label: "Solicitar una cotización", reply: "Para preparar una cotización necesitamos conocer el origen, destino, tipo de carga, peso o dimensiones y la fecha estimada de recojo.", next: "quote" },
-    { label: "Cobertura y rutas", reply: "Atendemos operaciones urbanas e interprovinciales. La disponibilidad se confirma de acuerdo con la ruta, el vehículo y la fecha solicitada.", next: "coverage" },
+    { label: "Cobertura y rutas", reply: "Atendemos operaciones en Lima y provincias, además de transporte terrestre internacional entre Perú y Bolivia para carga FCL y LCL.", next: "coverage" },
     { label: "Seguimiento de carga", reply: "El seguimiento se coordina durante la operación y la evidencia de entrega se comparte por los canales definidos con el cliente.", next: "tracking" },
-    { label: "Flota y capacidades", reply: "Asignamos la unidad de acuerdo con las características de la carga. La información oficial de la flota se añadirá cuando sea validada por la empresa.", next: "fleet" },
+    { label: "Flota y capacidades", reply: "Contamos con unidades para capacidades aproximadas desde 2 hasta 17,6 toneladas. La asignación depende del peso, volumen, ruta y condiciones de la carga.", next: "fleet" },
     { label: "Horarios de atención", reply: "El horario comercial y los canales oficiales están pendientes de confirmación. Las operaciones en curso cuentan con coordinación directa.", next: "hours" },
   ],
   services: [
@@ -31,7 +31,8 @@ const branches: Record<BranchKey, Choice[]> = {
     { label: "Volver al menú principal", reply: "Perfecto. También puedo ayudarte con estos temas:", next: "start" },
   ],
   coverage: [
-    { label: "Rutas nacionales", reply: "La atención interprovincial se valida para cada origen y destino. Próximamente publicaremos el mapa de cobertura confirmado.", next: "coverage" },
+    { label: "Rutas nacionales", reply: "Brindamos servicios en Lima y provincias. Cada ruta se confirma según la disponibilidad, el tipo de unidad y las condiciones del servicio.", next: "coverage" },
+    { label: "Rutas internacionales", reply: "Atendemos transporte terrestre entre Perú y Bolivia en modalidad de carga completa FCL y carga consolidada o suelta LCL.", next: "coverage" },
     { label: "Operación urbana", reply: "La distribución urbana se programa de acuerdo con ventanas horarias, accesos, número de puntos y tipo de unidad requerida.", next: "coverage" },
     { label: "Volver al menú principal", reply: "¿Qué otra consulta deseas realizar?", next: "start" },
   ],
@@ -42,6 +43,7 @@ const branches: Record<BranchKey, Choice[]> = {
   ],
   fleet: [
     { label: "¿Cómo asignan una unidad?", reply: "Se evalúan peso, volumen, tipo de carga, ruta, restricciones de acceso y condiciones de seguridad antes de confirmar la unidad.", next: "fleet" },
+    { label: "¿Qué unidades tienen?", reply: "La flota informada incluye Chevrolet FVR32ML, Foton Aumark, Hino Dutro, Hino FC, Volkswagen 24.250E y Hyundai H100 Truck.", next: "fleet" },
     { label: "Volver al menú principal", reply: "¿Deseas consultar otro tema?", next: "start" },
   ],
   hours: [{ label: "Volver al menú principal", reply: "Con gusto. Estas son las consultas disponibles:", next: "start" }],
