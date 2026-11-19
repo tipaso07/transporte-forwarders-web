@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   description: "Soluciones de transporte y logística para empresas en Perú.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
       lang="es"

@@ -1,6 +1,6 @@
 @import "tailwindcss";
+@import "@transportefwd/ui/tokens.css";
 
-:root { --navy:#000059; --blue:#329ad6; --ink:#14213a; --muted:#5d6c80; --ice:#f3f8fc; --line:#dce5ed; }
 * { box-sizing:border-box; }
 html { scroll-behavior:smooth; }
 body { margin:0; color:var(--ink); background:#fff; font-family:var(--font-poppins),Arial,sans-serif; font-size:16px; }
@@ -137,7 +137,7 @@ input:focus,textarea:focus { border-color:var(--blue); }
 .trackingToast { position:fixed; left:50%; bottom:28px; width:min(540px,calc(100vw - 32px)); padding:15px 18px; color:#fff; text-align:center; background:#15243b; border-left:4px solid var(--blue); border-radius:4px; box-shadow:0 14px 40px rgba(0,0,30,.3); font-size:12px; line-height:1.5; transform:translateX(-50%); animation:toastIn .3s ease both; }
 @keyframes toastIn { from{opacity:0;transform:translate(-50%,12px)} to{opacity:1;transform:translate(-50%,0)} }
 
-footer { padding:65px clamp(30px,10vw,160px) 35px; display:grid; grid-template-columns:1fr auto; gap:42px; color:#fff; background:#00003d; }
+footer { padding:65px clamp(30px,10vw,160px) 35px; display:grid; grid-template-columns:1fr auto; gap:42px; color:#fff; background:var(--footer); }
 footer img { filter:brightness(0) invert(1); }
 footer p { max-width:360px; color:#aebed3; font-size:13px; }
 .footerLinks { display:flex; gap:35px; align-items:start; font-size:12px; }

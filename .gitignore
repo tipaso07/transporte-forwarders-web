@@ -14,11 +14,13 @@
 /coverage
 
 # next.js
-/.next/
-/out/
+**/.next/
+**/out/
 
 # production
-/build
+**/build
+**/bin/
+**/obj/
 
 # misc
 .DS_Store
@@ -34,7 +36,7 @@ yarn-error.log*
 .env*
 
 # vercel
-.vercel
+**/.vercel
 
 # typescript
 *.tsbuildinfo
