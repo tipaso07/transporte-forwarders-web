@@ -11,6 +11,8 @@ export default function SiteHeader() {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = () => setMenuOpen(false);
 
   useEffect(() => {
     const updateHeader = () => setScrolled(!isHome || window.scrollY > 36);
@@ -18,6 +20,18 @@ export default function SiteHeader() {
     window.addEventListener("scroll", updateHeader, { passive: true });
     return () => window.removeEventListener("scroll", updateHeader);
   }, [isHome]);
+
+  useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [menuOpen]);
 
   return <><header className={scrolled ? "siteHeader isScrolled" : "siteHeader"}>
     <Link className="brand" href="/" aria-label="Ir al inicio">
@@ -32,5 +46,19 @@ export default function SiteHeader() {
       <Link className="trackingMobile" href="/seguimiento">Seguimiento</Link>
       <a className="portal" href="https://portal.transportefwd.pe">Acceso extranet</a>
     </div>
-  </header></>;
+    <button className="menuToggle" type="button" onClick={() => setMenuOpen(true)} aria-label="Abrir menú" aria-expanded={menuOpen} aria-controls="mobile-menu"><span/><span/><span/></button>
+  </header>
+  <button className={`menuBackdrop ${menuOpen ? "isOpen" : ""}`} type="button" onClick={() => setMenuOpen(false)} aria-label="Cerrar menú" tabIndex={menuOpen ? 0 : -1}/>
+  <aside className={`mobileMenu ${menuOpen ? "isOpen" : ""}`} id="mobile-menu" aria-hidden={!menuOpen}>
+    <div className="mobileMenuHead"><span>Menú</span><button type="button" onClick={() => setMenuOpen(false)} aria-label="Cerrar menú">×</button></div>
+    <div className="mobileNav">
+      <Link href="/#nosotros" onClick={closeMenu}>Nosotros</Link>
+      <Link href="/#servicios" onClick={closeMenu}>Servicios</Link>
+      <Link href="/#flota" onClick={closeMenu}>Flota</Link>
+      <Link href="/#cobertura" onClick={closeMenu}>Cobertura</Link>
+      <Link href="/contacto" onClick={closeMenu}>Contacto</Link>
+      <Link href="/seguimiento" onClick={closeMenu}>Seguimiento</Link>
+    </div>
+    <a className="mobilePortal" href="https://portal.transportefwd.pe">Acceso extranet</a>
+  </aside></>;
 }
