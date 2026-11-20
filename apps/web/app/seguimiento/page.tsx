@@ -12,8 +12,7 @@ export default function TrackingPage() {
     <main className="trackingPage">
       <section className="trackingSection">
         <div className="trackingCopy">
-          <p className="tag">CONSULTA DE PEDIDOS</p>
-          <h1>Seguimiento<br/><em>de carga.</em></h1>
+          <h1>Seguimiento de carga</h1>
           <p>Ingresa los datos asignados a tu pedido para consultar su estado.</p>
         </div>
         <div className="trackingPanel">

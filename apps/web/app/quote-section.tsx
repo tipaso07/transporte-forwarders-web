@@ -6,8 +6,7 @@ export default function QuoteSection({ page = false }: QuoteSectionProps) {
   return (
     <section className={`quote${page ? " quotePage" : ""}`} id="cotiza">
       <div>
-        <p className="tag">COTIZACIONES</p>
-        <h2>{page ? "Hablemos de tu próxima operación." : "Solicita una cotización para tu carga."}</h2>
+        <h2>{page ? "Hablemos de tu próxima operación." : "Cotiza tu servicio."}</h2>
         <p>Compártenos los datos principales del servicio para que el equipo comercial pueda evaluar tu requerimiento.</p>
       </div>
       <form>
