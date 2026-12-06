@@ -684,12 +684,45 @@ footer .footerBrand p { max-width: 290px; margin: 0; font-size: 13px; }
 .footerLinks { min-width: 0; display: flex; flex-wrap: nowrap; align-items: center; gap: clamp(16px,1.7vw,28px); white-space: nowrap; }
 footer > small { display: block; margin-top: 22px; padding-top: 14px; }
 
+/* Final sequence: institutional context, method, then a decisive commercial close. */
+.strengths { background: #eaf5fc; }
+.strengthsIntro { border-right-color: #bddced; }
+.strengthsList article { border-color: #bddced; }
+
+.quote:not(.quotePage) {
+  grid-template-columns: minmax(260px, .78fr) minmax(420px, 1.02fr);
+  gap: clamp(46px, 8vw, 140px);
+  padding-top: clamp(64px, 5.5vw, 84px);
+  padding-bottom: clamp(64px, 5.5vw, 84px);
+  color: #fff;
+  background: var(--navy);
+}
+.quote:not(.quotePage) h2 { color: #fff; }
+.quote:not(.quotePage) > div > p:last-child { color: rgba(255,255,255,.8); }
+.quote:not(.quotePage) form {
+  padding: clamp(28px, 3.5vw, 46px);
+  background: #fff;
+}
+.quote:not(.quotePage) form label { color: #536276; }
+.quote:not(.quotePage) input,
+.quote:not(.quotePage) textarea { color: var(--ink); border-color: #aebdcd; }
+.quote:not(.quotePage) input::placeholder,
+.quote:not(.quotePage) textarea::placeholder { color: #8795a6; }
+.quote:not(.quotePage) form > button { color: #fff; background: var(--blue); }
+.quote:not(.quotePage) form > button:hover { color: var(--navy); background: #fff; outline: 1px solid var(--blue); }
+
+footer {
+  background: #00003d;
+  border-top: 1px solid rgba(50,154,214,.48);
+}
+
 @media (max-width:900px) {
   .siteHeader { padding-left: 28px; padding-right: 28px; }
   nav { display: none; }
   .menuToggle { width: 44px; height: 44px; display: grid; place-content: center; gap: 5px; padding: 0; color: #fff; background: transparent; border: 0; cursor: pointer; }
   .menuToggle span { width: 22px; height: 2px; display: block; background: currentColor; }
   .services .serviceList article.serviceCard, .serviceCardContent { min-height: 290px; }
+  .quote:not(.quotePage) { grid-template-columns: 1fr; gap: 38px; }
 }
 
 @media (max-width:620px) {
@@ -717,6 +750,7 @@ footer > small { display: block; margin-top: 22px; padding-top: 14px; }
   .strengthsList { padding: 24px; }
   .strengthsList article { padding: 24px 0; }
   .quote form { grid-template-columns: 1fr; gap: 18px; }
+  .quote:not(.quotePage) form { padding: 26px 22px; }
   .quote form label:nth-child(3), .quote form label:nth-child(4) { grid-column: auto; }
   .quote form > button { width: 100%; justify-content: center; }
   footer { padding: 30px 24px 16px; }
@@ -727,4 +761,309 @@ footer > small { display: block; margin-top: 22px; padding-top: 14px; }
   footer .footerBrand p { margin-top: 14px; }
   .footerContact { min-width: 0; }
   .footerLinks { flex-wrap: wrap; gap: 8px 18px; white-space: normal; }
+}
+
+/* Final local refinement: fewer sections, consistent axes and shared page treatment. */
+.heroContent {
+  width: min(1200px, calc(100% - 2 * clamp(48px, 7vw, 160px)));
+  margin-left: clamp(48px, 7vw, 160px);
+  margin-right: auto;
+}
+.siteHeader .brand { transform: translateY(4px); }
+
+.contactPage { padding-top: 76px; background: var(--surface); }
+.quote.quotePage {
+  min-height: 0;
+  padding-top: clamp(72px, 7vw, 104px);
+  padding-bottom: clamp(72px, 7vw, 104px);
+  color: var(--ink);
+  background: var(--surface-soft);
+}
+.quote.quotePage h2 { color: var(--navy); }
+.quote.quotePage > div > p:last-child { color: var(--muted); }
+.quote.quotePage form { padding: clamp(28px, 3.5vw, 46px); background: #fff; }
+.quote.quotePage form label { color: #536276; }
+.quote.quotePage input,
+.quote.quotePage textarea { color: var(--ink); border-color: #aebdcd; }
+.quote.quotePage input::placeholder,
+.quote.quotePage textarea::placeholder { color: #8795a6; }
+.quote.quotePage form > button { color: #fff; background: var(--blue); }
+
+.footerLogoCrop { width: 200px; height: 60px; }
+footer .footerBrand .footerLogoCrop img { width: 200px; transform: translateY(-94px); }
+
+.chatFab {
+  padding: 13px;
+  background: var(--navy);
+  border: 2px solid var(--blue);
+  box-shadow: 0 12px 28px rgba(0,0,89,.32);
+}
+.chatFab img { filter: brightness(0) invert(1); }
+
+@media (max-width:620px) {
+  .siteHeader .brand, .siteHeader.isScrolled .brand { transform: translateY(2px); }
+  .heroContent { width: 100%; margin: 0; }
+  .footerLogoCrop { width: 180px; height: 54px; }
+  footer .footerBrand .footerLogoCrop img { width: 180px; transform: translateY(-85px); }
+}
+
+/* With the repeated methodology block removed, the commercial close returns to white. */
+.quote:not(.quotePage) {
+  color: var(--ink);
+  background: var(--surface-soft);
+}
+.quote:not(.quotePage) h2 { color: var(--navy); }
+.quote:not(.quotePage) > div > p:last-child { color: var(--muted); }
+.quote:not(.quotePage) form { padding: 0; background: transparent; }
+.quote:not(.quotePage) form label { color: #536276; }
+.quote:not(.quotePage) input,
+.quote:not(.quotePage) textarea { color: var(--ink); border-color: #aebdcd; }
+.quote:not(.quotePage) input::placeholder,
+.quote:not(.quotePage) textarea::placeholder { color: #8795a6; }
+.quote:not(.quotePage) form > button { color: #fff; background: var(--navy); }
+.quote:not(.quotePage) form > button:hover { color: #fff; background: var(--blue); outline: 0; }
+
+/* One restrained Fibonacci scale: the hero owns the largest step. */
+:root {
+  --type-13: 0.8125rem;
+  --type-16: 1rem;
+  --type-21: 1.3125rem;
+  --type-34: 2.125rem;
+  --type-55: 3.4375rem;
+}
+
+body { font-size: var(--type-16); }
+nav, .trackingNav, .portal, .tag, .slideCount, .fleetCarouselControls > span,
+.capabilityStrip span, footer > small { font-size: var(--type-13); }
+
+.heroContent h1 {
+  max-width: 760px;
+  font-size: clamp(var(--type-34), 4.25vw, var(--type-55));
+  line-height: 1.03;
+  letter-spacing: -.048em;
+}
+
+.services .sectionHeader h2,
+.coverage h2,
+.fleet .sectionHeader h2,
+.aboutStatement h2,
+.quote h2,
+.trackingCopy h1 {
+  font-size: clamp(var(--type-21), 2.75vw, var(--type-34));
+  line-height: 1.12;
+  letter-spacing: -.04em;
+}
+
+.services .serviceList .serviceCard h3,
+.fleetInfo h3,
+.aboutBody .aboutLead,
+.trackingPanel h2 {
+  font-size: var(--type-21);
+  line-height: 1.28;
+}
+
+.lead,
+.coverageCopy > p:not(.tag),
+.sectionIntro > p:last-child,
+.quote > div > p:last-child,
+.trackingCopy > p:last-child,
+.footerBrand p { font-size: var(--type-16); }
+
+.coverageFacts span,
+.fleetInfo dt,
+.fleetInfo dd,
+.footerContact,
+.footerLinks,
+.quote form label { font-size: var(--type-13); }
+
+/* Descriptive copy remains comfortably readable; the small step is reserved for metadata. */
+.services .serviceList .serviceCard p,
+.aboutBody p { font-size: var(--type-16); }
+
+@media (max-width:620px) {
+  .heroContent h1 { font-size: var(--type-34); }
+  .services .sectionHeader h2,
+  .coverage h2,
+  .fleet .sectionHeader h2,
+  .aboutStatement h2,
+  .quote h2,
+  .trackingCopy h1 { font-size: var(--type-21); }
+}
+
+/* One white canvas. Coverage is differentiated by its operational data panel, not a second near-white. */
+.coverage {
+  align-items: stretch;
+  background: var(--surface);
+  border-top: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.coverageCopy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(12px, 2vw, 28px) 0;
+}
+
+.coverageFacts {
+  display: grid;
+  align-content: center;
+  padding: 0 clamp(28px, 3.5vw, 52px);
+  color: #fff;
+  background: var(--navy);
+  border-top: 0;
+}
+
+.coverageFacts article {
+  min-height: 0;
+  padding: clamp(22px, 2.2vw, 30px) 0;
+  border-bottom-color: rgba(255,255,255,.22);
+}
+
+.coverageFacts strong { color: #fff; font-size: var(--type-21); }
+.coverageFacts span { color: #b9e0f8; font-size: var(--type-13); }
+
+.quote:not(.quotePage) {
+  background: var(--surface);
+  border-top: 1px solid var(--line-soft);
+}
+
+@media (max-width:900px) {
+  .coverageCopy { padding: 0; }
+  .coverageFacts { min-height: auto; padding: 0 28px; }
+}
+
+@media (max-width:620px) {
+  .coverageFacts { padding: 0 24px; }
+  .coverageFacts strong { font-size: var(--type-21); }
+}
+
+/* Coverage uses a real route image instead of a second information panel. */
+.coverage {
+  grid-template-columns: minmax(0, .78fr) minmax(420px, 1.12fr);
+  gap: clamp(52px, 8vw, 148px);
+}
+
+.coverageCopy > p:not(.tag) { max-width: 470px; }
+.coverageLink {
+  width: max-content;
+  min-height: 44px;
+  margin-top: 26px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--navy);
+  border-bottom: 1px solid var(--blue);
+  font-size: var(--type-16);
+  font-weight: 700;
+}
+.coverageLink:hover { color: var(--blue); }
+
+.coverageVisual {
+  min-height: 360px;
+  margin: 0;
+  position: relative;
+  overflow: hidden;
+  background: #dce6ee;
+}
+.coverageVisual::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(0,0,89,.18), rgba(0,0,89,.04));
+}
+.coverageVisual img { object-fit: cover; }
+
+/* Contacto intentionally uses the same quote composition as the homepage. */
+.quote.quotePage {
+  color: var(--ink);
+  background: var(--surface);
+  border-top: 1px solid var(--line-soft);
+}
+.quote.quotePage form { padding: 0; background: transparent; }
+
+@media (max-width:900px) {
+  .coverage { grid-template-columns: 1fr; gap: 34px; }
+  .coverageVisual { min-height: 300px; }
+}
+
+@media (max-width:620px) {
+  .coverageVisual { min-height: 245px; }
+  .coverageLink { margin-top: 20px; font-size: var(--type-16); }
+}
+
+/* Page rhythm: white services/coverage, navy fleet/about, then a white commercial close. */
+html, body { min-height: 100%; }
+body { background: var(--footer); }
+main { background: var(--surface); }
+
+.about {
+  color: #fff;
+  background: var(--navy);
+  border-top: 1px solid rgba(255,255,255,.16);
+}
+.aboutStatement h2 { color: #fff; }
+.about .aboutBody { border-top-color: rgba(255,255,255,.45); }
+.about .aboutBody .aboutLead { color: #fff; }
+.about .aboutBody p { color: rgba(255,255,255,.78); }
+.about .inlineLink { color: #fff; border-bottom-color: var(--blue); }
+
+.quote:not(.quotePage),
+.contactPage { background: var(--surface); }
+
+/* Contact grows to the viewport; the footer retains its natural compact height. */
+.contactPage { flex: 1 0 auto; display: flex; }
+.quote.quotePage { flex: 1 0 auto; }
+
+/* The brochure's proposition is enough on its own: no decorative rule or duplicate CTA. */
+.about .aboutBody { padding-top: 0; border-top: 0; }
+.about .aboutBody p:last-child { margin-bottom: 0; }
+.about { border-top: 0; }
+
+/* The institutional message and photograph share one continuous navy canvas. */
+.about {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  overflow: hidden;
+  align-items: center;
+  padding-top: clamp(96px, 9vw, 144px);
+  padding-bottom: clamp(96px, 9vw, 144px);
+}
+.aboutCopy { position: relative; z-index: 1; max-width: 570px; }
+.aboutStatement h2 { margin: 0; }
+.about .aboutBody { margin-top: 26px; }
+.about .aboutBody p { max-width: 500px; font-size: clamp(1rem, 1.2vw, 1.125rem); line-height: 1.62; }
+.aboutTeamVisual {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 41%;
+  overflow: hidden;
+  margin: 0;
+  background: var(--navy);
+}
+.aboutTeamVisual::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--navy) 0%, rgba(0,0,89,.88) 18%, rgba(0,0,89,.24) 61%, rgba(0,0,89,.08) 100%);
+}
+.aboutTeamVisual img { object-fit: cover; object-position: center; }
+
+/* Functional text stays readable at every breakpoint. */
+.trackingForm label { font-size: var(--type-13); }
+.passwordField button { font-size: 12px; }
+.fieldError,
+.trackingSecurity { font-size: 12px; }
+.trackingToast { font-size: var(--type-13); }
+.trackingMobile { font-size: var(--type-13); }
+.chatHead small { font-size: 12px; }
+.chatMessage { font-size: 14px; }
+.options button { min-height: 44px; font-size: var(--type-13); }
+.chatFoot { font-size: 11px; }
+
+@media (max-width:620px) {
+  .about { min-height: 400px; padding-top: 82px; padding-bottom: 82px; }
+  .aboutTeamVisual { inset: 0; }
+  .aboutTeamVisual::after { background: linear-gradient(90deg, rgba(0,0,89,.94), rgba(0,0,89,.54)), linear-gradient(0deg, var(--navy), transparent 70%); }
 }

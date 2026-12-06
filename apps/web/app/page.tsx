@@ -6,7 +6,7 @@ import QuoteSection from "./quote-section";
 const services = [
   { title: "Transporte de carga", text: "Planificación y traslado según volumen, ruta y condiciones operativas.", image: "/images/services/transporte-carga.jpg" },
   { title: "Transporte de contenedores", text: "Coordinación de unidades para operaciones portuarias y logísticas.", image: "/images/services/contenedores.jpg" },
-  { title: "Distribución door to door", text: "Rutas organizadas para acompañar cada punto de entrega.", image: "/images/services/distribucion.jpg" },
+  { title: "Distribución door to door", text: "Rutas organizadas para acompañar cada punto de entrega.", image: "/images/services/distribucion-profesional.jpg" },
   { title: "Soluciones logísticas", text: "Servicios complementarios adaptados a cada requerimiento.", image: "/images/services/operacion-logistica.jpg" },
 ];
 
@@ -17,13 +17,6 @@ const fleet = [
   { model: "Hino FC", capacity: "6,5 t", volume: "49 m³", image: "/images/fleet/hino-fc-gallery.jpg", style: "" },
   { model: "Volkswagen 24.250E", capacity: "15 t", volume: "50 m³", image: "/images/fleet/volkswagen-24250-gallery.jpg", style: "volkswagen" },
   { model: "Hyundai H100 Truck", capacity: "2 t", volume: "11 m³", image: "/images/fleet/hyundai-h100-gallery.jpg", style: "" },
-];
-
-const strengths = [
-  ["Coordinación integral", "Facilitamos la gestión de cada operación mediante una comunicación directa."],
-  ["Planificación eficiente", "Organizamos los recursos y condiciones necesarios para cada traslado."],
-  ["Flexibilidad operativa", "Evaluamos alternativas de acuerdo con los requerimientos del servicio."],
-  ["Atención personalizada", "Acompañamos al cliente antes, durante y después de la operación."],
 ];
 
 export default function Home() {
@@ -52,12 +45,10 @@ export default function Home() {
       </section>
 
       <section className="coverage" id="cobertura">
-        <div className="coverageCopy"><h2>Cobertura nacional e internacional</h2><p>Coordinamos operaciones terrestres con una atención cercana, desde la programación hasta la entrega.</p><a className="cta ctaLight" href="#cotiza">Consultar una ruta</a></div>
-        <div className="coverageFacts" aria-label="Alcance de nuestras operaciones">
-          <article><strong>Operación nacional</strong><span>Lima y principales provincias</span></article>
-          <article><strong>Operación internacional</strong><span>Rutas terrestres entre Perú y Bolivia</span></article>
-          <article><strong>Contenedores y distribución</strong><span>Alternativas según cada requerimiento</span></article>
-        </div>
+        <div className="coverageCopy"><h2>Cobertura nacional e internacional</h2><p>Coordinamos operaciones terrestres, desde Lima y provincias hasta rutas entre Perú y Bolivia.</p><a className="coverageLink" href="#cotiza">Consultar una ruta</a></div>
+        <figure className="coverageVisual">
+          <Image src="/images/coverage/ruta-andina-bolivia.jpg" alt="Ruta de montaña en los Andes bolivianos" fill sizes="(max-width: 900px) 100vw, 50vw" />
+        </figure>
       </section>
 
       <section className="fleet" id="flota">
@@ -69,17 +60,20 @@ export default function Home() {
       </section>
 
       <section className="about" id="nosotros">
-        <div className="aboutStatement"><h2>Un aliado para operaciones que necesitan avanzar.</h2></div>
-        <div className="aboutBody">
-          <p className="aboutLead">Acompañamos cada traslado con coordinación, flexibilidad y comunicación clara.</p>
-          <p>Trabajamos para construir relaciones de confianza mediante una atención personalizada, tarifas competitivas y compromiso con la seguridad y la eficiencia.</p>
-          <a className="inlineLink" href="#cotiza">Conversemos sobre tu operación</a>
+        <div className="aboutCopy">
+          <div className="aboutStatement"><h2>Un aliado para operaciones que necesitan avanzar.</h2></div>
+          <div className="aboutBody">
+            <p>Brindamos soluciones de transporte terrestre y logística para operaciones empresariales, con atención personalizada, flexibilidad operativa y compromiso con la seguridad y la eficiencia.</p>
+          </div>
         </div>
-      </section>
-
-      <section className="strengths">
-        <div className="strengthsIntro"><h2>Una forma clara de trabajar.</h2></div>
-        <div className="strengthsList">{strengths.map(([title, text]) => <article key={title}><h3>{title}</h3><p>{text}</p></article>)}</div>
+        <figure className="aboutTeamVisual">
+          <Image
+            src="/images/about/equipo-operacion.jpg"
+            alt="Operación de carga en una unidad de reparto"
+            fill
+            sizes="(max-width: 620px) 100vw, 56vw"
+          />
+        </figure>
       </section>
 
       <QuoteSection />
