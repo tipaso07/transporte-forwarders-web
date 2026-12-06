@@ -149,12 +149,12 @@ input:focus,textarea:focus { border-color:var(--blue); }
 .trackingToast { position:fixed; left:50%; bottom:28px; width:min(540px,calc(100vw - 32px)); padding:15px 18px; color:#fff; text-align:center; background:#15243b; border-left:4px solid var(--blue); border-radius:4px; box-shadow:0 14px 40px rgba(0,0,30,.3); font-size:12px; line-height:1.5; transform:translateX(-50%); animation:toastIn .3s ease both; }
 @keyframes toastIn { from{opacity:0;transform:translate(-50%,12px)} to{opacity:1;transform:translate(-50%,0)} }
 
-footer { padding:65px clamp(30px,10vw,160px) 35px; display:grid; grid-template-columns:1fr auto auto; gap:42px; color:#fff; background:var(--footer); }
+footer { padding:44px clamp(30px,10vw,160px) 24px; display:grid; grid-template-columns:1fr auto auto; gap:28px; color:#fff; background:var(--footer); }
 footer img { filter:brightness(0) invert(1); }
 footer p { max-width:360px; color:#aebed3; font-size:13px; }
 .footerLinks { display:flex; gap:35px; align-items:start; font-size:12px; }
 .footerContact { display:flex; flex-direction:column; gap:9px; color:#dce7f2; font-size:12px; }
-footer>small { grid-column:1/-1; padding-top:28px; color:#71849e; border-top:1px solid rgba(255,255,255,.12); }
+footer>small { grid-column:1/-1; padding-top:20px; color:#71849e; border-top:1px solid rgba(255,255,255,.12); }
 
 .chatFab { position:fixed; right:26px; bottom:26px; z-index:30; width:62px; height:62px; padding:12px; display:grid; place-items:center; background:#fff; border:0; border-radius:50%; box-shadow:0 12px 32px rgba(0,0,89,.26); cursor:pointer; transition:.2s; }
 .chatFab:hover { transform:translateY(-3px); box-shadow:0 15px 36px rgba(0,0,89,.34); }
@@ -285,7 +285,14 @@ footer>small { grid-column:1/-1; padding-top:28px; color:#71849e; border-top:1px
 .fleetGrid { margin-top:70px; display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
 .fleetCard { overflow:hidden; background:#fff; border:1px solid #d5e0e9; transition:transform .25s ease,box-shadow .25s ease; }
 .fleetCard:hover { transform:translateY(-5px); box-shadow:0 20px 45px rgba(10,38,70,.1); }
-.vehiclePhoto { aspect-ratio:1.65; background:linear-gradient(145deg,#cbd5dc 0%,#e1e7eb 58%,#cfd9df 100%); border-bottom:1px solid #bcc9d2; }
+.vehiclePhoto { aspect-ratio:1.65; position:relative; overflow:hidden; background:#e3ebf0; border-bottom:1px solid #bcc9d2; }
+.vehiclePhoto img { object-fit:cover; object-position:center; transition:transform .4s ease; }
+.fleetCard:hover .vehiclePhoto img { transform:scale(1.035); }
+.fleetCard--chevrolet .vehiclePhoto img { transform:scaleX(-1); }
+.fleetCard--chevrolet:hover .vehiclePhoto img { transform:scaleX(-1) scale(1.035); }
+.fleetCard--foton .vehiclePhoto,.fleetCard--volkswagen .vehiclePhoto { background:#fff; }
+.fleetCard--foton .vehiclePhoto img,.fleetCard--volkswagen .vehiclePhoto img { transform:none; }
+.fleetCard--foton:hover .vehiclePhoto img,.fleetCard--volkswagen:hover .vehiclePhoto img { transform:scale(1.025); }
 .fleetInfo { padding:28px 30px 30px; }
 .fleetInfo>p { margin:0 0 7px; color:var(--blue); font-size:11px; font-weight:700; text-transform:uppercase; }
 .fleetInfo h3 { min-height:59px; margin:0 0 24px; color:var(--navy); font-size:23px; font-weight:600; line-height:1.3; }
@@ -469,4 +476,78 @@ footer>small { grid-column:1/-1; padding-top:28px; color:#71849e; border-top:1px
   .strengthsList { grid-template-columns:1fr; padding:35px 24px; }
   .strengthsList article,.strengthsList article:nth-child(odd),.strengthsList article:nth-child(n+3) { min-height:auto; padding:24px 0; border-right:0; border-bottom:1px solid #d7e2ea; }
   .strengthsList article:last-child { border-bottom:0; }
+}
+
+/* Local visual exploration: services, coverage and fleet rhythm */
+.services { padding-top:clamp(82px,7vw,112px); padding-bottom:clamp(82px,7vw,112px); }
+.services .sectionHeader { grid-template-columns:1fr minmax(280px,.66fr); align-items:end; }
+.services .sectionHeader h2 { margin:0; }
+.services .sectionHeader > p { max-width:430px; margin:0 0 3px; font-size:15px; }
+.services .serviceList { margin-top:46px; gap:14px; border:0; }
+.services .serviceList article.serviceCard { min-height:300px; padding:0; display:block; position:relative; isolation:isolate; overflow:hidden; border:0; color:#fff; background:var(--navy); }
+.serviceCard > img { z-index:-2; object-fit:cover; transition:transform .45s ease; }
+.serviceCard:hover > img { transform:scale(1.04); }
+.serviceShade { position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,rgba(0,0,56,.88),rgba(0,0,70,.5) 62%,rgba(0,0,42,.14)); }
+.serviceCardContent { min-height:300px; padding:36px clamp(28px,3vw,46px); display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end; }
+.services .serviceList .serviceCard h3 { max-width:430px; margin:0 0 10px; color:#fff; font-size:clamp(1.45rem,2vw,1.9rem); line-height:1.17; }
+.services .serviceList .serviceCard p { max-width:430px; margin:0; color:rgba(255,255,255,.88); font-size:14px; line-height:1.65; }
+.services .serviceList .serviceCard a { margin:22px 0 0; color:#fff; border-color:#8fd5ff; }
+.serviceCard a span { margin-left:7px; color:#8fd5ff; }
+
+.coverage { min-height:0; padding:clamp(82px,7vw,108px) clamp(30px,10vw,160px); grid-template-columns:minmax(0,1.05fr) minmax(350px,.95fr); gap:clamp(44px,8vw,140px); color:#fff; background:var(--navy); }
+.coverage h2 { max-width:520px; margin:0 0 22px; color:#fff; font-size:clamp(2.3rem,3.15vw,3.35rem); }
+.coverageCopy > p:not(.tag) { max-width:500px; margin:0; color:#c5d4e5; font-size:16px; line-height:1.75; }
+.coverage .ctaLight { margin-top:28px; color:var(--navy); background:#fff; }
+.coverage .ctaLight:hover { color:#fff; background:var(--blue); }
+.coverageFacts { border-top:1px solid rgba(255,255,255,.55); }
+.coverageFacts article { min-height:92px; padding:19px 0; display:flex; flex-direction:column; justify-content:center; border-bottom:1px solid rgba(255,255,255,.22); }
+.coverageFacts strong { font-size:20px; font-weight:600; letter-spacing:-.025em; }
+.coverageFacts span { margin-top:5px; color:#8fd5ff; font-size:12px; }
+
+.fleet { padding-top:clamp(82px,7vw,108px); padding-bottom:clamp(82px,7vw,108px); }
+.about { min-height:0; padding:clamp(82px,7vw,112px) clamp(30px,10vw,160px); }
+.aboutStatement h2 { max-width:590px; font-size:clamp(2.2rem,3vw,3.2rem); line-height:1.14; }
+
+/* White is the primary surface; navy is reserved for emphasis and fleet. */
+.fleetCarousel { margin-top:34px; }
+.fleetCarouselControls { margin:0 0 18px; display:flex; align-items:center; justify-content:flex-end; gap:18px; }
+.fleetCarouselControls>span { display:flex; align-items:center; gap:9px; color:#b8cce0; font-size:11px; font-weight:700; letter-spacing:.08em; }
+.fleetCarouselControls>span i { width:30px; height:1px; display:block; background:rgba(255,255,255,.5); }
+.fleetCarouselControls>div { display:flex; gap:7px; }
+.fleetCarouselControls button { width:36px; height:34px; padding:0; color:#fff; background:transparent; border:1px solid rgba(255,255,255,.55); border-radius:2px; font-size:18px; line-height:1; cursor:pointer; transition:.2s; }
+.fleetCarouselControls button:hover:not(:disabled) { color:var(--navy); background:#fff; }
+.fleetCarouselControls button:disabled { opacity:.35; cursor:not-allowed; }
+.fleetViewport { overflow:hidden; }
+.fleetTrack { display:flex; transition:transform .45s cubic-bezier(.22,.7,.23,1); }
+.fleetCarousel .fleetGrid { width:100%; flex:0 0 100%; margin-top:0; display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+
+.coverage { color:var(--ink); background:#fff; border-bottom:1px solid #d8e4ec; }
+.coverage h2 { color:var(--navy); }
+.coverageCopy > p:not(.tag) { color:var(--muted); }
+.coverage .ctaLight { color:#fff; background:var(--navy); }
+.coverage .ctaLight:hover { background:var(--blue); }
+.coverageFacts { border-top-color:var(--navy); }
+.coverageFacts article { border-bottom-color:#d6e2ea; }
+.coverageFacts strong { color:var(--navy); }
+.coverageFacts span { color:#287eb5; }
+.about { background:#fff; border-bottom:1px solid #d8e4ec; }
+
+
+@media (max-width:900px) {
+  .services .sectionHeader,.coverage { grid-template-columns:1fr; }
+  .services .sectionHeader { gap:18px; }
+  .coverage { gap:48px; }
+}
+
+@media (max-width:620px) {
+  .fleetCarousel { margin-top:28px; }
+  .fleetCarouselControls { margin-bottom:14px; }
+  .fleetCarousel .fleetGrid { margin-top:0; grid-template-columns:1fr; }
+  .services { padding-top:70px; padding-bottom:70px; }
+  .services .serviceList { margin-top:34px; gap:10px; }
+  .services .serviceList article.serviceCard,.serviceCardContent { min-height:260px; }
+  .serviceCardContent { padding:28px 24px; }
+  .coverage { padding:70px 24px; }
+  .coverageFacts strong { font-size:18px; }
+  .about { padding-top:70px; padding-bottom:70px; }
 }

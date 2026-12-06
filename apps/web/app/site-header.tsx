@@ -15,10 +15,20 @@ export default function SiteHeader() {
   const closeMenu = () => setMenuOpen(false);
 
   useEffect(() => {
-    const updateHeader = () => setScrolled(!isHome || window.scrollY > 36);
+    if (!isHome) return;
+
+    const hero = document.getElementById("inicio");
+    if (!hero) return;
+
+    const updateHeader = () => setScrolled(hero.getBoundingClientRect().top < -24);
     updateHeader();
     window.addEventListener("scroll", updateHeader, { passive: true });
-    return () => window.removeEventListener("scroll", updateHeader);
+    document.addEventListener("scroll", updateHeader, { passive: true, capture: true });
+
+    return () => {
+      window.removeEventListener("scroll", updateHeader);
+      document.removeEventListener("scroll", updateHeader, true);
+    };
   }, [isHome]);
 
   useEffect(() => {
@@ -33,7 +43,7 @@ export default function SiteHeader() {
     };
   }, [menuOpen]);
 
-  return <><header className={scrolled ? "siteHeader isScrolled" : "siteHeader"}>
+  return <><header className={!isHome || scrolled ? "siteHeader isScrolled" : "siteHeader"}>
     <Link className="brand" href="/" aria-label="Ir al inicio">
       <Image className="brandLogo brandLogoLight" src={logoAlt} alt="Transporte Forwarders" priority />
       <Image className="brandLogo brandLogoColor" src={logo} alt="" aria-hidden="true" priority />

@@ -15,7 +15,6 @@ export default function QuoteSection({ page = false }: QuoteSectionProps) {
         <label>Origen y destino<input name="route" placeholder="Ej. Callao — Arequipa" /></label>
         <label>Detalles del servicio<textarea name="details" rows={3} placeholder="Tipo de carga, peso, fecha y requisitos" /></label>
         <button type="button">Enviar solicitud</button>
-        <small>Formulario demostrativo. Se conectará al canal comercial oficial de la empresa.</small>
       </form>
     </section>
   );
