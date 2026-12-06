@@ -54,7 +54,7 @@ export default function SiteHeader() {
     </nav>
     <div className="headerActions">
       <Link className="trackingMobile" href="/seguimiento">Seguimiento</Link>
-      <a className="portal" href="https://portal.transportefwd.pe">Acceso extranet</a>
+      <a className="portal" href="https://portal.transfwd.pe">Acceso extranet</a>
     </div>
     <button className="menuToggle" type="button" onClick={() => setMenuOpen(true)} aria-label="Abrir menú" aria-expanded={menuOpen} aria-controls="mobile-menu"><span/><span/><span/></button>
   </header>
@@ -69,6 +69,6 @@ export default function SiteHeader() {
       <Link href="/contacto" onClick={closeMenu}>Contacto</Link>
       <Link href="/seguimiento" onClick={closeMenu}>Seguimiento</Link>
     </div>
-    <a className="mobilePortal" href="https://portal.transportefwd.pe">Acceso extranet</a>
+    <a className="mobilePortal" href="https://portal.transfwd.pe">Acceso extranet</a>
   </aside></>;
 }

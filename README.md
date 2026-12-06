@@ -33,7 +33,7 @@ npm run build:api
 ## Despliegues
 
 - El proyecto Vercel de `transportefwd.pe` debe usar `apps/web` como Root Directory.
-- El proyecto Vercel de `portal.transportefwd.pe` debe usar `apps/portal` como Root Directory.
+- El proyecto Vercel de `portal.transfwd.pe` debe usar `apps/portal` como Root Directory.
 - La API se despliega de forma independiente y no comparte acceso directo a la base de datos con las aplicaciones web.
 
 Consulta [la documentación de arquitectura](docs/architecture/README.md) antes de agregar módulos de negocio.

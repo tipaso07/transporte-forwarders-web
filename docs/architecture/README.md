@@ -3,7 +3,7 @@
 ## Aplicaciones
 
 - `apps/web`: sitio institucional público desplegado en `transportefwd.pe`.
-- `apps/portal`: extranet de clientes desplegada en `portal.transportefwd.pe`.
+- `apps/portal`: extranet de clientes prevista para `portal.transfwd.pe`.
 - `apps/api`: backend ASP.NET Core desplegado independientemente.
 
 ## Principios

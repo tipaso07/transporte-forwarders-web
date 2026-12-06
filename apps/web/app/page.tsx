@@ -32,10 +32,10 @@ export default function Home() {
       <HeroSlider />
 
       <section className="capabilityStrip" aria-label="Cobertura y capacidades">
+        <p><strong>Planificación previa</strong><span>Antes de cada operación</span></p>
+        <p><strong>Comunicación clara</strong><span>Durante todo el traslado</span></p>
         <p><strong>Lima y provincias</strong><span>Cobertura nacional</span></p>
-        <p><strong>Perú y Bolivia</strong><span>Transporte internacional</span></p>
-        <p><strong>FCL y LCL</strong><span>Carga completa y consolidada</span></p>
-        <p><strong>Flota diversificada</strong><span>Unidades según la operación</span></p>
+        <p><strong>Unidades según la carga</strong><span>Asignación operativa</span></p>
       </section>
 
       <section className="services" id="servicios">
@@ -54,9 +54,9 @@ export default function Home() {
       <section className="coverage" id="cobertura">
         <div className="coverageCopy"><h2>Cobertura nacional e internacional</h2><p>Coordinamos operaciones terrestres con una atención cercana, desde la programación hasta la entrega.</p><a className="cta ctaLight" href="#cotiza">Consultar una ruta</a></div>
         <div className="coverageFacts" aria-label="Alcance de nuestras operaciones">
-          <article><strong>Lima y provincias</strong><span>Cobertura nacional</span></article>
-          <article><strong>Perú y Bolivia</strong><span>Transporte internacional</span></article>
-          <article><strong>FCL y LCL</strong><span>Carga completa y consolidada</span></article>
+          <article><strong>Operación nacional</strong><span>Lima y principales provincias</span></article>
+          <article><strong>Operación internacional</strong><span>Rutas terrestres entre Perú y Bolivia</span></article>
+          <article><strong>Contenedores y distribución</strong><span>Alternativas según cada requerimiento</span></article>
         </div>
       </section>
 
@@ -78,7 +78,7 @@ export default function Home() {
       </section>
 
       <section className="strengths">
-        <div className="strengthsIntro"><h2>Por qué elegirnos</h2></div>
+        <div className="strengthsIntro"><h2>Una forma clara de trabajar.</h2></div>
         <div className="strengthsList">{strengths.map(([title, text]) => <article key={title}><h3>{title}</h3><p>{text}</p></article>)}</div>
       </section>
 
