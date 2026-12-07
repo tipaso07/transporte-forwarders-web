@@ -7,4 +7,10 @@
   --ice: #f3f8fc;
   --line: #dce5ed;
   --footer: #00003d;
+  --header-height: 88px;
+  --header-logo-width: 182px;
+}
+
+@media (max-width: 620px) {
+  :root { --header-height: 74px; --header-logo-width: 148px; }
 }
