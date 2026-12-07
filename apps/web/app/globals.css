@@ -1065,8 +1065,12 @@ main { background: var(--surface); }
 }
 .aboutTeamVisual img { object-fit: cover; object-position: center; }
 
-/* Keep the fleet and about sections distinct despite their shared navy background. */
-.fleet { padding-bottom: 0; }
+/* Separate the fleet from the white institutional section. */
+.fleet { padding-bottom: clamp(68px,5.5vw,84px); }
+.about { color: var(--ink); background: var(--surface); }
+.aboutStatement h2 { color: var(--navy); }
+.about .aboutBody p { color: var(--muted); }
+.quote:not(.quotePage) { border-top: 1px solid var(--line-soft); }
 
 /* Functional text stays readable at every breakpoint. */
 .trackingForm label { font-size: var(--type-13); }
