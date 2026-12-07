@@ -4,11 +4,12 @@ import logoAlt from "../../web/app/logo-alt.png";
 export default function PortalPage() {
   return (
     <main className="portalPage">
-      <section className="portalBrand">
+      <header className="portalHeader">
         <a className="portalWordmark" href="https://transfwd.pe" aria-label="Volver a Transporte Forwarders">
           <Image src={logoAlt} alt="Transporte Forwarders S.A.C." priority />
         </a>
-      </section>
+        <a className="portalReturn" href="https://transfwd.pe">Volver al sitio web</a>
+      </header>
 
       <section className="portalAccess" aria-label="Acceso de clientes">
         <div className="accessCard">
@@ -19,7 +20,6 @@ export default function PortalPage() {
             <input id="portal-password" type="password" placeholder="Contraseña" disabled />
             <button type="button" disabled>Ingresar</button>
           </form>
-          <a className="backLink" href="https://transfwd.pe">Volver al sitio web</a>
         </div>
       </section>
     </main>
