@@ -1052,6 +1052,7 @@ main { background: var(--surface); }
 .aboutTeamVisual {
   position: relative;
   min-height: 440px;
+  align-self: stretch;
   overflow: hidden;
   margin: 0 calc(clamp(30px,10vw,160px) * -1) 0 0;
   background: var(--navy);
