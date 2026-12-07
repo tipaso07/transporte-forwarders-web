@@ -981,7 +981,7 @@ nav, .trackingNav, .portal, .tag, .slideCount, .fleetCarouselControls > span,
   .coverageCopy { padding:clamp(76px,7vw,106px) 0; }
   .coverageVisual { min-height:480px; margin:0 calc(clamp(30px,10vw,160px) * -1) 0 0; }
 }
-.servicesLink { align-self:flex-start; }
+.servicesLink { align-self:center; }
 .fleetCard--foton .vehiclePhoto img { transform:scale(1.13); }
 .fleetCard--foton:hover .vehiclePhoto img { transform:scale(1.16); }
 .quote input,.quote textarea { border-bottom-color:#788da4; }
@@ -1001,7 +1001,7 @@ nav, .trackingNav, .portal, .tag, .slideCount, .fleetCarouselControls > span,
 }
 
 @media (max-width:620px) {
-  .coverage { gap: 40px; padding-bottom: 0; }
+  .coverage { gap: 40px; padding-bottom: 32px; }
   .coverageVisual { min-height: 280px; margin: 0 -24px; }
   .coverageLink { margin-top: 20px; font-size: var(--type-16); }
 }
@@ -1081,7 +1081,8 @@ main { background: var(--surface); }
 .trackingMobile { font-size: var(--type-13); }
 .chatHead small { font-size: 12px; }
 .chatMessage { font-size: 14px; }
-.options button { min-height: 44px; font-size: var(--type-13); }
+.options { gap:4px; }
+.options button { min-height: 44px; padding:7px 10px; font-size: 12px; }
 .chatFoot { font-size: 11px; }
 
 /* Contact keeps a single readable column on narrow viewports. */
@@ -1211,7 +1212,10 @@ footer > small { margin-top:14px; padding-top:10px; font-size:11px; }
 }
 
 @media (max-width:620px) {
-  .about { min-height: 0; grid-template-columns:1fr; gap:0; padding-top: 0; padding-bottom: 0; }
-  .aboutCopy { padding: 70px 0 40px; }
-  .aboutTeamVisual { min-height: 260px; margin: 0 -24px; }
+  .about { min-height: 400px; display:block; padding-top: 0; padding-bottom: 0; color:#fff; background:var(--navy); }
+  .aboutCopy { padding: 82px 0; }
+  .aboutStatement h2 { color:#fff; }
+  .about .aboutBody p { color:rgba(255,255,255,.9); }
+  .aboutTeamVisual { position:absolute; z-index:-1; inset:0; min-height:0; margin:0; }
+  .aboutTeamVisual::after { background:linear-gradient(90deg,rgba(0,0,70,.94),rgba(0,0,70,.72)); }
 }
