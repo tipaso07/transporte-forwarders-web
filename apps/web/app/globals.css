@@ -1001,7 +1001,7 @@ nav, .trackingNav, .portal, .tag, .slideCount, .fleetCarouselControls > span,
 }
 
 @media (max-width:620px) {
-  .coverage { gap: 40px; padding-bottom: 32px; }
+  .coverage { gap: 40px; padding-bottom: 0; }
   .coverageVisual { min-height: 280px; margin: 0 -24px; }
   .coverageLink { margin-top: 20px; font-size: var(--type-16); }
 }
@@ -1205,7 +1205,11 @@ footer > small { margin-top:14px; padding-top:10px; font-size:11px; }
 
   /* Keep the assistant close to the visual viewport on mobile browsers. */
   .chatFab { right:16px; bottom:max(8px, env(safe-area-inset-bottom)); }
-  .chat { right:8px; bottom:max(8px, env(safe-area-inset-bottom)); }
+  .chat { top:max(12px, env(safe-area-inset-top)); right:8px; bottom:max(12px, env(safe-area-inset-bottom)); height:auto; max-height:calc(100dvh - 24px); grid-template-rows:72px minmax(0,1fr) 40px; }
+  .chatHead { padding:12px 16px; }
+  .chatBody { padding:16px; }
+  .options { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .options button { min-width:0; min-height:44px; padding:8px 10px; font-size:12px; line-height:1.3; }
 
   /* Contact's heading is self-explanatory on small screens. */
   .quote.quotePage > div > p:last-child { display:none; }
