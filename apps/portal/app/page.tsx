@@ -1,5 +1,6 @@
 import Image from "next/image";
 import logoAlt from "../../web/app/logo-alt.png";
+import portalBackground from "../../web/public/images/centro-operaciones-panoramica.png";
 
 export default function PortalPage() {
   return (
@@ -11,7 +12,11 @@ export default function PortalPage() {
         <a className="portalReturn" href="https://transfwd.pe">Volver al sitio web</a>
       </header>
 
-      <section className="portalAccess" aria-label="Acceso de clientes">
+      <section
+        className="portalAccess"
+        aria-label="Acceso de clientes"
+        style={{ backgroundImage: `linear-gradient(rgba(0, 0, 89, .56), rgba(0, 0, 89, .56)), url(${portalBackground.src})` }}
+      >
         <div className="accessCard">
           <form>
             <label htmlFor="portal-user">Usuario</label>
