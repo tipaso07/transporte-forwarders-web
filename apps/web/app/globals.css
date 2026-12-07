@@ -975,6 +975,18 @@ nav, .trackingNav, .portal, .tag, .slideCount, .fleetCarouselControls > span,
 }
 .coverageVisual img { object-fit: cover; object-position: center; transform:scale(1.02); }
 
+/* Coverage image meets both section boundaries on wide screens. */
+@media (min-width:901px) {
+  .coverage { padding-top:0; padding-bottom:0; }
+  .coverageCopy { padding:clamp(76px,7vw,106px) 0; }
+  .coverageVisual { min-height:480px; margin:0 calc(clamp(30px,10vw,160px) * -1) 0 0; }
+}
+.servicesLink { align-self:flex-start; }
+.fleetCard--foton .vehiclePhoto img { transform:scale(1.13); }
+.fleetCard--foton:hover .vehiclePhoto img { transform:scale(1.16); }
+.quote input,.quote textarea { border-bottom-color:#788da4; }
+.quote input:focus-visible,.quote textarea:focus-visible { outline:2px solid #329ad6; outline-offset:3px; }
+
 /* Contacto intentionally uses the same quote composition as the homepage. */
 .quote.quotePage {
   color: var(--ink);

@@ -39,9 +39,10 @@ export default function Home() {
           {services.map((service) => <article key={service.title} className="serviceCard">
             <Image src={service.image} alt="" fill sizes="(max-width: 900px) 100vw, 50vw" />
             <div className="serviceShade" />
-            <div className="serviceCardContent"><h3>{service.title}</h3><p>{service.text}</p><a href="#cotiza">Solicitar información <span aria-hidden="true">↗</span></a></div>
+            <div className="serviceCardContent"><h3>{service.title}</h3><p>{service.text}</p></div>
           </article>)}
         </div>
+        <a className="coverageLink servicesLink" href="#cotiza">Solicitar cotización</a>
       </section>
 
       <section className="coverage" id="cobertura">
@@ -63,7 +64,7 @@ export default function Home() {
         <div className="aboutCopy">
           <div className="aboutStatement"><h2>Un aliado para operaciones que necesitan avanzar.</h2></div>
           <div className="aboutBody">
-            <p>Brindamos soluciones de transporte terrestre y logística para operaciones empresariales, con atención personalizada, flexibilidad operativa y compromiso con la seguridad y la eficiencia.</p>
+            <p>Brindamos soluciones de transporte de carga, contenedores y distribución, adaptadas a cada operación. Trabajamos con atención personalizada, flexibilidad y compromiso con la seguridad de tu carga.</p>
           </div>
         </div>
         <figure className="aboutTeamVisual">
