@@ -488,7 +488,7 @@ footer>small { grid-column:1/-1; padding-top:20px; color:#71849e; border-top:1px
 .services .serviceList article.serviceCard { min-height:300px; padding:0; display:block; position:relative; isolation:isolate; overflow:hidden; border:0; color:#fff; background:var(--navy); }
 .serviceCard > img { z-index:-2; object-fit:cover; transition:transform .45s ease; }
 .serviceCard:hover > img { transform:scale(1.04); }
-.serviceShade { position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,rgba(0,0,56,.88),rgba(0,0,70,.5) 62%,rgba(0,0,42,.14)); }
+.serviceShade { position:absolute; inset:0; z-index:-1; background:rgba(0,0,50,.72); }
 .serviceCardContent { min-height:300px; padding:36px clamp(28px,3vw,46px); display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end; }
 .services .serviceList .serviceCard h3 { max-width:430px; margin:0 0 10px; color:#fff; font-size:clamp(1.45rem,2vw,1.9rem); line-height:1.17; }
 .services .serviceList .serviceCard p { max-width:430px; margin:0; color:rgba(255,255,255,.88); font-size:14px; line-height:1.65; }
@@ -971,7 +971,7 @@ nav, .trackingNav, .portal, .tag, .slideCount, .fleetCarouselControls > span,
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(90deg, var(--surface) 0%, rgba(255,255,255,.82) 8%, rgba(255,255,255,0) 28%), linear-gradient(105deg, rgba(0,0,89,.22) 0%, rgba(0,0,89,.04) 68%, rgba(0,0,89,.18) 100%);
+  background: none;
 }
 .coverageVisual img { object-fit: cover; object-position: center; transform:scale(1.02); }
 
@@ -1037,29 +1037,30 @@ main { background: var(--surface); }
 .about {
   position: relative;
   isolation: isolate;
-  display: block;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(36px, 5vw, 80px);
   overflow: hidden;
   align-items: center;
-  padding-top: clamp(96px, 9vw, 144px);
-  padding-bottom: clamp(96px, 9vw, 144px);
+  padding-top: 0;
+  padding-bottom: 0;
 }
-.aboutCopy { position: relative; z-index: 1; max-width: 570px; }
+.aboutCopy { position: relative; z-index: 1; max-width: 570px; padding: clamp(96px, 9vw, 144px) 0; }
 .aboutStatement h2 { margin: 0; }
 .about .aboutBody { margin-top: 26px; }
 .about .aboutBody p { max-width: 500px; font-size: clamp(1rem, 1.2vw, 1.125rem); line-height: 1.62; }
 .aboutTeamVisual {
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 0 41%;
+  position: relative;
+  min-height: 440px;
   overflow: hidden;
-  margin: 0;
+  margin: 0 calc(clamp(30px,10vw,160px) * -1) 0 0;
   background: var(--navy);
 }
 .aboutTeamVisual::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, var(--navy) 0%, rgba(0,0,89,.88) 18%, rgba(0,0,89,.24) 61%, rgba(0,0,89,.08) 100%);
+  background: rgba(0,0,50,.12);
 }
 .aboutTeamVisual img { object-fit: cover; object-position: center; }
 
@@ -1201,7 +1202,7 @@ footer > small { margin-top:14px; padding-top:10px; font-size:11px; }
 }
 
 @media (max-width:620px) {
-  .about { min-height: 400px; padding-top: 82px; padding-bottom: 82px; }
-  .aboutTeamVisual { inset: 0; }
-  .aboutTeamVisual::after { background: linear-gradient(90deg, rgba(0,0,89,.94), rgba(0,0,89,.54)), linear-gradient(0deg, var(--navy), transparent 70%); }
+  .about { min-height: 0; grid-template-columns:1fr; gap:0; padding-top: 0; padding-bottom: 0; }
+  .aboutCopy { padding: 70px 0 40px; }
+  .aboutTeamVisual { min-height: 260px; margin: 0 -24px; }
 }
