@@ -49,7 +49,7 @@ export default function SiteHeader() {
       <Image className="brandLogo brandLogoColor" src={logo} alt="" aria-hidden="true" priority />
     </Link>
     <nav aria-label="Navegación principal">
-      <Link href="/#servicios">Servicios</Link><Link href="/#cobertura">Cobertura</Link><Link href="/#flota">Flota</Link><Link href="/#nosotros">Nosotros</Link><Link href="/contacto">Contacto</Link>
+      <Link href="/#nosotros">Nosotros</Link><Link href="/#servicios">Servicios</Link><Link href="/#flota">Flota</Link><Link href="/#cobertura">Cobertura</Link><Link href="/contacto">Contacto</Link>
       <Link className="trackingNav" href="/seguimiento">Seguimiento</Link>
     </nav>
     <div className="headerActions">
@@ -62,10 +62,10 @@ export default function SiteHeader() {
   <aside className={`mobileMenu ${menuOpen ? "isOpen" : ""}`} id="mobile-menu" aria-hidden={!menuOpen}>
     <div className="mobileMenuHead"><span>Menú</span><button type="button" onClick={() => setMenuOpen(false)} aria-label="Cerrar menú">×</button></div>
     <div className="mobileNav">
-      <Link href="/#servicios" onClick={closeMenu}>Servicios</Link>
-      <Link href="/#cobertura" onClick={closeMenu}>Cobertura</Link>
-      <Link href="/#flota" onClick={closeMenu}>Flota</Link>
       <Link href="/#nosotros" onClick={closeMenu}>Nosotros</Link>
+      <Link href="/#servicios" onClick={closeMenu}>Servicios</Link>
+      <Link href="/#flota" onClick={closeMenu}>Flota</Link>
+      <Link href="/#cobertura" onClick={closeMenu}>Cobertura</Link>
       <Link href="/contacto" onClick={closeMenu}>Contacto</Link>
       <Link href="/seguimiento" onClick={closeMenu}>Seguimiento</Link>
     </div>

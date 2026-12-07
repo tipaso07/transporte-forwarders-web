@@ -895,8 +895,8 @@ nav, .trackingNav, .portal, .tag, .slideCount, .fleetCarouselControls > span,
 .coverage {
   align-items: stretch;
   background: var(--surface);
-  border-top: 1px solid var(--line-soft);
-  border-bottom: 1px solid var(--line-soft);
+  border-top: 0;
+  border-bottom: 0;
 }
 
 .coverageCopy {
@@ -1222,4 +1222,312 @@ footer > small { margin-top:14px; padding-top:10px; font-size:11px; }
   .about .aboutBody p { color:rgba(255,255,255,.9); }
   .aboutTeamVisual { position:absolute; z-index:-1; inset:0; min-height:0; margin:0; }
   .aboutTeamVisual::after { background:linear-gradient(90deg,rgba(0,0,70,.94),rgba(0,0,70,.72)); }
+}
+
+/* Brochure-led visual direction: solid navy, white editorial surfaces, and one restrained image treatment. */
+.heroShade {
+  background: linear-gradient(90deg, rgba(4, 7, 54, .86) 0%, rgba(4, 7, 54, .48) 54%, rgba(4, 7, 54, .12) 100%);
+}
+
+.services .serviceList { gap: 18px; }
+.services .serviceList article.serviceCard {
+  min-height: 360px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+}
+.services .serviceList article.serviceCard > img {
+  inset: 0 0 auto;
+  width: 100% !important;
+  height: 56% !important;
+  z-index: 0;
+  object-fit: cover;
+}
+.services .serviceShade { display: none; }
+.serviceCardContent {
+  min-height: 360px;
+  padding: calc(56% + 24px) clamp(24px, 3vw, 38px) 26px;
+  background: var(--surface);
+  justify-content: flex-start;
+}
+.services .serviceList .serviceCard h3 { color: var(--navy); font-size: clamp(1.25rem, 1.65vw, 1.65rem); }
+.services .serviceList .serviceCard p { color: var(--muted); font-size: var(--type-16); }
+
+.about {
+  color: #fff;
+  background: var(--navy);
+}
+.aboutStatement h2 { color: #fff; }
+.about .aboutBody p { color: rgba(255,255,255,.82); }
+.aboutTeamVisual::after { background: rgba(3, 7, 45, .18); }
+
+@media (max-width:620px) {
+  .services .serviceList article.serviceCard,
+  .serviceCardContent { min-height: 315px; }
+  .serviceCardContent { padding-top: calc(56% + 20px); }
+  .about { background: var(--navy); }
+}
+
+/* Brochure direction: charcoal photo canvas, condensed blue display type and a
+   diagonal image edge. This keeps the web layout responsive while matching the
+   printed composition much more closely. */
+.about {
+  background: #20242a;
+  color: #fff;
+}
+.about::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 43%;
+  width: 18%;
+  background: rgba(50, 154, 214, .18);
+  clip-path: polygon(45% 0, 100% 0, 55% 100%, 0 100%);
+  pointer-events: none;
+}
+.aboutStatement h2 {
+  color: #5fa9df;
+  font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+  font-size: clamp(3.4rem, 5.5vw, 6.5rem);
+  font-weight: 400;
+  letter-spacing: .015em;
+  line-height: .9;
+  text-transform: uppercase;
+}
+.about .aboutBody p {
+  max-width: 610px;
+  color: rgba(255,255,255,.92);
+  font-size: clamp(1rem, 1.25vw, 1.2rem);
+  line-height: 1.5;
+}
+.aboutTeamVisual {
+  margin-right: calc(clamp(30px,10vw,160px) * -1);
+  clip-path: polygon(13% 0, 100% 0, 100% 100%, 0 100%);
+}
+.aboutTeamVisual::after { background: rgba(16, 21, 28, .18); }
+@media (max-width: 900px) {
+  .about::before { inset: 0 0 auto; width: 100%; height: 18%; clip-path: polygon(0 0,100% 0,86% 100%,14% 100%); }
+  .aboutTeamVisual { margin-right: -24px; clip-path: none; }
+}
+
+/* Brochure-aligned values section: compact, editorial and easy to scan. */
+.values {
+  padding: clamp(72px, 7vw, 108px) clamp(30px, 10vw, 160px);
+  background: #fff;
+  color: var(--ink);
+}
+.values .sectionHeader { display: grid; }
+.values .sectionHeader h2 { color: var(--navy); }
+.values .sectionHeader > p { color: var(--muted); }
+.valuesGrid {
+  margin-top: 42px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid #c9d7e3;
+  border-left: 1px solid #c9d7e3;
+}
+.valuesGrid article {
+  min-height: 178px;
+  padding: 28px 28px 26px;
+  border-right: 1px solid #c9d7e3;
+  border-bottom: 1px solid #c9d7e3;
+}
+.valuesGrid h3 { margin: 0 0 12px; color: var(--navy); font-size: clamp(1.1rem, 1.5vw, 1.35rem); line-height: 1.2; }
+.valuesGrid p { margin: 0; color: var(--muted); font-size: var(--type-16); line-height: 1.55; }
+@media (max-width: 900px) {
+  .values { padding: 70px 24px; }
+  .valuesGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .valuesGrid { grid-template-columns: 1fr; margin-top: 30px; }
+  .valuesGrid article { min-height: auto; padding: 24px 20px; }
+}
+
+/* Visual language drawn from the brochure. */
+main { font-family: var(--font-brochure-body), Arial, sans-serif; }
+main .heroContent h1, main .sectionHeader h2, main .coverage h2,
+main .aboutStatement h2, main .quote h2 {
+  font-family: var(--font-brochure-heading), Impact, sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: .01em;
+  line-height: 1.05;
+}
+.heroContent h1 { color: #fff; }
+.services { background: #20252b; color: #fff; }
+.services .sectionHeader h2, .values .sectionHeader h2 { color: #5fa9df; }
+.services .serviceList article.serviceCard { background: #fff; }
+.services .servicesLink { color: #fff; }
+.fleet { background: #161d26; }
+.fleet .sectionHeader h2 { color: #5fa9df; }
+.coverage { background: #e8edf1; }
+.coverage h2 { color: #202b38; }
+.coverageVisual { clip-path: polygon(12% 0,100% 0,100% 100%,0 100%); }
+.aboutStatement h2 { color: #5fa9df; font-family: var(--font-brochure-heading), Impact, sans-serif; }
+.values { background: #20252b; color: #fff; }
+.values .sectionHeader > p, .valuesGrid p { color: #d9e2ea; }
+.valuesGrid h3 { color: #fff; }
+.valuesGrid, .valuesGrid article { border-color: rgba(255,255,255,.24); }
+@media (max-width: 900px) {
+  .coverageVisual { clip-path: polygon(0 8%,100% 0,100% 100%,0 100%); }
+}
+
+/* Brochure composition: photographic canvases and concise blue highlights. */
+.services {
+  background: linear-gradient(rgba(13,20,28,.89), rgba(13,20,28,.92)), url('/images/hero-ruta.png') center / cover;
+}
+.services .serviceList { gap: 2px; }
+.services .serviceList article.serviceCard { min-height: 240px; border: 0; background: rgba(18,31,43,.78); }
+.services .serviceList article.serviceCard > img { width:100% !important; height:100% !important; opacity:.22; }
+.services .serviceCardContent { position:relative; min-height:240px; padding:36px; background:transparent; justify-content:center; }
+.services .serviceList .serviceCard h3 { color:#59b2ea; font-family:var(--font-brochure-heading), Impact, sans-serif; font-weight:400; font-size:clamp(1.6rem,2vw,2.1rem); }
+.services .serviceList .serviceCard p { color:#fff; }
+.values {
+  display:grid; grid-template-columns:minmax(240px,.8fr) minmax(0,1.2fr); align-items:center; gap:clamp(40px,7vw,110px);
+  background:linear-gradient(rgba(8,15,22,.86),rgba(8,15,22,.9)),url('/images/hero-centro.png') center / cover;
+}
+.values .sectionHeader { display:block; }
+.values .sectionHeader h2 { color:#fff; font-size:clamp(3rem,5vw,5rem); max-width:6ch; }
+.values .sectionHeader > p { margin-top:20px; max-width:28ch; }
+.valuesGrid { margin:0; grid-template-columns:1fr; border:0; }
+.valuesGrid article { min-height:0; padding:20px 0 20px 26px; border:0; border-left:5px solid #329ad6; }
+.valuesGrid article + article { margin-top:12px; }
+.valuesGrid h3 { color:#59b2ea; }
+.fleet .fleetRange { color:#fff; }
+.coverage { background:#e8edf1; }
+.about { background:linear-gradient(rgba(14,20,27,.88),rgba(14,20,27,.88)),url('/images/hero-ruta.png') center / cover; }
+@media (max-width:900px) {
+  .values { grid-template-columns:1fr; gap:30px; }
+  .values .sectionHeader h2 { max-width:none; }
+  .services .serviceCardContent { padding:28px; }
+}
+
+.freightliner, .benefits { padding:clamp(78px,8vw,120px) clamp(24px,10vw,160px); color:#fff; background:#161d26; }
+.freightliner { min-height:360px; display:flex; align-items:center; background:linear-gradient(90deg,rgba(8,16,25,.9),rgba(8,16,25,.65)),url('/images/hero-ruta.png') center / cover; }
+.freightlinerLabel { display:inline-block; margin:0 0 20px; padding:8px 16px; color:#fff; background:#329ad6; font-weight:700; }
+main .freightliner h2, main .benefits h2 { margin:0; color:#fff; font-family:var(--font-brochure-heading),Impact,sans-serif; font-size:clamp(2.8rem,5vw,5rem); font-weight:400; text-transform:uppercase; letter-spacing:.01em; line-height:1.05; }
+.benefits { background:linear-gradient(rgba(12,19,27,.9),rgba(12,19,27,.9)),url('/images/hero-puerto.png') center / cover; }
+main .benefits h2 { color:#59b2ea; }
+.benefits ul { max-width:750px; margin:32px 0 0; padding-left:1.2em; font-size:clamp(1rem,1.2vw,1.15rem); line-height:1.65; }
+.benefits li + li { margin-top:12px; }
+.valuesGrid article { border:0; padding:18px 0; }
+.valuesGrid article + article { margin-top:0; }
+.valuesGrid h3 { display:inline-block; padding:5px 12px; margin:0 0 8px; color:#fff; background:#2689c5; font-style:italic; }
+.freightliner { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:32px; }
+.cascadiaTruck { width:100%; height:auto; object-fit:contain; }
+.benefits { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.8fr); align-items:center; gap:clamp(32px,6vw,100px); }
+.benefitsPhotos { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.benefitsPhotos figure { position:relative; min-height:340px; margin:0; overflow:hidden; clip-path:polygon(14% 0,100% 0,86% 100%,0 100%); }
+.benefitsPhotos img { object-fit:cover; }
+@media (max-width:900px) { .freightliner,.benefits { grid-template-columns:1fr; } .benefitsPhotos figure { min-height:240px; } }
+
+/* Services follow the brochure's offset composition around the truck photo. */
+.services { background:linear-gradient(rgba(9,16,24,.84),rgba(9,16,24,.91)),url('/images/brochure/cascadia-operacion.png') center / cover; }
+.servicesComposition { display:grid; grid-template-columns:1fr 1fr; gap:28px 5%; align-items:start; }
+.servicesIntro h2 { max-width:12ch; margin:0; color:#fff; font-family:var(--font-brochure-heading),Impact,sans-serif; font-size:clamp(2.6rem,4vw,4.6rem); font-weight:400; line-height:1.04; text-transform:uppercase; }
+.servicesIntro p { color:#fff; font-size:1.25rem; font-style:italic; }
+.services .serviceList { display:contents; }
+.services .serviceList article.serviceCard { min-height:0; background:rgba(52,103,141,.28); }
+.services .serviceCardContent { min-height:0; padding:22px 26px; }
+.services .serviceList article:nth-child(1) { grid-column:2; grid-row:1; text-align:right; }
+.services .serviceList article:nth-child(2) { grid-column:2; grid-row:2; text-align:right; }
+.services .serviceList article:nth-child(3) { grid-column:1; grid-row:3; }
+.services .serviceList article:nth-child(4) { grid-column:1; grid-row:2; }
+.servicesTruck { grid-column:2; grid-row:3 / span 2; position:relative; min-height:350px; margin:0; overflow:hidden; clip-path:polygon(18% 0,100% 0,100% 100%,0 100%); }
+.servicesTruck img { object-fit:cover; }
+.benefitsPhotos { position:relative; display:block; min-height:410px; }
+.benefitsPhotos figure { position:absolute; min-height:0; width:58%; height:65%; clip-path:polygon(0 0,84% 0,100% 100%,16% 100%); }
+.benefitsPhotos figure:nth-child(1) { left:0; top:0; }
+.benefitsPhotos figure:nth-child(2) { right:0; top:10%; }
+.benefitsPhotos figure:nth-child(3) { right:0; bottom:0; }
+@media(max-width:900px) {
+ .servicesComposition { display:flex; flex-direction:column; gap:12px; }
+ .services .serviceList { display:flex; flex-direction:column; width:100%; gap:12px; }
+ .services .serviceList article:nth-child(n) { text-align:left; }
+ .servicesTruck { width:100%; min-height:260px; }
+ .benefitsPhotos { min-height:340px; }
+}
+
+/* Compact brochure layout: two upper bands, two lower bands and one image. */
+.services { padding: clamp(40px,4vw,65px) clamp(24px,7vw,110px); min-height:0; }
+.servicesComposition { grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:repeat(4,auto); gap:8px 24px; align-items:stretch; }
+.servicesIntro { grid-column:1; grid-row:1 / 3; align-self:center; }
+.servicesIntro h2 { max-width:18ch; font-size:clamp(2rem,3vw,3.1rem); font-style:italic; }
+.services .serviceList article.serviceCard { min-height:0; }
+.services .serviceList .serviceCardContent { min-height:0; padding:14px 20px; align-items:inherit; }
+.services .serviceList .serviceCard p { max-width:none; font-size:clamp(.9rem,1.15vw,1rem); line-height:1.45; }
+.services .serviceList .serviceCard h3 { margin-bottom:7px; }
+.services .serviceList article:nth-child(3) { grid-column:1; grid-row:4; }
+.services .serviceList article:nth-child(4) { grid-column:1; grid-row:3; }
+.services .serviceList article:nth-child(1) .serviceCardContent,.services .serviceList article:nth-child(2) .serviceCardContent { align-items:flex-end; }
+.servicesTruck { grid-row:3 / 5; min-height:0; height:100%; clip-path:polygon(22% 0,100% 0,100% 100%,0 100%,9% 48%); }
+.services .servicesLink { margin-top:18px; }
+.coverage { min-height:0; padding:clamp(48px,5vw,76px) clamp(24px,7vw,110px); background:linear-gradient(rgba(13,24,35,.54),rgba(13,24,35,.65)),url('/images/brochure/paisaje-bolivia.png') center 48% / cover; }
+.coverageCopy { padding:0; }
+.coverageVisual { min-height:320px; margin:0; }
+.coverageVisual img { transform:scale(1.12); }
+.boliviaFlag { width:min(430px,100%); margin:8px 0 -20px -8%; }
+.benefits { grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:clamp(30px,4vw,72px); }
+.benefitsPhotos { min-height:0; aspect-ratio:1.22; }
+.benefitsPhotos figure:nth-child(1) { width:66%; height:66%; left:0; top:0; }
+.benefitsPhotos figure:nth-child(2) { width:52%; height:46%; right:0; top:7%; }
+.benefitsPhotos figure:nth-child(3) { width:64%; height:48%; right:0; bottom:0; }
+.benefitsPhotos figure:nth-child(1) img { object-position:35% center; }
+.benefitsPhotos figure:nth-child(2) img { object-position:38% center; }
+.benefitsPhotos figure:nth-child(3) img { object-position:38% center; }
+@media(max-width:900px) {
+ .servicesComposition { display:flex; gap:12px; }
+ .servicesIntro h2 { max-width:none; }
+ .services .serviceList article:nth-child(n) .serviceCardContent { align-items:flex-start; }
+ .servicesTruck { min-height:220px; }
+ .coverageVisual { min-height:230px; }
+ .boliviaFlag { width:min(340px,90%); margin-left:-6%; }
+ .benefits { grid-template-columns:1fr; }
+ .benefitsPhotos { width:min(100%,620px); margin-inline:auto; }
+}
+
+.valuesGrid article { display:grid; grid-template-columns:64px minmax(0,1fr); align-items:start; gap:20px; padding:14px 0; }
+.valueIcon { width:64px; height:64px; display:grid; place-items:center; border-radius:12px; background:#589fd8; color:#fff; }
+.valueIcon svg { width:38px; height:38px; }
+.valuesGrid h3 { display:block; padding:0; margin:0 0 6px; background:none; color:#62afe5; font-family:var(--font-brochure-heading),Impact,sans-serif; font-style:italic; font-weight:400; }
+.servicesComposition { max-width:1440px; width:100%; margin:0 auto; }
+.services .serviceList .serviceCard h3 { font-size:clamp(1.35rem,1.7vw,1.8rem); font-style:italic; }
+.freightliner { background:#172333; }
+.coverage { position:relative; overflow:hidden; color:#fff; }
+.coverage h2 { color:#fff; }
+.coverage h2 span { display:block; color:#5fa9df; }
+.coverageCopy > p:not(.tag) { color:#edf2f6; }
+.coverage .coverageLink { color:#fff; }
+.coverageVisual { background:transparent; clip-path:none; }
+.coverageVisual::after { display:none; }
+.coverageVisual img { object-fit:contain; }
+.boliviaFlag { display:block; height:auto; }
+.benefits ul { list-style:none; padding:0; max-width:650px; }
+.benefits li { padding:12px 0; border-bottom:1px solid rgba(255,255,255,.18); line-height:1.5; }
+.benefits li strong { color:#86c9f2; }
+.benefitsPhotos figure:nth-child(1) { z-index:1; }
+.benefitsPhotos figure:nth-child(2) { z-index:2; }
+.benefitsPhotos figure:nth-child(3) { z-index:3; }
+.quote textarea { resize:none; overflow-y:auto; }
+@media(max-width:900px) {
+ .services .serviceList { gap:10px; }
+}
+
+/* Final spacing and distinct photography per brochure section. */
+.servicesComposition { gap:18px clamp(24px,4vw,68px); }
+.services .serviceList .serviceCardContent { padding:20px 26px; }
+.servicesIntro h2 { line-height:1.12; }
+.valueIcon svg { width:34px; height:34px; overflow:visible; }
+.freightliner { position:relative; isolation:isolate; overflow:hidden; background:#172333; min-height:420px; }
+.freightliner::before { content:""; position:absolute; inset:0 0 0 46%; z-index:-1; background:#255575; clip-path:polygon(30% 0,100% 0,100% 100%,0 100%); }
+.freightliner .cascadiaTruck { filter:drop-shadow(0 18px 16px rgba(0,0,0,.34)); }
+.coverage#cobertura { min-height:clamp(400px,39vw,620px); display:flex; align-items:center; padding:clamp(56px,7vw,100px) clamp(24px,10vw,160px); background:linear-gradient(90deg,rgba(9,18,31,.84),rgba(9,18,31,.2)),url('/images/coverage/ruta-andina-bolivia.jpg') center / cover; }
+.coverageCopy { max-width:600px; width:100%; }
+.coverage .coverageCopy h2 { max-width:650px; }
+.routeFlags { display:flex; gap:14px; align-items:center; margin-top:32px; }
+.routeFlags svg { display:block; width:76px; height:auto; box-shadow:0 4px 15px rgba(0,0,0,.15); }
+@media(max-width:900px) {
+ .servicesComposition { gap:20px; }
+ .services .serviceList { gap:16px; }
+ .freightliner::before { inset:42% 0 0; clip-path:polygon(0 30%,100% 0,100% 100%,0 100%); }
+ .coverage#cobertura { background:linear-gradient(90deg,rgba(9,18,31,.8),rgba(9,18,31,.48)),url('/images/coverage/ruta-andina-bolivia.jpg') center / cover; }
 }

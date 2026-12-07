@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+import { Poppins, Anton, Inter } from "next/font/google";
 import Assistant from "./assistant";
 import SiteFooter from "./site-footer";
 import SiteHeader from "./site-header";
@@ -11,6 +11,8 @@ const poppins = Poppins({
   weight: ["400", "500", "600", "700", "800"],
   display: "swap",
 });
+const anton = Anton({ variable: "--font-brochure-heading", subsets: ["latin"], weight: "400", display: "swap" });
+const inter = Inter({ variable: "--font-brochure-body", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://transportefwd.pe"),
@@ -22,7 +24,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html
       lang="es"
-      className={`${poppins.variable} h-full antialiased`}
+      className={`${poppins.variable} ${anton.variable} ${inter.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <SiteHeader />
