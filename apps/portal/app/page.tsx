@@ -1,13 +1,15 @@
-import Image from "next/image";
-import logoAlt from "../../web/app/logo-alt.png";
-
 export default function PortalPage() {
   return (
     <main className="portalPage">
       <section className="portalBrand">
-        <a className="portalLogo" href="https://transportefwd.pe" aria-label="Volver a Transporte Forwarders">
-          <Image src={logoAlt} alt="Transporte Forwarders" priority />
+        <a className="portalWordmark" href="https://transfwd.pe" aria-label="Volver a Transporte Forwarders">
+          <span>Transporte</span>
+          <small>Forwarders S.A.C.</small>
         </a>
+        <div className="portalCopy">
+          <h1>Extranet</h1>
+          <p>Acceso para clientes de Transporte Forwarders.</p>
+        </div>
       </section>
 
       <section className="portalAccess" aria-labelledby="access-title">
@@ -20,7 +22,8 @@ export default function PortalPage() {
             <input id="portal-password" type="password" placeholder="Contraseña" disabled />
             <button type="button" disabled>Ingresar</button>
           </form>
-          <a className="backLink" href="https://transportefwd.pe">Volver al sitio web</a>
+          <p className="accessAvailability">El acceso estará disponible próximamente.</p>
+          <a className="backLink" href="https://transfwd.pe">Volver al sitio web</a>
         </div>
       </section>
     </main>

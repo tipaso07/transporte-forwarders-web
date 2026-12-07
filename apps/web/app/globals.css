@@ -140,8 +140,9 @@ input:focus,textarea:focus { border-color:var(--blue); }
 .trackingForm input:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(50,154,214,.14); }
 .trackingForm input[aria-invalid="true"] { border-color:#c53f4d; }
 .passwordField { display:grid; grid-template-columns:1fr auto; position:relative; }
-.passwordField input { grid-area:1/1/2/3; padding-right:82px; }
-.passwordField button { grid-area:1/2; z-index:1; padding:0 12px; color:var(--navy); background:transparent; border:0; font-size:10px; font-weight:800; cursor:pointer; }
+.passwordField input { grid-area:1/1/2/3; padding-right:54px; }
+.passwordField button { grid-area:1/2; z-index:1; display:grid; place-items:center; width:48px; padding:0; color:var(--navy); background:transparent; border:0; cursor:pointer; }
+.passwordField button svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.8; }
 .fieldError { color:#b62f3c; font-size:10px; }
 .trackingSubmit { width:100%; margin-top:17px; padding:15px 18px; display:flex; justify-content:space-between; color:#fff; background:var(--navy); border:0; border-radius:4px; font-size:13px; font-weight:750; cursor:pointer; transition:.2s; }
 .trackingSubmit:hover { background:var(--blue); }
@@ -1052,7 +1053,6 @@ main { background: var(--surface); }
 
 /* Functional text stays readable at every breakpoint. */
 .trackingForm label { font-size: var(--type-13); }
-.passwordField button { font-size: 12px; }
 .fieldError,
 .trackingSecurity { font-size: 12px; }
 .trackingToast { font-size: var(--type-13); }
@@ -1061,6 +1061,124 @@ main { background: var(--surface); }
 .chatMessage { font-size: 14px; }
 .options button { min-height: 44px; font-size: var(--type-13); }
 .chatFoot { font-size: 11px; }
+
+/* Contact keeps a single readable column on narrow viewports. */
+@media (max-width:900px) {
+  .quote.quotePage { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .quote.quotePage > div,
+  .quote.quotePage form { min-width: 0; }
+}
+
+@media (max-width:620px) {
+  .contactPage { min-width: 0; overflow-x: clip; }
+  .quote.quotePage { width: 100%; }
+}
+
+/* Tracking follows the same natural footer flow as Contacto. */
+.trackingPage {
+  min-height: 0;
+  padding-top: 76px;
+  display: flex;
+  flex: 1 0 auto;
+}
+.trackingSection {
+  width: min(1440px, calc(100% - 2 * clamp(56px, 8vw, 180px)));
+  min-height: 0;
+  flex: 0 0 auto;
+  margin: 0 auto;
+  grid-template-columns: minmax(360px, 1fr) minmax(500px, 620px);
+  gap: clamp(70px, 9vw, 150px);
+  padding-top: clamp(28px, 3vw, 44px);
+  padding-bottom: clamp(28px, 3vw, 44px);
+}
+
+/* A quiet form panel: hierarchy comes from spacing, not decorative rules. */
+.trackingPanel {
+  border: 1px solid #d5e0e8;
+  border-top: 1px solid #d5e0e8;
+  border-radius: 0;
+  box-shadow: 0 12px 32px rgba(17,47,78,.08);
+}
+.trackingSubmit { justify-content: center; }
+.trackingPanel > .trackingSecurity { margin: 34px 0 0; }
+
+/* Footer social placeholders remain non-interactive until official URLs arrive. */
+.footerSocial { display:flex; align-items:center; gap:16px; }
+.footerSocial > span { display:grid; place-items:center; }
+.footerSocial svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.75; }
+.footerSocial > span:first-child { color:#6fb8ef; }
+.footerSocial > span:nth-child(2) { color:#6c9cff; }
+.footerSocial > span:nth-child(3) { color:#ef8eab; }
+.footerSocial > span:first-child svg,
+.footerSocial > span:nth-child(2) svg { fill:currentColor; stroke:none; }
+.srOnly { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+/* The footer supports the content; it should not occupy a second screen. */
+footer { padding: 20px clamp(24px, 8vw, 128px) 12px; }
+.footerTop { gap: clamp(24px, 3vw, 46px); }
+.footerLogoCrop { width:160px; height:48px; }
+footer .footerBrand .footerLogoCrop img { width:160px; transform:translateY(-75px); }
+footer .footerBrand { gap:16px; }
+footer .footerBrand p { max-width:260px; font-size:12px; }
+.footerContact { gap:5px; font-size:12px; }
+footer > small { margin-top:14px; padding-top:10px; font-size:11px; }
+
+@media (min-width:621px) {
+  .trackingPanel { padding:32px 38px 30px; }
+  .trackingPanel > .trackingSecurity { margin-top:26px; }
+}
+
+@media (max-width:620px) {
+  .trackingSection { width:100%; grid-template-columns:1fr; }
+  .footerLogoCrop { width:150px; height:45px; }
+  footer .footerBrand .footerLogoCrop img { width:150px; transform:translateY(-70px); }
+}
+
+/* Seguimiento shares Contacto's open two-column composition, not a standalone card. */
+.trackingPage { background:var(--surface); }
+.trackingSection {
+  width:100%;
+  margin:0;
+  grid-template-columns:1fr 1fr;
+  gap:12%;
+  padding:clamp(72px, 7vw, 104px) clamp(30px, 10vw, 160px);
+}
+.trackingPanel {
+  padding:0;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+}
+.trackingPanel > p { margin-bottom:28px; }
+.trackingForm { gap:14px; }
+.trackingForm label { margin-top:0; font-size:var(--type-13); letter-spacing:0; }
+.trackingForm input {
+  padding:12px 0;
+  background:transparent;
+  border:0;
+  border-bottom:1px solid #aebdcd;
+  border-radius:0;
+}
+.trackingForm input:focus { box-shadow:none; }
+.passwordField input { padding-right:44px; }
+.passwordField button { width:42px; }
+.trackingSubmit {
+  width:max-content;
+  margin-top:18px;
+  padding:15px 24px;
+  justify-content:center;
+  border-radius:2px;
+  font-size:14px;
+}
+.trackingPanel > .trackingSecurity { margin-top:24px; font-size:var(--type-13); }
+
+@media (max-width:900px) {
+  .trackingSection { grid-template-columns:minmax(0, 1fr); gap:40px; }
+}
+@media (max-width:620px) {
+  .trackingSection { padding:64px 24px; }
+  .trackingSubmit { width:100%; }
+}
 
 @media (max-width:620px) {
   .about { min-height: 400px; padding-top: 82px; padding-bottom: 82px; }
