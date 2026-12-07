@@ -941,8 +941,8 @@ nav, .trackingNav, .portal, .tag, .slideCount, .fleetCarouselControls > span,
 
 /* Coverage uses a real route image instead of a second information panel. */
 .coverage {
-  grid-template-columns: minmax(0, .78fr) minmax(420px, 1.12fr);
-  gap: clamp(52px, 8vw, 148px);
+  grid-template-columns: minmax(0, .86fr) minmax(440px, 1.14fr);
+  gap: clamp(30px, 4vw, 76px);
 }
 
 .coverageCopy > p:not(.tag) { max-width: 470px; }
@@ -960,8 +960,8 @@ nav, .trackingNav, .portal, .tag, .slideCount, .fleetCarouselControls > span,
 .coverageLink:hover { color: var(--blue); }
 
 .coverageVisual {
-  min-height: 420px;
-  margin: 0;
+  min-height: 480px;
+  margin: -18px calc(clamp(30px,10vw,160px) * -1) -18px 0;
   position: relative;
   overflow: hidden;
   background: var(--navy);
@@ -971,11 +971,9 @@ nav, .trackingNav, .portal, .tag, .slideCount, .fleetCarouselControls > span,
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(105deg, rgba(0,0,89,.5) 0%, rgba(0,0,89,.12) 58%, rgba(0,0,89,.18) 100%);
+  background: linear-gradient(90deg, var(--surface) 0%, rgba(255,255,255,.82) 8%, rgba(255,255,255,0) 28%), linear-gradient(105deg, rgba(0,0,89,.22) 0%, rgba(0,0,89,.04) 68%, rgba(0,0,89,.18) 100%);
 }
-.coverageVisual img { object-fit: cover; object-position: center; transform:scale(1.015); }
-.coverageVisual figcaption { padding:0 28px 22px; position:absolute; z-index:1; inset:auto 0 0; display:flex; align-items:center; gap:12px; color:#fff; font-size:12px; font-weight:650; letter-spacing:.02em; }
-.coverageVisual figcaption i { width:36px; height:1px; display:block; background:#8fd5ff; }
+.coverageVisual img { object-fit: cover; object-position: center; transform:scale(1.02); }
 
 /* Contacto intentionally uses the same quote composition as the homepage. */
 .quote.quotePage {
@@ -987,12 +985,11 @@ nav, .trackingNav, .portal, .tag, .slideCount, .fleetCarouselControls > span,
 
 @media (max-width:900px) {
   .coverage { grid-template-columns: 1fr; gap: 34px; }
-  .coverageVisual { min-height: 330px; }
+  .coverageVisual { min-height: 360px; margin: 0; }
 }
 
 @media (max-width:620px) {
-  .coverageVisual { min-height: 270px; }
-  .coverageVisual figcaption { padding:0 20px 18px; }
+  .coverageVisual { min-height: 280px; }
   .coverageLink { margin-top: 20px; font-size: var(--type-16); }
 }
 

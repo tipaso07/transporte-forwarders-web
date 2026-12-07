@@ -48,7 +48,6 @@ export default function Home() {
         <div className="coverageCopy"><h2>Cobertura nacional e internacional</h2><p>Coordinamos operaciones terrestres, desde Lima y provincias hasta rutas entre Perú y Bolivia.</p><a className="coverageLink" href="#cotiza">Consultar una ruta</a></div>
         <figure className="coverageVisual">
           <Image src="/images/coverage/ruta-andina-bolivia.jpg" alt="Ruta de montaña en los Andes bolivianos" fill sizes="(max-width: 900px) 100vw, 50vw" />
-          <figcaption><span>Perú</span><i aria-hidden="true"/><span>Bolivia</span></figcaption>
         </figure>
       </section>
 
