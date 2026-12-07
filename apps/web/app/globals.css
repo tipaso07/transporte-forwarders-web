@@ -1177,7 +1177,15 @@ footer > small { margin-top:14px; padding-top:10px; font-size:11px; }
 }
 @media (max-width:620px) {
   .trackingSection { padding:64px 24px; }
+  .trackingSection, .trackingForm { grid-template-columns:1fr; }
   .trackingSubmit { width:100%; }
+
+  /* Keep the assistant close to the visual viewport on mobile browsers. */
+  .chatFab { right:16px; bottom:max(8px, env(safe-area-inset-bottom)); }
+  .chat { right:8px; bottom:max(8px, env(safe-area-inset-bottom)); }
+
+  /* Contact's heading is self-explanatory on small screens. */
+  .quote.quotePage > div > p:last-child { display:none; }
 }
 
 @media (max-width:620px) {
