@@ -1193,7 +1193,9 @@ footer > small { margin-top:14px; padding-top:10px; font-size:11px; }
   .trackingSection { grid-template-columns:minmax(0, 1fr); gap:40px; }
 }
 @media (max-width:620px) {
-  .trackingSection { padding:64px 24px; }
+  .trackingSection { padding:64px 24px; gap:16px; }
+  .trackingCopy h1 { margin:0; }
+  .trackingCopy > p, .trackingPanel > h2 { display:none; }
   .trackingSection, .trackingForm { grid-template-columns:1fr; }
   .trackingSubmit { width:100%; }
 
