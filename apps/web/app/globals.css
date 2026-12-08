@@ -1608,3 +1608,37 @@ main .benefits h2 { color:#59b2ea; }
   .quote input,.quote textarea,.trackingForm input { font-size:16px; }
   .chatFab { width:50px; height:50px; right:12px; bottom:max(12px,env(safe-area-inset-bottom)); }
 }
+
+/* Mobile finishing pass: align controls and give the Cascadia room to read. */
+@media (max-width:620px) {
+  .siteHeader { padding-right:max(10px,env(safe-area-inset-right)); }
+  .menuToggle { flex:0 0 44px; place-content:center end; padding-right:4px; }
+  .menuToggle span { width:26px; }
+  .mobileMenu { overflow-y:auto; overscroll-behavior:contain; padding-bottom:max(24px,env(safe-area-inset-bottom)); }
+  .mobileMenuHead button { min-width:44px; min-height:44px; }
+
+  .about .aboutTeamVisual::after { background:linear-gradient(110deg,rgba(7,24,65,.85),rgba(12,41,83,.7)); }
+  .valuesGrid p { max-width:36ch; }
+  .services { background:#172333; }
+  .servicesComposition { gap:20px; }
+  .services .serviceList { gap:10px; }
+  .services .serviceList article.serviceCard { background:rgba(76,131,173,.16); }
+  .services .serviceList .serviceCardContent { padding:16px 16px 16px 18px; }
+  .servicesTruck { clip-path:polygon(10% 0,100% 0,100% 100%,0 100%); }
+  .servicesTruck img { object-position:35% center; }
+  .services .servicesLink { align-self:flex-start; }
+
+  .freightliner { display:grid; grid-template-columns:minmax(0,1fr); padding:40px 24px 28px; gap:24px; background:#172333; }
+  .freightliner::before { inset:34% 0 0; background:#285371; clip-path:polygon(0 34%,100% 0,100% 100%,0 100%); }
+  .freightlinerLabel { margin:0 0 12px; padding:0; color:#8cc8ee; background:none; font-size:15px; font-weight:700; }
+  main .freightliner h2 { max-width:none; font-size:clamp(2rem,9.5vw,2.8rem); line-height:1.05; text-wrap:balance; }
+  .freightliner .cascadiaTruck { width:calc(100% + 48px); max-width:none; margin-inline:-24px; transform:scale(1.15); transform-origin:center; }
+  .coverage#cobertura { background-position:58% center; }
+
+  .benefits li:last-child { border-bottom:0; }
+  .benefitsPhotos { aspect-ratio:1.2; }
+  .quote form label { min-width:0; }
+  .quote form input,.quote form textarea { min-width:0; }
+  .footerContact a { overflow-wrap:anywhere; }
+  footer { padding-bottom:max(28px,env(safe-area-inset-bottom)); }
+}
