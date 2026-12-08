@@ -1531,3 +1531,78 @@ main .benefits h2 { color:#59b2ea; }
  .freightliner::before { inset:42% 0 0; clip-path:polygon(0 30%,100% 0,100% 100%,0 100%); }
  .coverage#cobertura { background:linear-gradient(90deg,rgba(9,18,31,.8),rgba(9,18,31,.48)),url('/images/coverage/ruta-andina-bolivia.jpg') center / cover; }
 }
+
+/* Phone composition — the approved desktop layout stays unchanged. */
+@media (max-width:620px) {
+  .hero { height:auto; min-height:clamp(560px,82svh,720px); }
+  .heroContent { min-height:inherit; padding:calc(var(--header-height) + 42px) 24px 88px; }
+  main .heroContent h1 { font-size:clamp(2rem,9vw,2.65rem); line-height:1.07; }
+  .heroSlide img { object-position:60% center; }
+  .heroShade { background:linear-gradient(90deg,rgba(4,7,54,.88),rgba(4,7,54,.44)); }
+  .heroRail { right:76px; bottom:10px; }
+  .heroActions { margin-top:25px; }
+
+  .aboutCopy { padding:52px 0; }
+  main .aboutStatement h2 { font-size:clamp(2.25rem,10vw,3rem); }
+  .about .aboutBody { margin-top:18px; }
+  .about .aboutBody p { font-size:16px; line-height:1.6; }
+  .about .aboutTeamVisual { margin:0; }
+  .about::before { display:none; }
+
+  .values { padding:48px 24px; gap:22px; }
+  .values .sectionHeader h2 { font-size:clamp(2.1rem,9vw,2.7rem); max-width:none; margin:0; }
+  .valuesGrid article { grid-template-columns:48px minmax(0,1fr); gap:14px; padding:10px 0; }
+  .valueIcon { width:48px; height:48px; border-radius:8px; }
+  .valueIcon svg { width:28px; height:28px; }
+  .valuesGrid h3 { font-size:19px; line-height:1.15; }
+  .valuesGrid p { font-size:15px; line-height:1.5; }
+
+  .services { padding:48px 24px; }
+  .servicesComposition { gap:18px; }
+  .servicesIntro h2 { font-size:clamp(2rem,8vw,2.6rem); line-height:1.1; }
+  .services .serviceList { margin:0; gap:8px; }
+  .services .serviceList article.serviceCard { border:0; background:rgba(53,105,142,.30); }
+  .services .serviceList .serviceCardContent { padding:14px 16px; }
+  .services .serviceList .serviceCard h3 { font-size:20px; }
+  .services .serviceList .serviceCard p { font-size:15px; line-height:1.45; }
+  .servicesTruck { min-height:180px; height:auto; aspect-ratio:16/8; }
+  .services .servicesLink { margin-top:12px; }
+
+  .fleet { padding:48px 24px; }
+  main .fleet .sectionHeader h2 { font-size:clamp(2rem,8vw,2.6rem); line-height:1.1; }
+  .fleet .fleetHeader { gap:12px; }
+  .fleetCarousel { margin-top:16px; }
+  .fleetCarouselControls { justify-content:space-between; }
+  .fleetCarousel .fleetGrid { grid-template-columns:minmax(0,1fr); }
+  .fleetCard .vehiclePhoto { width:100%; aspect-ratio:auto; height:clamp(190px,55vw,280px); background:#f0f3f6; }
+  .fleetCard .vehiclePhoto img,.fleetCard:hover .vehiclePhoto img { object-fit:contain; object-position:center; transform:none; padding:14px; }
+  .fleetInfo { padding:16px 20px; }
+  .fleetInfo h3 { min-height:0; margin-bottom:12px; }
+  .fleetViewport { touch-action:pan-y; }
+
+  .freightliner { padding:44px 24px; gap:20px; min-height:0; }
+  main .freightliner h2 { font-size:clamp(2rem,8vw,2.6rem); }
+  .freightlinerLabel { font-size:14px; margin-bottom:12px; }
+  .freightliner .cascadiaTruck { width:100%; }
+  .coverage#cobertura { padding:48px 24px; min-height:390px; }
+  main .coverage h2 { font-size:clamp(2rem,9vw,2.7rem); margin-bottom:20px; }
+  .coverageCopy > p:not(.tag) { font-size:16px; line-height:1.55; }
+  .routeFlags { margin-top:20px; }
+  .routeFlags svg { width:66px; }
+
+  .benefits { padding:48px 24px; gap:24px; }
+  main .benefits h2 { font-size:clamp(2.2rem,9vw,2.7rem); }
+  .benefits ul { margin-top:18px; font-size:15px; }
+  .benefits li { padding:9px 0; }
+  .benefits li + li { margin-top:0; }
+  .benefitsPhotos { width:100%; aspect-ratio:1.12; }
+  .benefitsPhotos figure:nth-child(1) { width:67%; height:65%; }
+  .benefitsPhotos figure:nth-child(2) { width:51%; height:45%; top:5%; }
+  .benefitsPhotos figure:nth-child(3) { width:65%; height:48%; }
+
+  .quote:not(.quotePage),.quote.quotePage { padding:48px 24px; gap:24px; }
+  main .quote h2 { font-size:clamp(1.9rem,8vw,2.5rem); line-height:1.14; margin:0 0 14px; }
+  .quote form { gap:14px; }
+  .quote input,.quote textarea,.trackingForm input { font-size:16px; }
+  .chatFab { width:50px; height:50px; right:12px; bottom:max(12px,env(safe-area-inset-bottom)); }
+}

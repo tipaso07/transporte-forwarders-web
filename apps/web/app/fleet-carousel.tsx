@@ -1,15 +1,27 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 type FleetItem = { model: string; capacity: string; volume: string; image: string; style: string };
 
+const mobileQuery = "(max-width: 620px)";
+function subscribeMobile(callback: () => void) {
+  const media = window.matchMedia(mobileQuery);
+  media.addEventListener("change", callback);
+  return () => media.removeEventListener("change", callback);
+}
+const getMobile = () => window.matchMedia(mobileQuery).matches;
+const getServerMobile = () => false;
+
 export default function FleetCarousel({ vehicles }: { vehicles: FleetItem[] }) {
-  const [page, setPage] = useState(0);
+  const [selected, setSelected] = useState(0);
   const [touchStart, setTouchStart] = useState<number | null>(null);
-  const pages = Array.from({ length: Math.ceil(vehicles.length / 3) }, (_, index) => vehicles.slice(index * 3, index * 3 + 3));
-  const moveTo = (next: number) => setPage(Math.max(0, Math.min(pages.length - 1, next)));
+  const mobile = useSyncExternalStore(subscribeMobile, getMobile, getServerMobile);
+  const perPage = mobile ? 1 : 3;
+  const pages = Array.from({ length: Math.ceil(vehicles.length / perPage) }, (_, index) => vehicles.slice(index * perPage, index * perPage + perPage));
+  const page = Math.min(Math.floor(selected / perPage), pages.length - 1);
+  const moveTo = (next: number) => setSelected(Math.max(0, Math.min(pages.length - 1, next)) * perPage);
 
   return (
     <div className="fleetCarousel">
