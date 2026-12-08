@@ -1534,12 +1534,14 @@ main .benefits h2 { color:#59b2ea; }
 
 /* Phone composition — the approved desktop layout stays unchanged. */
 @media (max-width:620px) {
-  .hero { height:auto; min-height:clamp(560px,82svh,720px); }
-  .heroContent { min-height:inherit; padding:calc(var(--header-height) + 42px) 24px 88px; }
-  main .heroContent h1 { font-size:clamp(2rem,9vw,2.65rem); line-height:1.07; }
-  .heroSlide img { object-position:60% center; }
-  .heroShade { background:linear-gradient(90deg,rgba(4,7,54,.88),rgba(4,7,54,.44)); }
-  .heroRail { right:76px; bottom:10px; }
+  .hero { height:auto; min-height:clamp(620px,94svh,960px); }
+  .heroContent { min-height:inherit; padding:calc(var(--header-height) + 36px) 24px 92px; justify-content:flex-end; }
+  main .heroContent h1 { font-size:clamp(2.25rem,10.2vw,3.05rem); line-height:1.06; text-wrap:balance; }
+  .heroSlide:nth-child(1) img { object-position:82% center; }
+  .heroSlide:nth-child(2) img { object-position:76% center; }
+  .heroSlide:nth-child(3) img { object-position:82% center; }
+  .heroShade { background:linear-gradient(180deg,rgba(4,7,54,.35) 0%,rgba(4,7,54,.22) 30%,rgba(4,7,54,.77) 58%,rgba(4,7,54,.96) 100%); }
+  .heroRail { right:76px; bottom:14px; }
   .heroActions { margin-top:25px; }
 
   .aboutCopy { padding:52px 0; }
