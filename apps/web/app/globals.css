@@ -48,9 +48,9 @@ h2 { font-size:clamp(2.7rem,4.4vw,4.8rem); }
 h1 em, h2 em { color:var(--blue); font-family:inherit; font-style:normal; font-weight:600; }
 .hero { min-height:100vh; height:820px; max-height:920px; position:relative; isolation:isolate; overflow:hidden; color:#fff; background:var(--navy); }
 .slides,.heroSlide,.heroSlide img,.heroShade { position:absolute; inset:0; }
-.heroSlide { opacity:0; visibility:hidden; transform:scale(1.045); transition:opacity 1.05s ease,transform 7s ease,visibility 1.05s; }
-.heroSlide.isActive { opacity:1; visibility:visible; transform:scale(1); }
-.heroSlide img { object-fit:cover; }
+.heroSlide { opacity:0; visibility:hidden; transform:none; transition:none; }
+.heroSlide.isActive { opacity:1; visibility:visible; transform:none; }
+.heroSlide img { width:100%; height:100%; object-fit:cover; }
 .heroShade { z-index:1; background:linear-gradient(90deg,rgba(0,0,52,.82) 0%,rgba(0,0,60,.56) 38%,rgba(0,0,45,.08) 72%,rgba(0,0,25,.18) 100%),linear-gradient(0deg,rgba(0,0,40,.4),transparent 55%); }
 .heroContent { width:min(1200px,86vw); height:100%; margin:auto; padding-bottom:90px; position:relative; z-index:2; display:flex; flex-direction:column; justify-content:center; animation:heroCopy .8s ease both; }
 .heroContent .tag { color:#7fd0ff; }
@@ -1373,7 +1373,7 @@ main .aboutStatement h2, main .quote h2 {
 
 /* Brochure composition: photographic canvases and concise blue highlights. */
 .services {
-  background: linear-gradient(rgba(13,20,28,.89), rgba(13,20,28,.92)), url('/images/hero-ruta-rotulacion-oficial-v2.png') center / cover;
+  background: linear-gradient(rgba(13,20,28,.89), rgba(13,20,28,.92)), url('/images/hero-ruta-rotulacion-oficial-hd.webp') center / cover;
 }
 .services .serviceList { gap: 2px; }
 .services .serviceList article.serviceCard { min-height: 240px; border: 0; background: rgba(18,31,43,.78); }
@@ -1383,7 +1383,7 @@ main .aboutStatement h2, main .quote h2 {
 .services .serviceList .serviceCard p { color:#fff; }
 .values {
   display:grid; grid-template-columns:minmax(240px,.8fr) minmax(0,1.2fr); align-items:center; gap:clamp(40px,7vw,110px);
-  background:linear-gradient(rgba(8,15,22,.86),rgba(8,15,22,.9)),url('/images/hero-centro-rotulacion-oficial-v2.png') center / cover;
+  background:linear-gradient(rgba(8,15,22,.86),rgba(8,15,22,.9)),url('/images/hero-centro-rotulacion-oficial-hd.webp') center / cover;
 }
 .values .sectionHeader { display:block; }
 .values .sectionHeader h2 { color:#fff; font-size:clamp(3rem,5vw,5rem); max-width:6ch; }
@@ -1394,7 +1394,7 @@ main .aboutStatement h2, main .quote h2 {
 .valuesGrid h3 { color:#59b2ea; }
 .fleet .fleetRange { color:#fff; }
 .coverage { background:#e8edf1; }
-.about { background:linear-gradient(rgba(14,20,27,.88),rgba(14,20,27,.88)),url('/images/hero-ruta-rotulacion-oficial-v2.png') center / cover; }
+.about { background:linear-gradient(rgba(14,20,27,.88),rgba(14,20,27,.88)),url('/images/hero-ruta-rotulacion-oficial-hd.webp') center / cover; }
 @media (max-width:900px) {
   .values { grid-template-columns:1fr; gap:30px; }
   .values .sectionHeader h2 { max-width:none; }
@@ -1402,10 +1402,10 @@ main .aboutStatement h2, main .quote h2 {
 }
 
 .freightliner, .benefits { padding:clamp(78px,8vw,120px) clamp(24px,10vw,160px); color:#fff; background:#161d26; }
-.freightliner { min-height:360px; display:flex; align-items:center; background:linear-gradient(90deg,rgba(8,16,25,.9),rgba(8,16,25,.65)),url('/images/hero-ruta-rotulacion-oficial-v2.png') center / cover; }
+.freightliner { min-height:360px; display:flex; align-items:center; background:linear-gradient(90deg,rgba(8,16,25,.9),rgba(8,16,25,.65)),url('/images/hero-ruta-rotulacion-oficial-hd.webp') center / cover; }
 .freightlinerLabel { display:inline-block; margin:0 0 20px; padding:8px 16px; color:#fff; background:#329ad6; font-weight:700; }
 main .freightliner h2, main .benefits h2 { margin:0; color:#fff; font-family:var(--font-brochure-heading),Impact,sans-serif; font-size:clamp(2.8rem,5vw,5rem); font-weight:400; text-transform:uppercase; letter-spacing:.01em; line-height:1.05; }
-.benefits { background:linear-gradient(rgba(12,19,27,.9),rgba(12,19,27,.9)),url('/images/hero-puerto-rotulacion-oficial-v2.png') center / cover; }
+.benefits { background:linear-gradient(rgba(12,19,27,.9),rgba(12,19,27,.9)),url('/images/hero-puerto-rotulacion-oficial-hd.webp') center / cover; }
 main .benefits h2 { color:#59b2ea; }
 .benefits ul { max-width:750px; margin:32px 0 0; padding-left:1.2em; font-size:clamp(1rem,1.2vw,1.15rem); line-height:1.65; }
 .benefits li + li { margin-top:12px; }
