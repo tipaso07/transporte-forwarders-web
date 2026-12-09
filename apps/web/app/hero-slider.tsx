@@ -4,9 +4,9 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 
 const slides = [
-  { image: "/images/hero-puerto.png", title: "Potencia tu logística conectando millas con precisión.", description: "Soluciones de transporte y logística adaptadas a las necesidades de cada operación." },
-  { image: "/images/hero-ruta.png", title: "Movemos tu carga, impulsamos tu negocio.", description: "Transporte de carga, contenedores y distribución con atención personalizada." },
-  { image: "/images/hero-centro.png", title: "Perú y Bolivia conectando rutas.", description: "Transporte terrestre internacional en modalidad FCL y carga consolidada o suelta LCL." },
+  { image: "/images/hero-puerto-logo.png", title: "Potencia tu logística conectando millas con precisión.", description: "Soluciones de transporte y logística adaptadas a las necesidades de cada operación." },
+  { image: "/images/hero-ruta-logo.png", title: "Movemos tu carga, impulsamos tu negocio.", description: "Transporte de carga, contenedores y distribución con atención personalizada." },
+  { image: "/images/hero-centro-logo.png", title: "Perú y Bolivia conectando rutas.", description: "Transporte terrestre internacional en modalidad FCL y carga consolidada o suelta LCL." },
 ];
 
 export default function HeroSlider() {

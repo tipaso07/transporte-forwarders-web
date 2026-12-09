@@ -21,9 +21,9 @@ const fleet = [
   { model: "Chevrolet FVR32ML", capacity: "17,6 t", volume: "61 m³", image: "/images/brochure/chevrolet-logo.png", style: "chevrolet" },
   { model: "Foton Aumark", capacity: "2 t", volume: "11 m³", image: "/images/brochure/foton-logo.png", style: "foton" },
   { model: "Hino Dutro", capacity: "4,5 t", volume: "29 m³", image: "/images/brochure/hino-dutro-logo.png", style: "" },
-  { model: "Hino FC", capacity: "6,5 t", volume: "49 m³", image: "/images/brochure/hino-fc-logo.png", style: "" },
+  { model: "Hino FC", capacity: "6,5 t", volume: "49 m³", image: "/images/brochure/hino-fc-logo.png", style: "hino-fc" },
   { model: "Volkswagen 24.250E", capacity: "15 t", volume: "50 m³", image: "/images/brochure/volkswagen-logo.png", style: "volkswagen" },
-  { model: "Hyundai H100 Truck", capacity: "2 t", volume: "11 m³", image: "/images/brochure/hyundai-logo.png", style: "" },
+  { model: "Hyundai H100 Truck", capacity: "2 t", volume: "11 m³", image: "/images/brochure/hyundai-logo.png", style: "hyundai" },
 ];
 
 export default function Home() {

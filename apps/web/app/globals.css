@@ -1642,3 +1642,36 @@ main .benefits h2 { color:#59b2ea; }
   .footerContact a { overflow-wrap:anywhere; }
   footer { padding-bottom:max(28px,env(safe-area-inset-bottom)); }
 }
+
+/* Fleet photography is never mirrored or cropped; original branding stays readable. */
+.fleetCard .vehiclePhoto { background:#fff; }
+.fleetCard .vehiclePhoto img,.fleetCard:hover .vehiclePhoto img {
+  object-fit:contain; object-position:center; transform:none; padding:12px;
+}
+.heroRail { right:max(3vw,28px); }
+.services .servicesLink { align-self:center; }
+
+/* Contact and tracking share the same institutional typography. */
+.contactPage,.trackingPage { font-family:var(--font-brochure-body),Arial,sans-serif; }
+main.contactPage .quotePage h2,main.trackingPage .trackingCopy h1 {
+  color:var(--navy); font-family:var(--font-brochure-heading),Impact,sans-serif;
+  font-size:clamp(2rem,2.75vw,2.65rem); font-weight:400;
+  text-transform:uppercase; letter-spacing:.01em; line-height:1.12;
+}
+.trackingPanel h2 { font-family:var(--font-brochure-body),Arial,sans-serif; font-size:21px; font-weight:700; letter-spacing:0; }
+.contactPage .quotePage form label,.trackingForm label { font-family:inherit; font-size:14px; font-weight:600; letter-spacing:0; }
+.contactPage .quotePage input,.contactPage .quotePage textarea,.trackingForm input {
+  font-family:inherit; font-size:16px; font-weight:400;
+}
+.contactPage .quotePage input::placeholder,.contactPage .quotePage textarea::placeholder,.trackingForm input::placeholder { font-weight:400; }
+.contactPage .quotePage > div > p:last-child,.trackingCopy > p:last-child,.trackingPanel > p { font-size:16px; line-height:1.6; }
+.contactPage .quotePage form > button,.trackingSubmit { font-family:inherit; font-size:14px; font-weight:700; }
+
+@media (max-width:620px) {
+  .heroRail { right:64px; }
+  .fleetCard .vehiclePhoto img,.fleetCard:hover .vehiclePhoto img { padding:14px; }
+  .fleetCard--foton .vehiclePhoto img,.fleetCard--foton:hover .vehiclePhoto img { padding:0; transform:scale(1.2); }
+  .fleetCard--hino-fc .vehiclePhoto img,.fleetCard--hino-fc:hover .vehiclePhoto img { padding:4px; transform:scale(1.06); }
+  .fleetCard--hyundai .vehiclePhoto img { padding:0; }
+  main.contactPage .quotePage h2,main.trackingPage .trackingCopy h1 { font-size:clamp(1.85rem,8vw,2.4rem); }
+}
