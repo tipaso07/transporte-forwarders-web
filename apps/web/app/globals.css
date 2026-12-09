@@ -1724,7 +1724,6 @@ main .quote h2, main.contactPage .quotePage h2, main.trackingPage .trackingCopy 
 .quote form input, .quote form textarea { font-family:inherit; font-size:16px; font-weight:400; }
 .quote form input::placeholder,.quote form textarea::placeholder { font-weight:400; }
 .quote form > button { font-size:14px; font-weight:700; }
-.quoteMailNote { grid-column:1 / -1; margin:0; color:var(--text-muted); font-size:13px; line-height:1.5; }
 @media (max-width:620px) {
   main .heroContent h1 { font-size:clamp(2.125rem,10.2vw,3.05rem); }
   main .aboutStatement h2, main .values .sectionHeader h2,

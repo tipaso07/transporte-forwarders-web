@@ -38,8 +38,7 @@ export default function QuoteSection({ page = false }: QuoteSectionProps) {
         <label>Correo o teléfono<input name="contact" placeholder="Datos de contacto" required maxLength={160} /></label>
         <label>Origen y destino<input name="route" placeholder="Ej. Callao — Arequipa" required maxLength={180} /></label>
         <label>Detalles del servicio<textarea name="details" rows={3} placeholder="Tipo de carga, peso, fecha y requisitos" required maxLength={1200} /></label>
-        <button type="submit" aria-describedby="quote-mail-note">Enviar solicitud</button>
-        <p className="quoteMailNote" id="quote-mail-note">Se abrirá tu aplicación de correo para que puedas revisar y enviar la solicitud.</p>
+        <button type="submit">Enviar solicitud</button>
       </form>
     </section>
   );
