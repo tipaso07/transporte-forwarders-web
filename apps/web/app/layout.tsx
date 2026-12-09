@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Poppins, Anton, Inter } from "next/font/google";
 import Assistant from "./assistant";
 import SiteFooter from "./site-footer";
@@ -13,6 +13,8 @@ const poppins = Poppins({
 });
 const anton = Anton({ variable: "--font-brochure-heading", subsets: ["latin"], weight: "400", display: "swap" });
 const inter = Inter({ variable: "--font-brochure-body", subsets: ["latin"], display: "swap" });
+
+export const viewport: Viewport = { viewportFit: "cover" };
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://transportefwd.pe"),

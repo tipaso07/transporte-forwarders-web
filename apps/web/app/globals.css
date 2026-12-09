@@ -1675,3 +1675,27 @@ main.contactPage .quotePage h2,main.trackingPage .trackingCopy h1 {
   .fleetCard--hyundai .vehiclePhoto img { padding:0; }
   main.contactPage .quotePage h2,main.trackingPage .trackingCopy h1 { font-size:clamp(1.85rem,8vw,2.4rem); }
 }
+
+/* Phone safe areas and vertical breathing room. */
+@media (max-width:620px) {
+  :root { --header-height:calc(74px + env(safe-area-inset-top, 0px)); }
+  .siteHeader, .siteHeader.isScrolled { padding-top:env(safe-area-inset-top, 0px); }
+  .siteHeader:not(.isScrolled) { border-bottom-color:transparent; }
+  .mobileMenu { padding-top:env(safe-area-inset-top, 0px); }
+  .heroRail {
+    right:max(18px, env(safe-area-inset-right, 0px));
+    bottom:34px;
+  }
+  .heroContent { padding-bottom:104px; }
+  .chatFab {
+    width:60px;
+    height:60px;
+    padding:0;
+    right:max(12px, env(safe-area-inset-right, 0px));
+    bottom:calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  .chatFab img { width:100%; height:100%; }
+  .aboutCopy { padding:72px 0; }
+  .values, .services { padding-block:72px; }
+  .coverage#cobertura { padding-block:72px; }
+}
