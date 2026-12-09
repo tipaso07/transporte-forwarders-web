@@ -1699,3 +1699,44 @@ main.contactPage .quotePage h2,main.trackingPage .trackingCopy h1 {
   .values, .services { padding-block:72px; }
   .coverage#cobertura { padding-block:72px; }
 }
+/* Consistent brochure typography: display, section, card and form scales. */
+main .heroContent h1 { font-size:clamp(2.125rem,4.25vw,3.4375rem); }
+main .aboutStatement h2, main .values .sectionHeader h2,
+main .servicesIntro h2, main .fleet .sectionHeader h2,
+main .freightliner h2, main .coverage h2, main .benefits h2 {
+  font-size:clamp(2.125rem,3.45vw,3.4375rem);
+  line-height:1.1;
+}
+main .quote h2, main.contactPage .quotePage h2, main.trackingPage .trackingCopy h1 {
+  font-size:clamp(2rem,2.75vw,2.65rem);
+  line-height:1.12;
+}
+.valuesGrid h3, .services .serviceList .serviceCard h3, .fleetInfo h3 {
+  font-size:1.3125rem;
+  line-height:1.22;
+}
+.lead, .about .aboutBody p, .valuesGrid p, .services .serviceList .serviceCard p,
+.coverageCopy > p:not(.tag), .benefits ul, .quote > div > p:last-child {
+  font-size:1rem;
+  line-height:1.6;
+}
+.quote form label { font-size:14px; font-weight:600; }
+.quote form input, .quote form textarea { font-family:inherit; font-size:16px; font-weight:400; }
+.quote form input::placeholder,.quote form textarea::placeholder { font-weight:400; }
+.quote form > button { font-size:14px; font-weight:700; }
+.quoteMailNote { grid-column:1 / -1; margin:0; color:var(--text-muted); font-size:13px; line-height:1.5; }
+@media (max-width:620px) {
+  main .heroContent h1 { font-size:clamp(2.125rem,10.2vw,3.05rem); }
+  main .aboutStatement h2, main .values .sectionHeader h2,
+  main .servicesIntro h2, main .fleet .sectionHeader h2,
+  main .freightliner h2, main .coverage h2, main .benefits h2,
+  main .quote h2, main.contactPage .quotePage h2, main.trackingPage .trackingCopy h1 {
+    font-size:clamp(1.85rem,8.7vw,2.125rem);
+  }
+}
+/* Keep the shared quote grid inside the viewport at every breakpoint. */
+.quote,.quote.quotePage { width:100%; min-width:0; }
+.quote > div,.quote form,.quote form label { min-width:0; }
+.quote form { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.quote form input,.quote form textarea { width:100%; min-width:0; }
+@media (max-width:620px) { .quote form { grid-template-columns:minmax(0,1fr); } }
