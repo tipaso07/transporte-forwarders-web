@@ -37,20 +37,20 @@ export default function PortalShell({session,children}:{session:PortalSession;ch
   const expanded=quoteOverride?.path===pathname?quoteOverride.open:isQuote;
   function link(href:string,label:string,icon:IconName){const current=pathname===href||pathname.startsWith(href+"/");return <Link href={href} className={`navItem ${current?"isCurrent":""}`} aria-current={current?"page":undefined} onClick={()=>setMobileOpen(false)}><Icon name={icon}/><span>{label}</span></Link>}
   const title=pathname==="/dashboard"?"Inicio":isQuote?"Cotizaciones":pathname.startsWith("/tracking")?"Seguimiento":pathname.startsWith("/flota")?"Flota":pathname.startsWith("/empresas")?"Empresas":pathname.startsWith("/usuarios")?"Usuarios":pathname.startsWith("/configuracion")?"Configuración":pathname.startsWith("/contrasena")?"Mi cuenta":"Portal";
-  return <div className="appShell">
+  return <div className="appShell"><a className="skipPortalLink" href="#main-content">Ir al contenido</a>
     {mobileOpen&&<button type="button" className="sidebarBackdrop" aria-label="Cerrar menú" onClick={()=>setMobileOpen(false)}/>}
     <aside className={`appSidebar ${mobileOpen?"mobileOpen":""}`} id="portal-sidebar">
       <div className="sidebarBrandRow"><Link href="/dashboard" className="appBrand" onClick={()=>setMobileOpen(false)}><Image src={logo} alt="Transporte Forwarders" priority /></Link><button type="button" className="mobileClose iconButton" onClick={()=>setMobileOpen(false)} aria-label="Cerrar navegación"><Icon name="close"/></button></div>
       <nav aria-label="Navegación principal">
         {link("/dashboard","Inicio","home")}
         {!isAdmin||session.companies.length>0||isOperations?<><div className="navGroup"><button className={`navItem navDisclosure ${isQuote?"isCurrent":""}`} onClick={()=>setQuoteOverride({path:pathname,open:!expanded})} type="button" aria-expanded={expanded} aria-controls="quotation-nav"><Icon name="quote"/><span>Cotizaciones</span><Icon name="chevron" className={expanded?"chevron isOpen":"chevron"}/></button>
-        {expanded&&<div className="navChildren" id="quotation-nav"><Link href="/quote/estandar" aria-current={pathname==="/quote/estandar"?"page":undefined} className={pathname==="/quote/estandar"?"isCurrent":""} onClick={()=>setMobileOpen(false)}>Cotización estándar</Link><Link href="/quote/oportunidades" aria-current={pathname==="/quote/oportunidades"?"page":undefined} className={pathname==="/quote/oportunidades"?"isCurrent":""} onClick={()=>setMobileOpen(false)}>Cotización de oportunidad</Link></div>}</div>
+        <div className={`navChildrenReveal ${expanded?"isExpanded":""}`} id="quotation-nav" inert={!expanded} aria-hidden={!expanded}><div className="navChildrenClip"><div className="navChildren"><Link href="/quote/estandar" aria-current={pathname==="/quote/estandar"?"page":undefined} className={pathname==="/quote/estandar"?"isCurrent":""} onClick={()=>setMobileOpen(false)}>Cotización estándar</Link><Link href="/quote/oportunidades" aria-current={pathname==="/quote/oportunidades"?"page":undefined} className={pathname==="/quote/oportunidades"?"isCurrent":""} onClick={()=>setMobileOpen(false)}>Cotización de oportunidad</Link></div></div></div></div>
         {link("/tracking","Seguimiento","tracking")}</>:null}
         {isOperations&&link("/flota","Flota","truck")}
         {isAdmin&&link("/empresas","Empresas","company")}
         {isCompanyAdmin&&link("/usuarios","Mi empresa y usuarios","users")}
       </nav>
-      <div className="appSidebarFoot"><span>{getRoleLabel(session)}</span><small>Transporte Forwarders S.A.C.</small></div>
+      <div className="appSidebarFoot"><Icon name="shield"/><span>{getRoleLabel(session)}</span></div>
     </aside>
     <div className="appWorkspace">
       <header className="appTopbar"><div className="topbarLeft"><button ref={menuButton} type="button" className="mobileMenuButton iconButton" onClick={()=>setMobileOpen(v=>!v)} aria-label="Abrir navegación" aria-expanded={mobileOpen} aria-controls="portal-sidebar"><Icon name="menu"/></button><span className="topbarSection">{title}</span></div><div className="topbarActions">
@@ -58,7 +58,7 @@ export default function PortalShell({session,children}:{session:PortalSession;ch
         {profileOpen&&<div className="profileMenu" id="profile-panel"><div className="profileDetails"><strong>{session.name||"Usuario"}</strong><span>{session.email}</span><small>{getRoleLabel(session)}</small></div><Link href="/contrasena" onClick={()=>setProfileOpen(false)}><Icon name="key"/>Cambiar contraseña</Link><Link href="/configuracion" onClick={()=>setProfileOpen(false)}><Icon name="settings"/>Configuración del portal</Link></div>}</div>
         <Logout/>
       </div></header>
-      <main className="appMain">{children}</main>
+      <main className="appMain" id="main-content">{children}</main>
     </div>
   </div>;
 }

@@ -1,1 +1,4 @@
-export default function StandardQuote(){return <><div className="pageHeading"><h1>Cotización estándar</h1><p>Consulta tarifas y disponibilidad de unidades según tu ruta y carga.</p></div><section className="appPanel quoteEmpty"><h2>Nueva cotización</h2><p>Disponible cuando se registren las tarifas comerciales y las rutas autorizadas. No se mostrarán importes estimados sin una tarifa configurada.</p></section></>}
+import { Icon } from "../../icons";
+export default function StandardQuote() {
+  return <><div className="pageHeading"><h1>Cotización estándar</h1></div><section className="appPanel moduleEmpty"><h2>Nueva cotización</h2><div className="dashboardEmpty"><Icon name="quote"/><p>Sin tarifas comerciales configuradas</p></div></section></>;
+}

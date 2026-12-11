@@ -3,14 +3,33 @@ import { redirect } from "next/navigation";
 import { getSession } from "../../../lib/api";
 import { Icon, type IconName } from "../icons";
 
+type Metric = { label: string; icon: IconName };
+type Shortcut = { href: string; label: string; icon: IconName };
 export default async function Dashboard() {
-  const session=await getSession().catch(()=>null); if(!session)redirect("/");
-  const admin=session.roles.includes("Administrator"),operations=session.roles.includes("Operations"),customerAdmin=session.companies.some(c=>c.role==="CustomerAdministrator");
-  const labels=admin?["Empresas registradas","Usuarios","Permisos","Auditoría"]:operations?["Pedidos por atender","Unidades disponibles","En tránsito","Solicitudes pendientes"]:["Pedidos activos","En tránsito","Entregados","Cotizaciones pendientes"];
-  const links:{href:string;label:string;icon:IconName;description:string}[]=admin?[{href:"/empresas",label:"Gestionar empresas",icon:"company",description:"Consulta y registra las organizaciones del portal."}]:operations?[{href:"/flota",label:"Flota",icon:"truck",description:"Registra unidades, modelos y capacidades."},{href:"/tracking",label:"Seguimiento",icon:"tracking",description:"Consulta el módulo de operaciones."}]:[{href:"/quote/estandar",label:"Cotización estándar",icon:"quote",description:"Consulta alternativas para tu próxima operación."},{href:"/tracking",label:"Mis pedidos",icon:"tracking",description:"Revisa el estado de tus servicios."}];
-  if(customerAdmin)links.push({href:"/usuarios",label:"Usuarios de mi empresa",icon:"users",description:"Consulta las cuentas autorizadas de tu organización."});
-  return <><div className="pageHeading"><h1>Inicio</h1><p>{admin?"Administración del portal":operations?"Panel de operaciones":session.companies[0]?.name??"Panel de cliente"}</p></div>
-    <section className="metricGrid" aria-label="Indicadores">{labels.map(label=><article key={label}><span>{label}</span><strong>—</strong><small>Sin datos disponibles</small></article>)}</section>
-    <section className="appPanel quickPanel"><h2>Accesos rápidos</h2><div className="quickGrid">{links.map(l=><Link key={l.href} href={l.href}><Icon name={l.icon}/><div><strong>{l.label}</strong><span>{l.description}</span></div><Icon name="chevron"/></Link>)}</div></section>
-    <section className="appPanel activityPanel"><h2>{admin?"Actividad de administración":operations?"Actividad operativa":"Actividad reciente"}</h2><div className="emptyState"><Icon name={admin?"shield":"tracking"}/><p>El historial se mostrará cuando estén disponibles los registros del módulo.</p></div></section></>;
+  const session = await getSession().catch(() => null);
+  if (!session) redirect("/");
+  const admin = session.roles.includes("Administrator");
+  const operations = session.roles.includes("Operations");
+  const customerAdmin = session.companies.some(c => c.role === "CustomerAdministrator");
+  const metrics: Metric[] = admin
+    ? [{label:"Empresas registradas",icon:"company"},{label:"Usuarios",icon:"users"},{label:"Permisos",icon:"shield"},{label:"Auditoría",icon:"quote"}]
+    : operations
+    ? [{label:"Pedidos por atender",icon:"quote"},{label:"Unidades disponibles",icon:"truck"},{label:"En tránsito",icon:"tracking"},{label:"Solicitudes pendientes",icon:"quote"}]
+    : [{label:"Pedidos activos",icon:"quote"},{label:"En tránsito",icon:"truck"},{label:"Entregados",icon:"shield"},{label:"Cotizaciones pendientes",icon:"quote"}];
+  const links: Shortcut[] = admin
+    ? [{href:"/empresas",label:"Empresas",icon:"company"}]
+    : operations
+    ? [{href:"/flota",label:"Flota",icon:"truck"},{href:"/tracking",label:"Seguimiento",icon:"tracking"}]
+    : [{href:"/quote/estandar",label:"Cotización estándar",icon:"quote"},{href:"/quote/oportunidades",label:"Cotización de oportunidad",icon:"truck"},{href:"/tracking",label:"Mis pedidos",icon:"tracking"}];
+  if (customerAdmin) links.push({href:"/usuarios",label:"Usuarios de mi empresa",icon:"users"});
+  return <>
+    <div className="pageHeading dashboardHeading"><h1>Inicio</h1>{session.companies.length > 0 && <span className="workspaceCompany"><Icon name="company"/>{session.companies[0].name}</span>}</div>
+    <section className="metricGrid" aria-label="Indicadores">
+      {metrics.map(m => <article key={m.label}><div className="metricIcon"><Icon name={m.icon}/></div><div className="metricContent"><span>{m.label}</span><strong aria-label="Sin datos disponibles">—</strong></div></article>)}
+    </section>
+    <div className="dashboardColumns">
+      <section className="appPanel activityPanel"><h2>{admin?"Actividad de administración":operations?"Actividad operativa":"Actividad reciente"}</h2><div className="dashboardEmpty"><Icon name="tracking"/><p>Sin actividad disponible</p></div></section>
+      <section className="appPanel quickPanel"><h2>Accesos rápidos</h2><div className="quickGrid">{links.map(l => <Link key={l.href} href={l.href}><span className="shortcutIcon"><Icon name={l.icon}/></span><strong>{l.label}</strong><Icon name="chevron"/></Link>)}</div></section>
+    </div>
+  </>;
 }
