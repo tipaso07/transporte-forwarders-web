@@ -1,0 +1,2 @@
+import TextSettings from "./text-settings";
+export default function Settings(){return <><div className="pageHeading"><h1>Configuración del portal</h1><p>Personaliza la presentación de tu espacio de trabajo.</p></div><TextSettings/></>}

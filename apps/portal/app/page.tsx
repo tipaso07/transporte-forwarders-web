@@ -1,4 +1,5 @@
 import Image from "next/image";
+import LoginForm from "./login-form";
 import logoAlt from "../../web/app/logo-alt.png";
 import portalBackground from "../../web/public/images/centro-operaciones-panoramica.png";
 
@@ -18,13 +19,7 @@ export default function PortalPage() {
         style={{ backgroundImage: `linear-gradient(rgba(0, 0, 89, .56), rgba(0, 0, 89, .56)), url(${portalBackground.src})` }}
       >
         <div className="accessCard">
-          <form>
-            <label htmlFor="portal-user">Usuario</label>
-            <input id="portal-user" type="text" placeholder="Usuario asignado" disabled />
-            <label htmlFor="portal-password">Contraseña</label>
-            <input id="portal-password" type="password" placeholder="Contraseña" disabled />
-            <button type="button" disabled>Ingresar</button>
-          </form>
+          <LoginForm siteKey={process.env.TURNSTILE_SITE_KEY} />
         </div>
       </section>
     </main>

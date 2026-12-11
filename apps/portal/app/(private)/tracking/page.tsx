@@ -1,0 +1,1 @@
+export default function Tracking(){return <><div className="pageHeading"><h1>Seguimiento</h1><p>Consulta los pedidos e hitos de tu empresa.</p></div><section className="appPanel"><h2>Mis pedidos</h2><div className="emptyState"><p>El módulo de pedidos aún no está habilitado.</p></div></section></>}
