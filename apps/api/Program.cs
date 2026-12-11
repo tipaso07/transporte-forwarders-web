@@ -1,18 +1,123 @@
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
+using TransporteForwarders.Api.Infrastructure.Persistence;
+using TransporteForwarders.Api.Modules.Customers.Presentation;
+using TransporteForwarders.Api.Modules.Identity.Domain;
+using TransporteForwarders.Api.Modules.Identity.Presentation;
 using TransporteForwarders.Api.Modules.Tracking.Presentation;
+using TransporteForwarders.Api.Modules.Fleet.Presentation;
 
 var builder = WebApplication.CreateBuilder(args);
+var dev = builder.Environment.IsDevelopment();
+if (!dev && !builder.Configuration.GetValue<bool>("Portal:AllowProductionAccess"))
+    throw new InvalidOperationException("Production portal access remains disabled until the security pilot gate is approved.");
+var connection = builder.Configuration.GetConnectionString("Portal");
+var origin = builder.Configuration["Portal:Origin"] ?? (dev ? "http://localhost:3001" : "https://portal.transfwd.pe");
+if (string.IsNullOrWhiteSpace(connection)) throw new InvalidOperationException("Configure ConnectionStrings__Portal before starting the API.");
+if (!dev && (!Uri.TryCreate(origin, UriKind.Absolute, out var uri) || uri.Scheme != "https"))
+    throw new InvalidOperationException("Portal origin must use HTTPS in production.");
+if (!dev && (string.IsNullOrWhiteSpace(builder.Configuration["Turnstile:Secret"]) ||
+             string.IsNullOrWhiteSpace(builder.Configuration["Turnstile:Hostname"])))
+    throw new InvalidOperationException("Configure Turnstile before enabling production authentication.");
 
 builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
+builder.Services.AddDbContext<PortalDbContext>(options =>
+    options.UseNpgsql(connection, npgsql => npgsql.MigrationsHistoryTable("__ef_migrations", "tf")));
+var protection = builder.Services.AddDataProtection().SetApplicationName("TransporteForwarders.Portal");
+var keyPath = builder.Configuration["DataProtection:KeyPath"];
+if (!string.IsNullOrWhiteSpace(keyPath)) protection.PersistKeysToFileSystem(new DirectoryInfo(keyPath));
+else if (!dev) throw new InvalidOperationException("Configure a persistent, access-controlled DataProtection__KeyPath.");
+
+builder.Services.AddIdentity<PortalUser, IdentityRole<Guid>>(options =>
+{
+    options.User.RequireUniqueEmail = true;
+    options.SignIn.RequireConfirmedEmail = true;
+    options.Password.RequiredLength = 12;
+    options.Password.RequiredUniqueChars = 4;
+    options.Lockout.AllowedForNewUsers = true;
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+}).AddEntityFrameworkStores<PortalDbContext>().AddDefaultTokenProviders();
+
+builder.Services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.Zero);
+builder.Services.ConfigureApplicationCookie(cookie =>
+{
+    cookie.Cookie.Name = dev ? "tf.portal.dev" : "__Host-tf.portal";
+    cookie.Cookie.HttpOnly = true;
+    cookie.Cookie.SecurePolicy = dev ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+    cookie.Cookie.SameSite = SameSiteMode.Lax;
+    cookie.Cookie.Path = "/";
+    cookie.ExpireTimeSpan = TimeSpan.FromHours(8);
+    cookie.SlidingExpiration = false;
+    cookie.Events.OnRedirectToLogin = context => { context.Response.StatusCode = 401; return Task.CompletedTask; };
+    cookie.Events.OnRedirectToAccessDenied = context => { context.Response.StatusCode = 403; return Task.CompletedTask; };
+    cookie.Events.OnValidatePrincipal = async context =>
+    {
+        await SecurityStampValidator.ValidatePrincipalAsync(context);
+        if (context.Principal is null) return;
+        var users = context.HttpContext.RequestServices.GetRequiredService<UserManager<PortalUser>>();
+        var user = await users.GetUserAsync(context.Principal);
+        if (user is null || !user.IsActive || !user.EmailConfirmed) context.RejectPrincipal();
+        // Fixed session expiry: security stamp validation must not extend the ticket.
+        context.ShouldRenew = false;
+    };
+});
+builder.Services.AddAuthorization(o =>
+{
+    o.FallbackPolicy = new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build();
+    o.AddPolicy("Administrator", p => p.RequireRole(PortalRoles.Administrator));
+    o.AddPolicy("Operations", p => p.RequireRole(PortalRoles.Operations));
+});
+builder.Services.AddHttpClient<TurnstileVerifier>(client => client.Timeout = TimeSpan.FromSeconds(8));
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = 429;
+    o.AddPolicy("login", http => RateLimitPartition.GetFixedWindowLimiter(
+        http.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 20, Window = TimeSpan.FromMinutes(1), QueueLimit = 0, AutoReplenishment = true
+        }));
+});
+builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = 32 * 1024);
 
 var app = builder.Build();
-
+if (args.Contains("--provision-dev-fixtures", StringComparer.Ordinal))
+{
+    await DevelopmentProvisioning.ProvisionAsync(app, connection);
+    return;
+}
 app.UseExceptionHandler();
-app.UseHttpsRedirection();
-
-app.MapHealthChecks("/health");
+if (!dev) { app.UseHsts(); app.UseHttpsRedirection(); }
+app.Use(async (context, next) =>
+{
+    context.Response.Headers.CacheControl = "no-store";
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    if (!HttpMethods.IsGet(context.Request.Method) && !HttpMethods.IsHead(context.Request.Method) &&
+        !HttpMethods.IsOptions(context.Request.Method))
+    {
+        if (context.Request.Headers.Origin.Count != 1 || context.Request.Headers.Origin[0] != origin ||
+            context.Request.Headers["X-TF-Request"] != "portal")
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return;
+        }
+    }
+    await next();
+});
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseRateLimiter();
+app.MapHealthChecks("/health").AllowAnonymous();
 app.MapTrackingEndpoints();
-
+app.MapAuthEndpoints();
+app.MapCompanyEndpoints();
+app.MapMembershipEndpoints();
+app.MapFleetEndpoints();
 app.Run();
 
 public partial class Program;

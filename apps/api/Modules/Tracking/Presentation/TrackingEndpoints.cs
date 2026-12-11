@@ -10,7 +10,7 @@ public static class TrackingEndpoints
         {
             available = false,
             message = "El seguimiento estará disponible cuando se habilite la extranet."
-        }));
+        })).AllowAnonymous();
 
         return endpoints;
     }
