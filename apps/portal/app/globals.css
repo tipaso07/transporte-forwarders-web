@@ -292,3 +292,52 @@ html, body { width:100%; min-height:100%; height:auto; overflow-x:hidden; overfl
 @media(prefers-reduced-motion:reduce) {
   .navChildrenReveal,.navDisclosure .chevron,.appSidebar nav .navItem { transition:none; }
 }
+
+/* Persistent text controls in the workspace header. */
+.topbarLeft { min-width:0; gap:12px; flex-wrap:wrap; }
+.topbarSection { color:var(--ink)!important; font-weight:650; font-size:calc(15px * var(--portal-scale))!important; }
+.textSizeToolbar { display:flex; align-items:center; gap:2px; padding-inline:7px; border-inline:1px solid var(--workspace-border); flex:none; }
+.textSizeToolbar button { display:grid; place-items:center; background:transparent; color:var(--navy); width:44px; height:44px; border:0; border-radius:5px; font-weight:600; cursor:pointer; transition:background .15s,color .15s; }
+.textSizeToolbar .fontDecrease { font-size:17px; }
+.textSizeToolbar .fontIncrease { font-size:22px; }
+.textSizeToolbar button:hover:not(:disabled) { background:#eaf2f9; }
+.textSizeToolbar button:disabled { opacity:.35; cursor:default; }
+.settingsTextPreview { display:flex; align-items:center; gap:18px; margin:16px 0; color:var(--muted); }
+.settingsTextPreview .textSizeToolbar { border:1px solid var(--workspace-border); border-radius:6px; }
+.settingsPanel .fieldHint { margin:0; }
+.metricGrid { background:transparent; border:0; border-radius:0; gap:16px; overflow:visible; }
+.metricGrid article { display:block; position:relative; border:1px solid #cbdbe8!important; border-radius:8px; background:#f0f7fc; min-height:116px; padding:18px 20px; }
+.metricGrid article:nth-child(2) { background:#e6f1f8; }
+.metricGrid article:nth-child(3) { background:#edf1fa; }
+.metricGrid article:nth-child(4) { background:#f3f5f9; }
+.metricGrid .metricContent { display:grid; gap:12px; }
+.metricLabel { display:flex; align-items:center; gap:9px; min-height:24px; }
+.metricLabel svg { width:21px; height:21px; color:#396a93; flex:none; }
+.metricGrid .metricLabel span { font-size:calc(13px * var(--portal-scale)); color:#29445f; font-weight:550; }
+.metricGrid strong { color:var(--navy); font-size:calc(32px * var(--portal-scale)); margin:0; }
+.dashboardColumns .activityPanel { min-height:275px; }
+.dashboardColumns .activityPanel .dashboardEmpty { min-height:220px; }
+@media(max-width:700px) {
+ .topbarLeft { gap:4px 7px; flex:1; }
+ .topbarSection { font-size:calc(13px * var(--portal-scale))!important; }
+ .textSizeToolbar { gap:0; padding-inline:2px; }
+ .textSizeToolbar button { width:44px; }
+ .appTopbar { align-items:flex-start; }
+ .topbarActions { margin-left:auto; }
+ .metricGrid { gap:10px; }
+ .metricGrid article { padding:14px 12px; min-height:104px; }
+ .metricLabel { gap:7px; }
+ .metricLabel svg { width:18px; height:18px; }
+}
+@media(max-width:420px) {
+ .appTopbar { flex-wrap:wrap; gap:5px; }
+ .topbarLeft { flex:1 1 100%; }
+ .topbarActions { position:absolute; top:8px; right:14px; }
+ .topbarLeft .topbarSection { max-width:calc(100% - 145px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+ .topbarLeft .textSizeToolbar { flex-basis:100%; border-inline:0; border-top:1px solid var(--workspace-border); justify-content:flex-start; }
+}
+@media(prefers-reduced-motion:reduce) {.textSizeToolbar button { transition:none; }}
+
+.dashboardHeading { justify-content:flex-end; margin-bottom:14px; }
+.dashboardHeading:not(:has(.workspaceCompany)) { margin-bottom:0; }
+.metricLabel { min-height:calc(38px * var(--portal-scale)); align-items:center; }

@@ -7,6 +7,7 @@ import logo from "../../../web/app/logo-alt.png";
 import type { PortalSession } from "../../lib/api";
 import { Icon, type IconName } from "./icons";
 import Logout from "./logout";
+import { TextSizeToolbar } from "./configuracion/text-settings";
 
 const roleLabels:Record<string,string>={Administrator:"Administrador",Operations:"Operaciones",CustomerAdministrator:"Administrador de cliente",Customer:"Cliente"};
 export function getRoleLabel(session:PortalSession) {
@@ -53,7 +54,7 @@ export default function PortalShell({session,children}:{session:PortalSession;ch
       <div className="appSidebarFoot"><Icon name="shield"/><span>{getRoleLabel(session)}</span></div>
     </aside>
     <div className="appWorkspace">
-      <header className="appTopbar"><div className="topbarLeft"><button ref={menuButton} type="button" className="mobileMenuButton iconButton" onClick={()=>setMobileOpen(v=>!v)} aria-label="Abrir navegación" aria-expanded={mobileOpen} aria-controls="portal-sidebar"><Icon name="menu"/></button><span className="topbarSection">{title}</span></div><div className="topbarActions">
+      <header className="appTopbar"><div className="topbarLeft"><button ref={menuButton} type="button" className="mobileMenuButton iconButton" onClick={()=>setMobileOpen(v=>!v)} aria-label="Abrir navegación" aria-expanded={mobileOpen} aria-controls="portal-sidebar"><Icon name="menu"/></button><span className="topbarSection">{title}</span><TextSizeToolbar/></div><div className="topbarActions">
         <div className="profileWrap" ref={profileRef}><button ref={profileButton} type="button" className="iconButton profileButton" title="Mi cuenta" aria-label="Mi cuenta" aria-expanded={profileOpen} aria-controls="profile-panel" onClick={()=>setProfileOpen(v=>!v)}><Icon name="user"/></button>
         {profileOpen&&<div className="profileMenu" id="profile-panel"><div className="profileDetails"><strong>{session.name||"Usuario"}</strong><span>{session.email}</span><small>{getRoleLabel(session)}</small></div><Link href="/contrasena" onClick={()=>setProfileOpen(false)}><Icon name="key"/>Cambiar contraseña</Link><Link href="/configuracion" onClick={()=>setProfileOpen(false)}><Icon name="settings"/>Configuración del portal</Link></div>}</div>
         <Logout/>

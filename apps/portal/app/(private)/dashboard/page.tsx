@@ -23,9 +23,9 @@ export default async function Dashboard() {
     : [{href:"/quote/estandar",label:"Cotización estándar",icon:"quote"},{href:"/quote/oportunidades",label:"Cotización de oportunidad",icon:"truck"},{href:"/tracking",label:"Mis pedidos",icon:"tracking"}];
   if (customerAdmin) links.push({href:"/usuarios",label:"Usuarios de mi empresa",icon:"users"});
   return <>
-    <div className="pageHeading dashboardHeading"><h1>Inicio</h1>{session.companies.length > 0 && <span className="workspaceCompany"><Icon name="company"/>{session.companies[0].name}</span>}</div>
+    <div className="pageHeading dashboardHeading"><h1 className="sr-only">Inicio</h1>{session.companies.length > 0 && <span className="workspaceCompany"><Icon name="company"/>{session.companies[0].name}</span>}</div>
     <section className="metricGrid" aria-label="Indicadores">
-      {metrics.map(m => <article key={m.label}><div className="metricIcon"><Icon name={m.icon}/></div><div className="metricContent"><span>{m.label}</span><strong aria-label="Sin datos disponibles">—</strong></div></article>)}
+      {metrics.map(m => <article key={m.label}><div className="metricContent"><div className="metricLabel"><Icon name={m.icon}/><span>{m.label}</span></div><strong aria-label="Sin datos disponibles">—</strong></div></article>)}
     </section>
     <div className="dashboardColumns">
       <section className="appPanel activityPanel"><h2>{admin?"Actividad de administración":operations?"Actividad operativa":"Actividad reciente"}</h2><div className="dashboardEmpty"><Icon name="tracking"/><p>Sin actividad disponible</p></div></section>
