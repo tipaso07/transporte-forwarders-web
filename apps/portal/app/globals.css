@@ -381,7 +381,7 @@ html, body { width:100%; min-height:100%; height:auto; overflow-x:hidden; overfl
 .driverApp { min-height:100dvh; background:#f3f6fa; color:var(--ink); display:flex; flex-direction:column; font-size:16px; }
 .driverHeader { display:flex;align-items:center;gap:14px;background:var(--navy);color:white;padding:max(14px,env(safe-area-inset-top)) clamp(16px,4vw,28px) 14px; }
 .driverHeader img { width:145px;height:auto;flex:none; }
-.driverHeader span { margin-left:auto; font-size:14px;font-weight:600; }
+.driverHeaderName { margin-left:auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px; font-weight:600; }
 .driverHeader .iconButton { color:#fff; background:#ffffff15; }
 .driverHeader .logoutWrap .iconButton { color:#fff; }
 .driverMain { width:min(100%,560px); margin:0 auto; flex:1;padding:22px 16px max(24px,env(safe-area-inset-bottom)); }
@@ -477,7 +477,7 @@ html, body { width:100%; min-height:100%; height:auto; overflow-x:hidden; overfl
 .driverRoute h1,.driverRoute h2 { overflow-wrap:anywhere; }
 @media(max-width:420px) {
  .driverHeader { gap:9px; }
- .driverHeader span { font-size:13px; }
+ .driverHeaderName { font-size:13px; }
  .driverWordmark { width:148px;height:48px; }
  .driverHeader .driverWordmark img { width:148px; }
  .driverMain { padding-top:16px; }
@@ -485,3 +485,15 @@ html, body { width:100%; min-height:100%; height:auto; overflow-x:hidden; overfl
  .driverRoute { gap:14px;margin:20px 0; }
  .driverCard h1,.driverCard h2 { font-size:23px; }
 }
+
+.driverPassword { margin-top: 0; }
+.driverPassword button[type=submit] { min-height: 52px; font-size: 16px; }
+.passwordSessionNote,.passwordRules,.passwordMatch { color: #47647d; font-size: 0.875rem; line-height: 1.5; }
+.passwordSessionNote { margin: 2px 0 0; }
+.passwordRules p { margin: 0 0 4px; font-weight: 600; }
+.passwordRules ul { list-style: none; margin: 0; padding: 0; }
+.passwordRules li { display: flex; align-items: baseline; gap: 8px; }
+.passwordRules li span { width: 1em; flex: none; text-align: center; }
+.passwordRules [data-met="true"],.passwordMatch[data-met="true"] { color: #17623c; }
+.passwordMatch[data-met="false"] { color: #8c2e21; }
+.passwordMatch:empty { display: none; }

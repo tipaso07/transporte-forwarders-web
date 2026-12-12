@@ -2,6 +2,7 @@
 import { useEffect,useRef,useState,type FormEvent } from "react";
 import Script from "next/script";
 import Link from "next/link";
+import NewPasswordFields from "./new-password-fields";
 export default function ActivateForm({siteKey,driver=false}:{siteKey?:string;driver?:boolean}){
  const [token,setToken]=useState(""),[ready,setReady]=useState(false),[busy,setBusy]=useState(false),[done,setDone]=useState(false),[error,setError]=useState("");
  const mount=useRef<HTMLDivElement>(null),widget=useRef<string|null>(null);
@@ -11,5 +12,5 @@ export default function ActivateForm({siteKey,driver=false}:{siteKey?:string;dri
  catch{setError("No se pudo conectar con el servidor.");}finally{if(widget.current)window.turnstile?.reset(widget.current);setToken("");setBusy(false)}
  }
  if(done)return <p role="status">Cuenta activada. <Link className="textAction" href={driver?"/conductor/inicio":"/"}>Iniciar sesión</Link>.</p>;
- return <form onSubmit={activate}><label htmlFor="invite-code">Código de activación</label><input id="invite-code" name="code" required maxLength={43} minLength={43} autoComplete="off"/>{!driver&&<><label htmlFor="invite-name">Nombre de la cuenta</label><input id="invite-name" name="name" required maxLength={160}/></>}<label htmlFor="invite-password">Contraseña</label><input id="invite-password" name="password" type="password" minLength={12} maxLength={256} autoComplete="new-password" required/><label htmlFor="invite-confirm">Confirmar contraseña</label><input id="invite-confirm" name="confirm" type="password" minLength={12} maxLength={256} autoComplete="new-password" required/>{siteKey&&<><Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onReady={()=>setReady(true)}/><div ref={mount} className="turnstileMount"/></>}{error&&<p role="alert" className="loginError">{error}</p>}<button type="submit" disabled={busy||Boolean(siteKey&&!token)}>{busy?"Activando...":"Activar cuenta"}</button></form>
+ return <form onSubmit={activate}><label htmlFor="invite-code">Código de activación</label><input id="invite-code" name="code" required maxLength={43} minLength={43} autoComplete="off"/>{!driver&&<><label htmlFor="invite-name">Nombre de la cuenta</label><input id="invite-name" name="name" required maxLength={160}/></>}<NewPasswordFields/>{siteKey&&<><Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onReady={()=>setReady(true)}/><div ref={mount} className="turnstileMount"/></>}{error&&<p role="alert" className="loginError">{error}</p>}<button type="submit" disabled={busy||Boolean(siteKey&&!token)}>{busy?"Activando...":"Activar cuenta"}</button></form>
 }
