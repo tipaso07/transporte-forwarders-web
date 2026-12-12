@@ -396,11 +396,23 @@ html, body { width:100%; min-height:100%; height:auto; overflow-x:hidden; overfl
 .driverRoute small { font-size:13px;color:#60758a;display:block;margin-bottom:4px; }
 .driverRoute p { margin:4px 0 0;color:#475569;font-size:15px;overflow-wrap:anywhere; }
 .driverRouteEnd { border-top:1px solid #dbe4ed;padding-top:16px; }
-.driverStatus { background:#edf4fb;border-left:4px solid #5596c7;padding:16px;margin-bottom:20px;border-radius:6px; }
-.driverStatus>span { color:#47647d;font-size:13px;display:block; }
-.driverStatus strong { color:var(--navy);font-size:22px;display:block;line-height:1.4; margin-top:4px; }
-.driverSteps { display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:12px; }
-.driverSteps span { height:5px;background:#cddce8;border-radius:5px; }.driverSteps span.done { background:#477da9; }
+.driverStatus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  border-top: 1px solid #dbe4ed;
+  margin: 0 0 16px;
+  padding-top: 14px;
+  color: #47647d;
+  font-size: 14px;
+}
+.driverStatus strong {
+  color: var(--navy);
+  font-size: 16px;
+  font-weight: 650;
+}
 .driverPrimary,.driverLogin button[type=submit] { display:grid;place-items:center;width:100%;min-height:64px;padding:16px 12px;border:0;border-radius:7px;background:var(--navy);color:white;text-align:center;font-weight:650;font-size:19px;cursor:pointer; }
 .driverPrimary:disabled,.driverLogin button[type=submit]:disabled { opacity:.55;cursor:not-allowed; }
 .driverSafety { color:#607085;font-size:13px;text-align:center;margin:9px 0 16px; }
