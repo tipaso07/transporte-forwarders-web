@@ -10,6 +10,7 @@ using TransporteForwarders.Api.Modules.Identity.Domain;
 using TransporteForwarders.Api.Modules.Identity.Presentation;
 using TransporteForwarders.Api.Modules.Tracking.Presentation;
 using TransporteForwarders.Api.Modules.Fleet.Presentation;
+using TransporteForwarders.Api.Modules.Quotes.Presentation;
 
 var builder = WebApplication.CreateBuilder(args);
 var dev = builder.Environment.IsDevelopment();
@@ -77,6 +78,7 @@ builder.Services.AddHttpClient<TurnstileVerifier>(client => client.Timeout = Tim
 builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = 429;
+    o.AddPolicy("quote", http => RateLimitPartition.GetFixedWindowLimiter(http.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "unknown", _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1), QueueLimit = 0, AutoReplenishment = true }));
     o.AddPolicy("login", http => RateLimitPartition.GetFixedWindowLimiter(
         http.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions
         {
@@ -118,6 +120,7 @@ app.MapAuthEndpoints();
 app.MapCompanyEndpoints();
 app.MapMembershipEndpoints();
 app.MapFleetEndpoints();
+app.MapQuoteEndpoints();
 app.Run();
 
 public partial class Program;

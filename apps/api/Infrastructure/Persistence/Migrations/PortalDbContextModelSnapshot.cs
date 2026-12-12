@@ -494,6 +494,69 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
                     b.ToTable("identity_users", "tf");
                 });
 
+            modelBuilder.Entity("TransporteForwarders.Api.Modules.Quotes.Domain.RouteTariff", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<string>("Conditions")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
+                    b.Property<string>("Destination")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Origin")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateOnly>("ValidFrom")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("ValidUntil")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("VehicleTypeId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VehicleTypeId");
+
+                    b.HasIndex("Origin", "Destination", "VehicleTypeId", "Currency")
+                        .IsUnique()
+                        .HasFilter("\"IsActive\"");
+
+                    b.ToTable("route_tariffs", "tf", t =>
+                        {
+                            t.HasCheckConstraint("ck_tariff_amount", "\"Amount\" > 0");
+
+                            t.HasCheckConstraint("ck_tariff_currency", "\"Currency\" IN ('PEN','USD')");
+
+                            t.HasCheckConstraint("ck_tariff_window", "\"ValidFrom\" <= \"ValidUntil\"");
+                        });
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", null)
@@ -599,6 +662,17 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Vehicle");
+                });
+
+            modelBuilder.Entity("TransporteForwarders.Api.Modules.Quotes.Domain.RouteTariff", b =>
+                {
+                    b.HasOne("TransporteForwarders.Api.Modules.Fleet.Domain.VehicleType", "VehicleType")
+                        .WithMany()
+                        .HasForeignKey("VehicleTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("VehicleType");
                 });
 #pragma warning restore 612, 618
         }

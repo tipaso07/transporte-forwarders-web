@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using TransporteForwarders.Api.Modules.Customers.Domain;
 using TransporteForwarders.Api.Modules.Identity.Domain;
 using TransporteForwarders.Api.Modules.Fleet.Domain;
+using TransporteForwarders.Api.Modules.Quotes.Domain;
 
 namespace TransporteForwarders.Api.Infrastructure.Persistence;
 
@@ -17,6 +18,7 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
     public DbSet<VehicleType> VehicleTypes => Set<VehicleType>();
     public DbSet<Vehicle> Vehicles => Set<Vehicle>();
     public DbSet<VehicleBlock> VehicleBlocks => Set<VehicleBlock>();
+    public DbSet<RouteTariff> RouteTariffs => Set<RouteTariff>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -94,6 +96,22 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
             e.Property(x => x.Kind).HasMaxLength(16).IsRequired();
             e.HasIndex(x => new { x.VehicleId, x.StartsAt, x.EndsAt }).HasFilter("\"IsActive\"");
             e.HasOne(x => x.Vehicle).WithMany().HasForeignKey(x => x.VehicleId).OnDelete(DeleteBehavior.Restrict);
+        });
+        b.Entity<RouteTariff>(e =>
+        {
+            e.ToTable("route_tariffs", t =>
+            {
+                t.HasCheckConstraint("ck_tariff_amount", "\"Amount\" > 0");
+                t.HasCheckConstraint("ck_tariff_currency", "\"Currency\" IN ('PEN','USD')");
+                t.HasCheckConstraint("ck_tariff_window", "\"ValidFrom\" <= \"ValidUntil\"");
+            });
+            e.Property(x => x.Origin).HasMaxLength(100).IsRequired();
+            e.Property(x => x.Destination).HasMaxLength(100).IsRequired();
+            e.Property(x => x.Amount).HasPrecision(12, 2);
+            e.Property(x => x.Currency).HasMaxLength(3).IsRequired();
+            e.Property(x => x.Conditions).HasMaxLength(500).IsRequired();
+            e.HasIndex(x => new { x.Origin, x.Destination, x.VehicleTypeId, x.Currency }).IsUnique().HasFilter("\"IsActive\"");
+            e.HasOne(x => x.VehicleType).WithMany().HasForeignKey(x => x.VehicleTypeId).OnDelete(DeleteBehavior.Restrict);
         });
         b.Entity<AuditEvent>(e =>
         {
