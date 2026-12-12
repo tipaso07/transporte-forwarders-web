@@ -168,7 +168,7 @@ public static class DriverEndpoints
         var o=await LockOrder(db,i.Id,ct);
         if(o is null || o.DriverId!=id)return Results.NotFound();
         var driver=await LockDriver(db,id,ct);if(driver is null||!driver.IsActive||!driver.User.IsActive)return Results.Forbid();
-        var next=o.State switch {"unit_assigned"=>"cargo_picked_up","cargo_picked_up"=>"in_transit","in_transit"=>"at_destination","at_destination"=>"delivered",_=>null};
+        var next=o.State switch {"unit_assigned"=>"cargo_picked_up","cargo_picked_up"=>"in_transit","in_transit" or "at_destination"=>"delivered",_=>null};
         if(o.Version!=i.Version || next is null)return Conflict("El viaje ya cambió. Actualiza la pantalla.");
         if(o.PickupDate>Today)return Conflict("El viaje todavía no está programado para hoy.");
         // A driver cannot start another trip while one is underway, even if the planned calendar has elapsed.

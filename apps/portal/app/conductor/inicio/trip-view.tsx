@@ -2,9 +2,9 @@
 import { useCallback,useEffect,useRef,useState } from "react";
 import Link from "next/link";
 type Trip={id:string;number:number;origin:string;destination:string;pickupDate:string;deliveryDate:string;pickupAddress:string;deliveryAddress:string;state:string;version:number};
-const states=["unit_assigned","cargo_picked_up","in_transit","at_destination","delivered"];
-const labels=["Unidad asignada","Carga recogida","En tránsito","En destino","Entregado"];
-const actions=["Confirmar recojo","Iniciar traslado","Confirmar llegada","Confirmar entrega"];
+const milestones=["cargo_picked_up","in_transit","delivered"];
+const labels:Record<string,string>={unit_assigned:"Pendiente de recojo",cargo_picked_up:"Recogido",in_transit:"En camino",delivered:"Entregado"};
+const actions:Record<string,string>={unit_assigned:"Marcar como recogido",cargo_picked_up:"Marcar en camino",in_transit:"Marcar como entregado"};
 const code=(n:number)=>"TF-"+String(n).padStart(6,"0");
 const date=(value:string)=>new Date(value+"T12:00:00-05:00").toLocaleDateString("es-PE",{day:"2-digit",month:"short",timeZone:"America/Lima"});
 const headers={"Content-Type":"application/json","X-TF-Request":"portal"};
@@ -20,14 +20,15 @@ export default function TripView(){
  },[]);
  useEffect(()=>{const c=new AbortController();void Promise.resolve().then(()=>{if(!c.signal.aborted)return load(c.signal)});function refresh(){if(document.visibilityState==="visible"&&navigator.onLine&&!mutation.current)void load(c.signal)};function connection(){setOnline(navigator.onLine);if(!navigator.onLine)setNeedsRefresh(true);else refresh()};void Promise.resolve().then(()=>{if(!c.signal.aborted)setOnline(navigator.onLine)});window.addEventListener("online",connection);window.addEventListener("offline",connection);document.addEventListener("visibilitychange",refresh);return()=>{c.abort();window.removeEventListener("online",connection);window.removeEventListener("offline",connection);document.removeEventListener("visibilitychange",refresh)}},[load]);
  const trip=items.find(t=>t.id===selected);
- const step=trip?states.indexOf(trip.state):-1;
+ const state=trip?.state==="at_destination"?"in_transit":trip?.state??"";
+ const step=milestones.indexOf(state);
  async function mutate(resource:"advance"|"incident"){
   if(!trip||busy||mutation.current||!online||needsRefresh)return;
   mutation.current=true;
   setBusy(true);setError("");setNotice("");
   try{const r=await fetch("/api/drivers/"+resource,{method:"POST",headers,body:JSON.stringify({id:trip.id,version:trip.version,...(resource==="incident"?{reason}:{})})});const data=await r.json().catch(()=>null);
    if(!r.ok){setError(data?.message??"No se pudo confirmar la actualización.");setNeedsRefresh(true);return;}
-   setNotice(resource==="incident"?"Incidencia registrada.":data.state==="delivered"?"Entrega confirmada. Viaje finalizado.":"Estado actualizado: "+labels[states.indexOf(data.state)]);
+   setNotice(resource==="incident"?"Incidencia registrada.":data.state==="delivered"?"Entrega confirmada. Viaje finalizado.":"Estado actualizado: "+(labels[data.state]??"Actualizado"));
    setReport(false);setReason("");await load();
   }catch{setError("No se confirmó el cambio. Actualiza antes de intentar otra vez.");setNeedsRefresh(true)}
   finally{mutation.current=false;setBusy(false)}
@@ -40,8 +41,8 @@ export default function TripView(){
    {items.length>1&&<label className="driverSelect">Viaje asignado<select value={selected} disabled={busy} onChange={e=>{setSelected(e.target.value);setReport(false);setNotice("")}}>{items.map(t=><option key={t.id} value={t.id}>{code(t.number)} · {t.origin} → {t.destination}</option>)}</select></label>}
    <div className="driverTripCode">{code(trip.number)} <span>{date(trip.pickupDate)}</span></div>
    <div className="driverRoute"><div><small>Origen</small><h1>{trip.origin}</h1>{trip.pickupAddress&&<p>{trip.pickupAddress}</p>}</div><div className="driverRouteEnd"><small>Destino</small><h2>{trip.destination}</h2>{trip.deliveryAddress&&<p>{trip.deliveryAddress}</p>}</div></div>
-   <div className="driverStatus"><span>Estado actual</span><strong>{labels[step]}</strong><div className="driverSteps" aria-label={"Hito "+(step+1)+" de 5"}>{states.map((s,i)=><span key={s} className={i<=step?"done":""}/>)}</div></div>
-   {trip.pickupDate>today?<p className="driverAlert">El viaje todavía no está programado para hoy.</p>:step>=0&&step<4&&<button className="driverPrimary" disabled={busy||!online||needsRefresh} onClick={()=>mutate("advance")}>{busy?"Registrando...":actions[step]}</button>}
+   <div className="driverStatus"><span>Estado actual</span><strong>{labels[state]}</strong><div className="driverSteps" aria-label={step<0?"Sin hitos registrados":"Hito "+(step+1)+" de "+milestones.length}>{milestones.map((s,i)=><span key={s} className={i<=step?"done":""}/>)}</div></div>
+   {trip.pickupDate>today?<p className="driverAlert">El viaje todavía no está programado para hoy.</p>:actions[state]&&<button className="driverPrimary" disabled={busy||!online||needsRefresh} onClick={()=>mutate("advance")}>{busy?"Registrando...":actions[state]}</button>}
    <p className="driverSafety">Actualiza solo con el vehículo detenido.</p>
    <div className="driverSecondary"><button type="button" disabled={busy||!online} onClick={()=>{setLoading(true);void load()}}>Actualizar</button><button type="button" disabled={busy||!online||needsRefresh} onClick={()=>setReport(v=>!v)}>Reportar incidencia</button></div>
    {report&&<div className="driverIncident"><label>¿Qué ocurrió?<select value={reason} onChange={e=>setReason(e.target.value)} disabled={busy}><option value="">Selecciona una opción</option><option>Demora en recojo o entrega</option><option>Avería de unidad</option><option>Problema con la carga</option><option>Otro inconveniente</option></select></label><button className="driverPrimary" disabled={!reason||busy||!online||needsRefresh} onClick={()=>mutate("incident")}>Enviar reporte</button><button className="driverTextLink" disabled={busy} onClick={()=>setReport(false)}>Cancelar</button></div>}

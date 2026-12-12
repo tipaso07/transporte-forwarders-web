@@ -49,7 +49,7 @@ Check (Post '/api/drivers/advance' @{id=$o1.id;version=4} $a) 403 'Customer deni
 Check (Post '/api/drivers/incident' @{id=$o1.id;version=4;reason='TEST demora'} $driver) 200 'Incident'
 Check (Post '/api/drivers/advance' @{id=$o1.id;version=4} $driver) 409 'Stale version denied'
 $version=5
-foreach($expected in @('cargo_picked_up','in_transit','at_destination','delivered')){
+foreach($expected in @('cargo_picked_up','in_transit','delivered')){
  $r=Post '/api/drivers/advance' @{id=$o1.id;version=$version} $driver;Check $r 200 "Advance $expected"
  $v=$r.Content|ConvertFrom-Json;if($v.state-ne $expected){throw 'Wrong state'};$version=$v.version
 }
