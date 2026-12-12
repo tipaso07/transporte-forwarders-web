@@ -20,14 +20,15 @@ public static class QuoteEndpoints
         group.MapPost("/tariffs-retire", RetireTariff).RequireAuthorization("Operations");
         group.MapGet("/routes", Routes);
         group.MapPost("/estimate", Estimate).RequireRateLimiting("quote");
+        QuoteWorkflowEndpoints.Map(group);
         return routes;
     }
 
     private static Guid Actor(ClaimsPrincipal user) => Guid.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!);
-    private static string Place(string? input) => string.Join(" ", (input ?? "").Trim().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).ToUpperInvariant();
-    private static DateOnly Today => DateOnly.FromDateTime(DateTime.UtcNow.AddHours(-5));
-    private static DateTimeOffset StartOfDay(DateOnly date) => new(date.ToDateTime(TimeOnly.MinValue), TimeSpan.FromHours(-5));
-    private static bool ValidPlace(string value) => value.Length is >= 2 and <= 100 && !value.Any(char.IsControl);
+    internal static string Place(string? input) => string.Join(" ", (input ?? "").Trim().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).ToUpperInvariant();
+    internal static DateOnly Today => DateOnly.FromDateTime(DateTime.UtcNow.AddHours(-5));
+    internal static DateTimeOffset StartOfDay(DateOnly date) => new(date.ToDateTime(TimeOnly.MinValue), TimeSpan.FromHours(-5));
+    internal static bool ValidPlace(string value) => value.Length is >= 2 and <= 100 && !value.Any(char.IsControl);
     private static Task<bool> CanEstimate(ClaimsPrincipal user, PortalDbContext db, CancellationToken ct) =>
         user.IsInRole("Operations") ? Task.FromResult(true) : db.Memberships.AnyAsync(m => m.UserId == Actor(user) && m.IsActive && m.Company.IsActive, ct);
 
@@ -102,7 +103,7 @@ public static class QuoteEndpoints
                 db.Vehicles.Any(v => v.TypeId == t.VehicleTypeId && v.IsActive && v.State == "available" &&
                     !db.VehicleBlocks.Any(b => b.VehicleId == v.Id && b.IsActive && b.StartsAt < end && b.EndsAt > start)))
             .OrderBy(t => t.Currency).ThenBy(t => t.Amount).ThenBy(t => t.Id).Take(100)
-            .Select(t => new { Model = t.VehicleType.Name, t.VehicleType.MaxWeightKg, t.VehicleType.MaxVolumeM3, t.Amount, t.Currency, t.ValidUntil, t.Conditions })
+            .Select(t => new { TariffId = t.Id, Model = t.VehicleType.Name, t.VehicleType.MaxWeightKg, t.VehicleType.MaxVolumeM3, t.Amount, t.Currency, t.ValidUntil, t.Conditions })
             .ToListAsync(ct);
         return Results.Ok(new { items, status = items.Count == 0 ? "review_required" : "indicative", requiresConfirmation = true });
     }

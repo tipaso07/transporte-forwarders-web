@@ -19,6 +19,9 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
     public DbSet<Vehicle> Vehicles => Set<Vehicle>();
     public DbSet<VehicleBlock> VehicleBlocks => Set<VehicleBlock>();
     public DbSet<RouteTariff> RouteTariffs => Set<RouteTariff>();
+    public DbSet<QuoteRequest> QuoteRequests => Set<QuoteRequest>();
+    public DbSet<TransportOrder> TransportOrders => Set<TransportOrder>();
+    public DbSet<WorkflowEvent> WorkflowEvents => Set<WorkflowEvent>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -113,6 +116,83 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
             e.HasIndex(x => new { x.Origin, x.Destination, x.VehicleTypeId, x.Currency }).IsUnique().HasFilter("\"IsActive\"");
             e.HasOne(x => x.VehicleType).WithMany().HasForeignKey(x => x.VehicleTypeId).OnDelete(DeleteBehavior.Restrict);
         });
+        b.HasSequence<long>("order_code_seq", "tf").StartsAt(1);
+        b.Entity<QuoteRequest>(e =>
+        {
+            e.ToTable("quote_requests", t =>
+            {
+                t.HasCheckConstraint("ck_quote_state", "\"State\" IN ('pending','approved','accepted','rejected','converted')");
+                t.HasCheckConstraint("ck_quote_window", "\"PickupDate\" <= \"DeliveryDate\"");
+                t.HasCheckConstraint("ck_quote_capacity", "\"WeightKg\" > 0 AND \"VolumeM3\" > 0");
+                t.HasCheckConstraint("ck_quote_amount", "\"Amount\" IS NULL OR \"Amount\" > 0");
+                t.HasCheckConstraint("ck_quote_currency", "\"Currency\" IS NULL OR \"Currency\" IN ('PEN','USD')");
+            });
+            e.Property(x => x.Origin).HasMaxLength(100);
+            e.Property(x => x.Destination).HasMaxLength(100);
+            e.Property(x => x.Description).HasMaxLength(500);
+            e.Property(x => x.ClientReference).HasMaxLength(100);
+            e.Property(x => x.Conditions).HasMaxLength(500);
+            e.Property(x => x.ReviewNote).HasMaxLength(500);
+            e.Property(x => x.Currency).HasMaxLength(3);
+            e.Property(x => x.State).HasMaxLength(16);
+            e.Property(x => x.WeightKg).HasPrecision(12, 2);
+            e.Property(x => x.VolumeM3).HasPrecision(12, 3);
+            e.Property(x => x.Amount).HasPrecision(12, 2);
+            e.Property(x => x.Version).IsConcurrencyToken();
+            e.HasIndex(x => new { x.CreatedBy, x.ClientRequestId }).IsUnique();
+            e.HasIndex(x => new { x.CompanyId, x.CreatedAt, x.Id });
+            e.HasIndex(x => new { x.State, x.CreatedAt });
+            e.HasOne(x => x.Company).WithMany().HasForeignKey(x => x.CompanyId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<PortalUser>().WithMany().HasForeignKey(x => x.CreatedBy).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<RouteTariff>().WithMany().HasForeignKey(x => x.TariffId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.VehicleType).WithMany().HasForeignKey(x => x.VehicleTypeId).OnDelete(DeleteBehavior.Restrict);
+        });
+        b.Entity<TransportOrder>(e =>
+        {
+            e.ToTable("transport_orders", t =>
+            {
+                t.HasCheckConstraint("ck_order_window", "\"PickupDate\" <= \"DeliveryDate\"");
+                t.HasCheckConstraint("ck_order_amount_capacity", "\"Amount\" > 0 AND \"WeightKg\" > 0 AND \"VolumeM3\" > 0");
+                t.HasCheckConstraint("ck_order_packages", "\"PackagesCount\" IS NULL OR \"PackagesCount\" > 0");
+            });
+            e.Property(x => x.Number).HasDefaultValueSql("nextval('tf.order_code_seq')");
+            e.HasIndex(x => x.Number).IsUnique();
+            e.HasIndex(x => x.QuoteId).IsUnique();
+            e.HasIndex(x => x.VehicleBlockId).IsUnique();
+            e.HasIndex(x => new { x.CompanyId, x.CreatedAt, x.Id });
+            e.Property(x => x.Origin).HasMaxLength(100);
+            e.Property(x => x.Destination).HasMaxLength(100);
+            e.Property(x => x.Model).HasMaxLength(100);
+            e.Property(x => x.Currency).HasMaxLength(3);
+            e.Property(x => x.State).HasMaxLength(32);
+            e.Property(x => x.Conditions).HasMaxLength(500);
+            e.Property(x => x.Description).HasMaxLength(500);
+            e.Property(x => x.ClientReference).HasMaxLength(100);
+            e.Property(x => x.PurchaseOrder).HasMaxLength(100);
+            e.Property(x => x.GuideReference).HasMaxLength(100);
+            e.Property(x => x.Sender).HasMaxLength(160);
+            e.Property(x => x.Recipient).HasMaxLength(160);
+            e.Property(x => x.PickupAddress).HasMaxLength(300);
+            e.Property(x => x.DeliveryAddress).HasMaxLength(300);
+            e.Property(x => x.WeightKg).HasPrecision(12, 2);
+            e.Property(x => x.VolumeM3).HasPrecision(12, 3);
+            e.Property(x => x.Amount).HasPrecision(12, 2);
+            e.Property(x => x.Version).IsConcurrencyToken();
+            e.HasOne(x => x.Quote).WithOne(x => x.Order).HasForeignKey<TransportOrder>(x => x.QuoteId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Company).WithMany().HasForeignKey(x => x.CompanyId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Vehicle>().WithMany().HasForeignKey(x => x.VehicleId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<VehicleBlock>().WithMany().HasForeignKey(x => x.VehicleBlockId).OnDelete(DeleteBehavior.Restrict);
+        });
+        b.Entity<WorkflowEvent>(e =>
+        {
+            e.ToTable("workflow_events");
+            e.Property(x => x.Action).HasMaxLength(80);
+            e.Property(x => x.Snapshot).HasColumnType("jsonb");
+            e.HasIndex(x => new { x.QuoteId, x.OccurredAt });
+            e.HasOne<QuoteRequest>().WithMany().HasForeignKey(x => x.QuoteId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<TransportOrder>().WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<PortalUser>().WithMany().HasForeignKey(x => x.ActorUserId).OnDelete(DeleteBehavior.Restrict);
+        });
         b.Entity<AuditEvent>(e =>
         {
             e.ToTable("audit_events");
@@ -134,7 +214,7 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
     }
     private void CheckAudit()
     {
-        if (ChangeTracker.Entries<AuditEvent>().Any(e => e.State is EntityState.Modified or EntityState.Deleted))
+        if (ChangeTracker.Entries<AuditEvent>().Any(e => e.State is EntityState.Modified or EntityState.Deleted) || ChangeTracker.Entries<WorkflowEvent>().Any(e => e.State is EntityState.Modified or EntityState.Deleted))
             throw new InvalidOperationException("Audit events are append-only.");
     }
 }
