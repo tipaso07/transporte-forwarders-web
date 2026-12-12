@@ -5,6 +5,7 @@ using TransporteForwarders.Api.Modules.Customers.Domain;
 using TransporteForwarders.Api.Modules.Identity.Domain;
 using TransporteForwarders.Api.Modules.Fleet.Domain;
 using TransporteForwarders.Api.Modules.Quotes.Domain;
+using TransporteForwarders.Api.Modules.Drivers.Domain;
 
 namespace TransporteForwarders.Api.Infrastructure.Persistence;
 
@@ -22,6 +23,8 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
     public DbSet<QuoteRequest> QuoteRequests => Set<QuoteRequest>();
     public DbSet<TransportOrder> TransportOrders => Set<TransportOrder>();
     public DbSet<WorkflowEvent> WorkflowEvents => Set<WorkflowEvent>();
+    public DbSet<DriverAccount> Drivers => Set<DriverAccount>();
+    public DbSet<DriverInvitation> DriverInvitations => Set<DriverInvitation>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -154,6 +157,7 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
         {
             e.ToTable("transport_orders", t =>
             {
+                t.HasCheckConstraint("ck_order_state", "\"State\" IN ('request_registered','service_confirmed','pickup_scheduled','unit_assigned','cargo_picked_up','in_transit','at_destination','delivered','cancelled')");
                 t.HasCheckConstraint("ck_order_window", "\"PickupDate\" <= \"DeliveryDate\"");
                 t.HasCheckConstraint("ck_order_amount_capacity", "\"Amount\" > 0 AND \"WeightKg\" > 0 AND \"VolumeM3\" > 0");
                 t.HasCheckConstraint("ck_order_packages", "\"PackagesCount\" IS NULL OR \"PackagesCount\" > 0");
@@ -162,6 +166,8 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
             e.HasIndex(x => x.Number).IsUnique();
             e.HasIndex(x => x.QuoteId).IsUnique();
             e.HasIndex(x => x.VehicleBlockId).IsUnique();
+            e.HasIndex(x => new { x.DriverId, x.State, x.PickupDate });
+            e.HasOne(x => x.Driver).WithMany().HasForeignKey(x => x.DriverId).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(x => new { x.CompanyId, x.CreatedAt, x.Id });
             e.Property(x => x.Origin).HasMaxLength(100);
             e.Property(x => x.Destination).HasMaxLength(100);
@@ -195,6 +201,23 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
             e.HasOne<QuoteRequest>().WithMany().HasForeignKey(x => x.QuoteId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<TransportOrder>().WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<PortalUser>().WithMany().HasForeignKey(x => x.ActorUserId).OnDelete(DeleteBehavior.Restrict);
+        });
+        b.Entity<DriverAccount>(e =>
+        {
+            e.ToTable("driver_accounts");
+            e.HasKey(x => x.UserId);
+            e.HasOne(x => x.User).WithOne().HasForeignKey<DriverAccount>(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
+        });
+        b.Entity<DriverInvitation>(e =>
+        {
+            e.ToTable("driver_invitations");
+            e.Property(x => x.Email).HasMaxLength(254);
+            e.Property(x => x.NormalizedEmail).HasMaxLength(254);
+            e.Property(x => x.Name).HasMaxLength(160);
+            e.Property(x => x.TokenHash).HasMaxLength(64);
+            e.HasIndex(x => x.TokenHash).IsUnique();
+            e.HasIndex(x => x.NormalizedEmail).IsUnique().HasFilter("\"AcceptedAt\" IS NULL AND \"RevokedAt\" IS NULL");
+            e.HasOne<PortalUser>().WithMany().HasForeignKey(x => x.InvitedBy).OnDelete(DeleteBehavior.Restrict);
         });
         b.Entity<AuditEvent>(e =>
         {

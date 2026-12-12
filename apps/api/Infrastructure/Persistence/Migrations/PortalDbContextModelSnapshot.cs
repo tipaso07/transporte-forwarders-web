@@ -322,6 +322,74 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("TransporteForwarders.Api.Modules.Drivers.Domain.DriverAccount", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("driver_accounts", "tf");
+                });
+
+            modelBuilder.Entity("TransporteForwarders.Api.Modules.Drivers.Domain.DriverInvitation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("AcceptedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("InvitedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<string>("NormalizedEmail")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InvitedBy");
+
+                    b.HasIndex("NormalizedEmail")
+                        .IsUnique()
+                        .HasFilter("\"AcceptedAt\" IS NULL AND \"RevokedAt\" IS NULL");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.ToTable("driver_invitations", "tf");
+                });
+
             modelBuilder.Entity("TransporteForwarders.Api.Modules.Fleet.Domain.Vehicle", b =>
                 {
                     b.Property<Guid>("Id")
@@ -735,6 +803,9 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<Guid?>("DriverId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("GuideReference")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -822,11 +893,15 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CompanyId", "CreatedAt", "Id");
 
+                    b.HasIndex("DriverId", "State", "PickupDate");
+
                     b.ToTable("transport_orders", "tf", t =>
                         {
                             t.HasCheckConstraint("ck_order_amount_capacity", "\"Amount\" > 0 AND \"WeightKg\" > 0 AND \"VolumeM3\" > 0");
 
                             t.HasCheckConstraint("ck_order_packages", "\"PackagesCount\" IS NULL OR \"PackagesCount\" > 0");
+
+                            t.HasCheckConstraint("ck_order_state", "\"State\" IN ('request_registered','service_confirmed','pickup_scheduled','unit_assigned','cargo_picked_up','in_transit','at_destination','delivered','cancelled')");
 
                             t.HasCheckConstraint("ck_order_window", "\"PickupDate\" <= \"DeliveryDate\"");
                         });
@@ -955,6 +1030,26 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
                     b.Navigation("Company");
                 });
 
+            modelBuilder.Entity("TransporteForwarders.Api.Modules.Drivers.Domain.DriverAccount", b =>
+                {
+                    b.HasOne("TransporteForwarders.Api.Modules.Identity.Domain.PortalUser", "User")
+                        .WithOne()
+                        .HasForeignKey("TransporteForwarders.Api.Modules.Drivers.Domain.DriverAccount", "UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("TransporteForwarders.Api.Modules.Drivers.Domain.DriverInvitation", b =>
+                {
+                    b.HasOne("TransporteForwarders.Api.Modules.Identity.Domain.PortalUser", null)
+                        .WithMany()
+                        .HasForeignKey("InvitedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("TransporteForwarders.Api.Modules.Fleet.Domain.Vehicle", b =>
                 {
                     b.HasOne("TransporteForwarders.Api.Modules.Fleet.Domain.VehicleType", "Type")
@@ -1025,6 +1120,11 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("TransporteForwarders.Api.Modules.Drivers.Domain.DriverAccount", "Driver")
+                        .WithMany()
+                        .HasForeignKey("DriverId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("TransporteForwarders.Api.Modules.Quotes.Domain.QuoteRequest", "Quote")
                         .WithOne("Order")
                         .HasForeignKey("TransporteForwarders.Api.Modules.Quotes.Domain.TransportOrder", "QuoteId")
@@ -1044,6 +1144,8 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Company");
+
+                    b.Navigation("Driver");
 
                     b.Navigation("Quote");
                 });

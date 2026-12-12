@@ -52,10 +52,12 @@ public static class QuoteWorkflowEndpoints
 
     private static IQueryable<Vehicle> Available(PortalDbContext db, Guid type, DateOnly pickup, DateOnly delivery, decimal weight, decimal volume)
     {
+        var today = Today;
         var start = StartOfDay(pickup).ToUniversalTime();
         var end = StartOfDay(delivery.AddDays(1)).ToUniversalTime();
         return db.Vehicles.Where(v => v.TypeId == type && v.IsActive && v.State == "available" && v.Type.IsActive &&
             v.Type.MaxWeightKg >= weight && v.Type.MaxVolumeM3 >= volume &&
+            !db.TransportOrders.Any(o => o.VehicleId == v.Id && o.DeliveryDate < today && o.State != "delivered" && o.State != "cancelled") &&
             !db.VehicleBlocks.Any(b => b.VehicleId == v.Id && b.IsActive && b.StartsAt < end && b.EndsAt > start));
     }
 
@@ -224,11 +226,12 @@ public static class QuoteWorkflowEndpoints
 
     private static async Task<IResult> ListOrders(ClaimsPrincipal user, PortalDbContext db, int? page, CancellationToken ct)
     {
+        var OpsFlag = Ops(user);
         if (!Ops(user) && !await Companies(user, db).AnyAsync(ct)) return Results.Forbid();
         var offset = Math.Clamp(page ?? 1, 1, 10000) - 1;
         var items = await OrderScope(user, db).AsNoTracking().OrderByDescending(o => o.CreatedAt).ThenBy(o => o.Id).Skip(offset * 50).Take(51)
             .Select(o => new { o.Id,o.Number, Company = o.Company.LegalName,o.Model,o.Origin,o.Destination,o.PickupDate,o.DeliveryDate,o.WeightKg,o.VolumeM3,o.Amount,o.Currency,o.Conditions,
-                o.Description,o.ClientReference,o.PurchaseOrder,o.GuideReference,o.Sender,o.PickupAddress,o.Recipient,o.DeliveryAddress,o.PackagesCount,o.State,o.Version,o.CreatedAt }).ToListAsync(ct);
+                o.Description,o.ClientReference,o.PurchaseOrder,o.GuideReference,o.Sender,o.PickupAddress,o.Recipient,o.DeliveryAddress,o.PackagesCount,o.State,o.Version,o.CreatedAt, DriverId = OpsFlag ? o.DriverId : null, DriverName = OpsFlag && o.Driver != null ? o.Driver.User.FullName : null }).ToListAsync(ct);
         return Results.Ok(new { items = items.Take(50), hasMore = items.Count > 50 });
     }
 
@@ -241,7 +244,7 @@ public static class QuoteWorkflowEndpoints
         await db.Database.ExecuteSqlInterpolatedAsync($"""SELECT 1 FROM tf.transport_orders WHERE "Id" = {i.Id} FOR UPDATE""", ct);
         var o = await db.TransportOrders.Include(o => o.Quote).SingleOrDefaultAsync(o => o.Id == i.Id, ct);
         if (o is null) return Results.NotFound();
-        if (o.Version != i.Version || o.State != "request_registered") return Conflict("El pedido fue modificado o ya está en curso.");
+        if (o.Version != i.Version || o.State is not ("request_registered" or "service_confirmed" or "pickup_scheduled" or "unit_assigned")) return Conflict("El pedido fue modificado o ya está en curso.");
         var before = OrderSnapshot(o);
         o.Description = Text(i.Description); o.ClientReference = Text(i.ClientReference); o.PurchaseOrder = Text(i.PurchaseOrder); o.GuideReference = Text(i.GuideReference);
         o.Sender = Text(i.Sender); o.PickupAddress = Text(i.PickupAddress); o.Recipient = Text(i.Recipient); o.DeliveryAddress = Text(i.DeliveryAddress);

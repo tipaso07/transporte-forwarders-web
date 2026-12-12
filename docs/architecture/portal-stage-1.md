@@ -209,3 +209,6 @@ Referencia en orders: accepted_quote_offer_id nullable (unique si conversión ú
 - [Conexiones PostgreSQL en Supabase](https://supabase.com/docs/guides/database/connecting-to-postgres)
 - [Seguridad de datos Supabase](https://supabase.com/docs/guides/database/overview)
 - [Cloudflare R2: enlaces firmados](https://developers.cloudflare.com/r2/api/s3/presigned-urls/)
+
+## Actualización operativa: PWA de conductor
+El conductor es un cuarto rol interno limitado, sin permisos comerciales o acceso a datos de otras empresas. Operaciones prepara el pedido y asigna al conductor; este confirma recojo, salida, llegada y entrega desde una PWA instalable y autenticada con su cuenta individual, sin dependencia del dispositivo. La API deriva el siguiente estado, verifica versión, asignación y disponibilidad; historial y reservas son transaccionales. La PWA no persiste datos privados ni marca cambios offline. Se requiere conexión e interacción con el vehículo detenido. La consulta pública y la infraestructura de producción siguen deshabilitadas.

@@ -1,5 +1,6 @@
 using TransporteForwarders.Api.Modules.Customers.Domain;
 using TransporteForwarders.Api.Modules.Fleet.Domain;
+using TransporteForwarders.Api.Modules.Drivers.Domain;
 
 namespace TransporteForwarders.Api.Modules.Quotes.Domain;
 
@@ -42,6 +43,8 @@ public sealed class TransportOrder
     public Company Company { get; set; } = null!;
     public Guid VehicleId { get; set; }
     public Guid VehicleBlockId { get; set; }
+    public Guid? DriverId { get; set; }
+    public DriverAccount? Driver { get; set; }
     public string Model { get; set; } = "";
     public string Origin { get; set; } = "";
     public string Destination { get; set; } = "";

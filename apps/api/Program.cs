@@ -11,6 +11,7 @@ using TransporteForwarders.Api.Modules.Identity.Presentation;
 using TransporteForwarders.Api.Modules.Tracking.Presentation;
 using TransporteForwarders.Api.Modules.Fleet.Presentation;
 using TransporteForwarders.Api.Modules.Quotes.Presentation;
+using TransporteForwarders.Api.Modules.Drivers.Presentation;
 
 var builder = WebApplication.CreateBuilder(args);
 var dev = builder.Environment.IsDevelopment();
@@ -73,6 +74,8 @@ builder.Services.AddAuthorization(o =>
     o.FallbackPolicy = new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build();
     o.AddPolicy("Administrator", p => p.RequireRole(PortalRoles.Administrator));
     o.AddPolicy("Operations", p => p.RequireRole(PortalRoles.Operations));
+    o.AddPolicy("Driver", p => p.RequireRole(PortalRoles.Driver));
+    o.AddPolicy("ManageDrivers", p => p.RequireRole(PortalRoles.Operations, PortalRoles.Administrator));
 });
 builder.Services.AddHttpClient<TurnstileVerifier>(client => client.Timeout = TimeSpan.FromSeconds(8));
 builder.Services.AddRateLimiter(o =>
@@ -121,6 +124,7 @@ app.MapCompanyEndpoints();
 app.MapMembershipEndpoints();
 app.MapFleetEndpoints();
 app.MapQuoteEndpoints();
+app.MapDriverEndpoints();
 app.Run();
 
 public partial class Program;

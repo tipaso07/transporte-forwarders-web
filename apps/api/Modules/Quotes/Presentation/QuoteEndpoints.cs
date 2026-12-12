@@ -101,6 +101,7 @@ public static class QuoteEndpoints
             .Where(t => t.IsActive && t.Origin == origin && t.Destination == destination && t.ValidFrom <= input.PickupDate && t.ValidUntil >= input.DeliveryDate &&
                 t.VehicleType.IsActive && t.VehicleType.MaxWeightKg >= input.WeightKg && t.VehicleType.MaxVolumeM3 >= input.VolumeM3 &&
                 db.Vehicles.Any(v => v.TypeId == t.VehicleTypeId && v.IsActive && v.State == "available" &&
+                    !db.TransportOrders.Any(o => o.VehicleId == v.Id && o.DeliveryDate < today && o.State != "delivered" && o.State != "cancelled") &&
                     !db.VehicleBlocks.Any(b => b.VehicleId == v.Id && b.IsActive && b.StartsAt < end && b.EndsAt > start)))
             .OrderBy(t => t.Currency).ThenBy(t => t.Amount).ThenBy(t => t.Id).Take(100)
             .Select(t => new { TariffId = t.Id, Model = t.VehicleType.Name, t.VehicleType.MaxWeightKg, t.VehicleType.MaxVolumeM3, t.Amount, t.Currency, t.ValidUntil, t.Conditions })

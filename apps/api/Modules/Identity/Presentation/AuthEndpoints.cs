@@ -107,8 +107,10 @@ public static class AuthEndpoints
             .Where(x => x.UserId == user.Id && x.IsActive && x.Company.IsActive)
             .OrderBy(x => x.Company.LegalName)
             .Select(x => new MembershipSummary(x.CompanyId, x.Company.LegalName, x.Role)).ToArrayAsync(ct);
-        var roles = (await users.GetRolesAsync(user))
-            .Where(r => r is PortalRoles.Operations or PortalRoles.Administrator).ToArray();
+        var assignedRoles = await users.GetRolesAsync(user);
+        var activeDriver = assignedRoles.Contains(PortalRoles.Driver) && await db.Drivers.AnyAsync(d => d.UserId == user.Id && d.IsActive, ct);
+        var roles = assignedRoles
+            .Where(r => r is PortalRoles.Operations or PortalRoles.Administrator || (r == PortalRoles.Driver && activeDriver)).ToArray();
         return new SessionSummary(user.Id, user.FullName, user.Email!, roles, companies);
     }
 
