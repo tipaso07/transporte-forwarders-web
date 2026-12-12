@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import LoginForm from "./login-form";
 import logoAlt from "../../web/app/logo-alt.png";
 import portalBackground from "../../web/public/images/centro-operaciones-panoramica.png";
@@ -20,6 +21,7 @@ export default function PortalPage() {
       >
         <div className="accessCard">
           <LoginForm siteKey={process.env.TURNSTILE_SITE_KEY} />
+          <Link className="accountActivationLink" href="/activar">Activar cuenta</Link>
         </div>
       </section>
     </main>

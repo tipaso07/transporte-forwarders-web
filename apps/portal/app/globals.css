@@ -374,3 +374,5 @@ html, body { width:100%; min-height:100%; height:auto; overflow-x:hidden; overfl
 .fleetForm textarea { width:100%;min-width:0;min-height:80px;padding:10px 12px;border:1px solid var(--workspace-border);border-radius:5px;background:#fff;color:var(--ink);font-size:calc(16px * var(--portal-scale));resize:vertical; }
 @media(max-width:900px){.workflowDetails{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:520px){.workflowDetails{grid-template-columns:1fr;}.workflowActions{gap:4px;}}
+
+.accountActivationLink { display:block; margin-top:18px; font-size:13px; font-weight:600; text-align:center; color:var(--navy); text-decoration:underline; text-underline-offset:3px; }

@@ -1,4 +1,0 @@
-import type {Member} from "../../../lib/companies";
-export default function MembersTable({members,title="Usuarios autorizados"}:{members:Member[];title?:string}){
- return <section className="appPanel membersPanel"><h2>{title}</h2>{members.length===0?<p>No hay usuarios registrados.</p>:<div className="tableScroll"><table className="portalTable"><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th></tr></thead><tbody>{members.map(m=><tr key={m.id}><td>{m.fullName}</td><td>{m.email}</td><td>{m.role==="CustomerAdministrator"?"Administrador de cliente":"Cliente"}</td><td>{m.active?"Activo":"Inactivo"}</td></tr>)}</tbody></table></div>}</section>;
-}

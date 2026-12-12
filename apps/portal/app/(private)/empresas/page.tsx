@@ -7,6 +7,6 @@ export default async function Companies(){
  const result=await listCompanies().catch(()=>null);
  return <>
  <section className="appPanel"><div className="panelHeading"><h2>Empresas registradas</h2><Link className="textAction" href="/empresas/nueva">Registrar empresa</Link></div>
- {!result?<p role="alert">No se pudo cargar el listado.</p>:result.items.length===0?<p>No hay empresas registradas.</p>:<div className="tableScroll"><table className="portalTable"><thead><tr><th>Razón social</th><th>País</th><th>Identificación fiscal</th><th>Estado</th><th>Usuarios</th></tr></thead><tbody>{result.items.map(c=><tr key={c.id}><td>{c.name}</td><td>{c.countryCode}</td><td>{c.taxId}</td><td>{c.isActive?"Activa":"Inactiva"}</td><td><Link className="textAction" href={"/empresas/"+c.id}>Ver usuarios</Link></td></tr>)}</tbody></table></div>}
+ {!result?<p role="alert">No se pudo cargar el listado.</p>:result.items.length===0?<p>No hay empresas registradas.</p>:<div className="tableScroll"><table className="portalTable"><thead><tr><th>Razón social</th><th>País</th><th>Identificación fiscal</th><th>Estado</th><th>Cuenta</th></tr></thead><tbody>{result.items.map(c=><tr key={c.id}><td>{c.name}</td><td>{c.countryCode}</td><td>{c.taxId}</td><td>{c.isActive?"Activa":"Inactiva"}</td><td><Link className="textAction" href={"/empresas/"+c.id}>Gestionar cuenta</Link></td></tr>)}</tbody></table></div>}
  {result?.hasMore&&<p className="fieldHint">Se muestran las primeras 50 empresas.</p>}</section></>;
 }

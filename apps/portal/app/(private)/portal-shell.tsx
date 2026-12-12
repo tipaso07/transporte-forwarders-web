@@ -9,7 +9,7 @@ import { Icon, type IconName } from "./icons";
 import Logout from "./logout";
 import { TextSizeToolbar } from "./text-size-toolbar";
 
-const roleLabels:Record<string,string>={Administrator:"Administrador",Operations:"Operaciones",CustomerAdministrator:"Administrador de cliente",Customer:"Cliente"};
+const roleLabels:Record<string,string>={Administrator:"Administrador",Operations:"Operaciones",Customer:"Cliente"};
 export function getRoleLabel(session:PortalSession) {
   return session.roles.map(x=>roleLabels[x]??x).concat(session.companies.length?Array.from(new Set(session.companies.map(c=>roleLabels[c.role]??c.role))):[]).join(" · ");
 }
@@ -33,7 +33,6 @@ export default function PortalShell({session,children}:{session:PortalSession;ch
   },[]);
   const isAdmin=session.roles.includes("Administrator");
   const isOperations=session.roles.includes("Operations");
-  const isCompanyAdmin=session.companies.some(c=>c.role==="CustomerAdministrator");
   const isQuote=pathname.startsWith("/quote");
   const expanded=quoteOverride?.path===pathname?quoteOverride.open:isQuote;
   function link(href:string,label:string,icon:IconName){const current=pathname===href||pathname.startsWith(href+"/");return <Link href={href} className={`navItem ${current?"isCurrent":""}`} aria-current={current?"page":undefined} onClick={()=>setMobileOpen(false)}><Icon name={icon}/><span>{label}</span></Link>}
@@ -48,10 +47,10 @@ export default function PortalShell({session,children}:{session:PortalSession;ch
     "/tarifas":"Tarifas",
     "/empresas":"Empresas",
     "/empresas/nueva":"Registrar empresa",
-    "/usuarios":"Mi empresa y usuarios",
+    "/usuarios":"Cuenta de empresa",
     "/contrasena":"Cambiar contraseña",
   };
-  const title = titles[pathname] ?? (pathname.startsWith("/empresas/") ? "Usuarios de la empresa" : "Portal");
+  const title = titles[pathname] ?? (pathname.startsWith("/empresas/") ? "Cuenta de empresa" : "Portal");
   return <div className="appShell"><a className="skipPortalLink" href="#main-content">Ir al contenido</a>
     {mobileOpen&&<button type="button" className="sidebarBackdrop" aria-label="Cerrar menú" onClick={()=>setMobileOpen(false)}/>}
     <aside className={`appSidebar ${mobileOpen?"mobileOpen":""}`} id="portal-sidebar">
@@ -63,7 +62,6 @@ export default function PortalShell({session,children}:{session:PortalSession;ch
         {link("/tracking","Seguimiento","tracking")}</>:null}
         {isOperations&&link("/flota","Flota","truck")}{isOperations&&link("/tarifas","Tarifas","quote")}
         {isAdmin&&link("/empresas","Empresas","company")}
-        {isCompanyAdmin&&link("/usuarios","Mi empresa y usuarios","users")}
       </nav>
       <div className="appSidebarFoot"><Icon name="shield"/><span>{getRoleLabel(session)}</span></div>
     </aside>
