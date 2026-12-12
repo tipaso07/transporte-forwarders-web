@@ -351,3 +351,13 @@ html, body { width:100%; min-height:100%; height:auto; overflow-x:hidden; overfl
 @media(max-width:420px) {
   .topbarLeft .topbarSection { white-space:normal; overflow:visible; text-overflow:clip; max-width:calc(100% - 145px); }
 }
+
+.quoteForm { grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.quoteForm h2 { margin:0; padding-bottom:9px; border-bottom:1px solid var(--workspace-border); }
+.quoteWide, .quoteFormActions { grid-column:1/-1; }
+.quoteFormActions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:10px; margin-top:6px; }
+.quoteFormActions .quoteClear { background:white; color:var(--navy); border:1px solid var(--workspace-border); }
+.quoteFormActions button { min-width:120px; }
+.quoteConditions { white-space:normal; min-width:180px; max-width:320px; overflow-wrap:anywhere; }
+@media(max-width:900px) {.quoteForm{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:520px) {.quoteForm{grid-template-columns:1fr;}.quoteFormActions button{flex:1;}}

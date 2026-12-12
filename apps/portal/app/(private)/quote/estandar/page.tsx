@@ -1,4 +1,9 @@
-import { Icon } from "../../icons";
-export default function StandardQuote() {
-  return <><section className="appPanel moduleEmpty"><h2>Nueva cotización</h2><div className="dashboardEmpty"><Icon name="quote"/><p>Sin tarifas comerciales configuradas</p></div></section></>;
+import { redirect, notFound } from "next/navigation";
+import { getSession } from "../../../../lib/api";
+import QuoteEstimator from "./quote-estimator";
+export default async function StandardQuote() {
+  const session=await getSession().catch(()=>null);
+  if(!session)redirect("/");
+  if(!session.roles.includes("Operations")&&!session.companies.length)notFound();
+  return <QuoteEstimator/>;
 }
