@@ -17,7 +17,7 @@ Solo para una base local llamada transfwd_dev en loopback, se pueden crear fixtu
 
 - Cookie de 8 horas sin extensión y revocación de sesiones al cerrar sesión.
 - Hash de Identity, confirmación, lockout, respuesta genérica, límite de solicitudes y Turnstile obligatorio fuera de Development.
-- Autorización por defecto y verificación de empresa en consultas de lectura; invitaciones solo por administradores autorizados y roles cliente.
+- Autorización por defecto y verificación de empresa en consultas de lectura; invitaciones solo por Administrador interno a la cuenta única de empresa.
 - Invitaciones aleatorias de 256 bits, hash SHA-256, caducidad 24h, uso único transaccional y auditoría. No envían correos.
 - BFF restringido a endpoints permitidos, origen exacto, cabecera antifalsificación, límite de cuerpo, timeout, no-store, sin acceso a PostgreSQL.
 - Esquema privado tf, índices para permisos, correo único, FKs restrictivas. Las acciones auditadas no se editan mediante EF.
@@ -40,10 +40,14 @@ GET /api/v1/quotes/tariffs, POST /api/v1/quotes/tariffs y POST /api/v1/quotes/ta
 La migración RouteTariffs solo añade la tabla privada tf.route_tariffs. Aplicarla explícitamente a desarrollo antes de arrancar la API; no activar producción ni introducir tarifas reales sin las reglas aprobadas por Comercial.
 ## Flujo de cotización y pedido
 - GET/POST /api/v1/quotes/requests: listado paginado por empresa y creación idempotente por usuario. La empresa se deriva de membresía activa; no se acepta un company_id del navegador. Una tarifa seleccionada se valida y copia en el servidor. También se permite solicitar revisión sin tarifa.
-- POST /api/v1/quotes/requests-edit: edita una solicitud pendiente/rechazada o una oferta vencida; se exige versión actual y se vuelve a calcular o retirar la estimación anterior. Solo su autor, administrador de su empresa u Operaciones.
-- POST /api/v1/quotes/requests-review: Operaciones aprueba un importe, moneda, modelo, condiciones y plazo explícitos, o rechaza con motivo. No reserva aún. POST /api/v1/quotes/requests-accept: el solicitante o administrador de su empresa acepta la oferta vigente.
+- POST /api/v1/quotes/requests-edit: edita una solicitud pendiente/rechazada o una oferta vencida; se exige versión actual y se vuelve a calcular o retirar la estimación anterior. Solo la cuenta activa de la empresa u Operaciones.
+- POST /api/v1/quotes/requests-review: Operaciones aprueba un importe, moneda, modelo, condiciones y plazo explícitos, o rechaza con motivo. No reserva aún. POST /api/v1/quotes/requests-accept: la cuenta activa de la empresa acepta la oferta vigente.
 - POST /api/v1/quotes/requests-convert: Operaciones convierte únicamente una oferta vigente aceptada. Bloquea solicitud y unidad en orden consistente, revalida capacidad/calendario, crea reserva y pedido con secuencia TF y copia condiciones aprobadas en una sola transacción. Un reintento devuelve el código ya creado; no duplica pedido ni reserva.
 - GET /api/v1/quotes/orders: listado por empresa u Operaciones. No incluye placa, identificador de unidad ni credenciales públicas. POST /api/v1/quotes/orders-edit: Operaciones completa datos logísticos de un pedido registrado (descripción, referencias, remitente, destino, direcciones, bultos). No modifica precio, ruta, fechas, capacidad ni reserva; los siguientes hitos tendrán transiciones específicas.
 - Las versiones optimistas rechazan cambios obsoletos; las operaciones registran snapshots antes/después en workflow_events, protegida contra UPDATE/DELETE/TRUNCATE, además de auditoría. La base de producción permanece bloqueada hasta cumplir la puerta de seguridad. Las pruebas locales generan datos ficticios TEST y conservan el historial; no usar cuentas reales.
 
 Aplicar la migración QuoteWorkflow con EF Core en la base local y ejecutar Test-QuoteWorkflowLocal.ps1 para repetir las pruebas con TF_DEV_FIXTURE_PASSWORD.
+## Una cuenta por empresa
+Los roles son Cliente, Operaciones y Administrador. El cliente tiene una sola membresía activa y no puede invitar otros usuarios. Administrador gestiona el acceso desde /empresas/[id]: genera una invitación temporal, desactiva o reactiva una cuenta sin borrar historial. Si existe acceso activo, no se emite otra invitación. Una nueva invitación invalida cualquier código pendiente. La aceptación se realiza en /activar; no se envían correos automáticamente y el código no se guarda en texto plano. Todos los caminos de asignación bloquean la fila de empresa y los índices únicos parciales protegen ante concurrencia.
+
+La migración SingleCompanyAccount rechaza empresas o usuarios con múltiples membresías activas, para no elegir automáticamente una cuenta real. Antes de aplicarla fuera del entorno de prueba, el administrador debe confirmar qué cuenta conservar y desactivar las demás de forma auditada. Normaliza el antiguo rol CustomerAdministrator y revoca invitaciones pendientes. La baja de una cuenta invalida sus sesiones y mantiene los pedidos, solicitudes e historial asociados a la empresa.

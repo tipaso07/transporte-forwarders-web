@@ -23,18 +23,17 @@ El BFF (backend para frontend) de Next.js reenvía las llamadas de sesión a la 
 Separar ambientes y credenciales: local, Supabase Free de desarrollo, producción independiente Supabase Pro. Acceso a PostgreSQL desde API con usuario de privilegio mínimo, conexión TLS y pool acotado. Las migraciones EF se ejecutan con credencial de migración separada; no se aplican automáticamente al arrancar producción. Usar un esquema de aplicación privado (p. ej. tf), deshabilitar Data API si no se usa, revocar permisos de anon/authenticated/PUBLIC sobre objetos privados. RLS se considera defensa adicional solo con contexto de tenant correctamente establecido por API; no sustituye el control de acceso de ASP.NET ni usa Supabase Auth. Probar restauración de backups antes del piloto.
 
 ## 3. Roles y permisos
-| Acción | Cliente | Cliente administrador | Operaciones | Administrador |
-|---|---|---|---|---|
-| Ver pedidos e historial de su empresa | Sí | Sí | Empresas autorizadas | Según permiso de lectura |
-| Descargar documentos de su empresa | Sí | Sí | Empresas autorizadas | Según permiso de lectura |
-| Crear pedidos / modificar información operativa | No | No | Sí | No por defecto |
-| Registrar transición de estado | No | No | Sí | No (solo rol Operaciones explícito) |
-| Crear solicitud de cambio de su empresa | Sí | Sí | No | No |
-| Aprobar/rechazar/pedir información sobre solicitud | No | No | Sí | No por defecto |
-| Gestionar usuarios de su propia empresa | No | Sí (solo roles cliente) | Solo permiso delegado | Sí |
-| Gestionar empresas, roles internos y auditoría | No | No | Solo lectura/permiso delegado | Sí |
+Una empresa cliente tiene **una única cuenta activa**, asignada a su responsable de acceso. No existe un administrador de cliente ni subcuentas. No compartir contraseñas; si cambia el responsable, el administrador interno desactiva la cuenta anterior y genera una invitación para la nueva, conservando cotizaciones, pedidos e historial de la empresa.
 
-La pertenencia a la empresa se comprueba en cada consulta y mutación, incluyendo documentos, historial, solicitudes y búsquedas. El usuario cliente no elige company_id desde el navegador. Un administrador de cliente no puede crear roles internos, mover usuarios de otra empresa ni eliminar al último administrador activo. No hay alta pública: invitaciones con token de un solo uso, expiración y confirmación de correo. Operaciones tendrá alcance global solo si la empresa lo autoriza; para el piloto se propone asignar permiso interno explícito. Administrador puede tener además Operaciones, pero no se infiere el permiso de cambiar estados por tener rol Administrador.
+| Acción | Cliente | Operaciones | Administrador |
+|---|---|---|---|
+| Cotizar y aceptar ofertas de su empresa | Sí | Cotizar para revisión y aprobar | No por defecto |
+| Ver pedidos e historial de su empresa | Sí | Empresas autorizadas | Según permiso de lectura |
+| Crear pedidos y registrar transiciones | No | Sí | No por defecto |
+| Gestionar flota, tarifas, documentos e incidencias | No | Sí | No por defecto |
+| Gestionar empresas y su cuenta única | No | No | Sí |
+
+La pertenencia activa se valida en cada operación. La cuenta se vincula a una empresa sin aceptar un identificador de empresa del navegador. Índices únicos parciales garantizan una membresía activa por empresa y por usuario. Solo Administrador emite invitaciones de un uso (24 horas), reemplaza una pendiente, desactiva o reactiva el acceso; la revocación invalida sesiones. No hay alta pública. Los pedidos permanecen asociados a la empresa aunque cambie su cuenta. No se infieren permisos operativos del rol Administrador.
 
 ## 4. Modelo relacional propuesto
 Identificadores internos UUID (no se exponen como sustituto de las comprobaciones de acceso), timestamps timestamptz en UTC y presentación America/Lima. Las columnas created_at/updated_at/created_by de entidades mutables son obligatorias según corresponda. FKs no permiten eliminar historial en cascada. Desactivar usuarios/empresas, no borrarlos cuando tengan operación histórica. Valores numéricos no negativos (kg y m³ con decimal, bultos entero). El código visible TF-000001 se genera con secuencia DB de forma transaccional, UNIQUE; pueden existir saltos.
@@ -43,7 +42,7 @@ Identificadores internos UUID (no se exponen como sustituto de las comprobacione
 |---|---|---|
 | companies | id, legal_name, trade_name, country_code, tax_id, contact_email, contact_phone, is_active | UNIQUE(country_code,tax_id) cuando corresponda |
 | identity_users | tablas Identity, id UUID, full_name, is_active | correo normalizado único, hash y security stamp gestionados por Identity |
-| company_memberships | company_id, user_id, role, is_active, invited_at, joined_at | UNIQUE(company_id,user_id); rol Cliente o ClienteAdministrador únicamente |
+| company_memberships | company_id, user_id, role, is_active, invited_at, joined_at | UNIQUE(company_id,user_id); UNIQUE parcial por empresa y usuario cuando is_active; rol Cliente únicamente |
 | identity_roles / identity_user_roles | roles internos Operaciones, Administrador | Identity, políticas nombradas; verificar membresía si usuario actúa como cliente |
 | company_invitations | id, company_id, normalized_email, role, token_hash, expires_at, accepted_at, invited_by | token de un solo uso, nunca en texto plano |
 | orders | id, code, company_id, service_type (FCL/LCL), current_status, client_reference, purchase_order, guide_reference, cargo_description, packages_count, weight_kg, volume_m3, pickup_scheduled_at, pickup_actual_at, delivery_scheduled_at, delivery_actual_at, created_at, created_by, updated_at, version | company_id FK; UNIQUE(code); fechas y versión para concurrencia; status inicial SolicitudRegistrada |
@@ -86,7 +85,7 @@ Diseño del portal distinto a la landing comercial: aplicación operativa en bla
 | /documentos | Documentos | Filtros por código/categoría, descarga autorizada y temporal |
 | /solicitudes | Solicitudes de cambio | Crear desde pedido, listar, estado y conversación autorizada |
 | /empresa | Mi empresa | Datos básicos de su organización (solo lectura en MVP) |
-| /empresa/usuarios | Usuarios cliente administrador | Invitar, activar/desactivar, limitar roles de cliente |
+| /empresas/[id] | Cuenta de empresa (Administrador interno) | Invitar, desactivar, reactivar la única cuenta activa |
 | /operaciones | Dashboard operativo | Pedidos por estado, próximas recogidas/entregas, incidencias, solicitudes pendientes |
 | /operaciones/pedidos | Cola operativa | Filtrar por empresa, código, estado, fechas; crear pedido |
 | /operaciones/pedidos/nuevo | Crear pedido | Empresa, carga, remitente y destinatario, referencias, fechas y revisión |

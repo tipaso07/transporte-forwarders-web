@@ -13,6 +13,7 @@ using TransporteForwarders.Api.Modules.Identity.Presentation;
 namespace TransporteForwarders.Api.Modules.Customers.Presentation;
 
 public sealed record InviteInput(string Email, string Role);
+public sealed record MembershipStatusInput(Guid UserId, bool? IsActive);
 public sealed record AcceptInviteInput(string Token, string Name, string Password, string? TurnstileToken);
 
 public static class MembershipEndpoints
@@ -22,17 +23,14 @@ public static class MembershipEndpoints
         var group = routes.MapGroup("/api/v1/companies/{companyId:guid}").RequireAuthorization();
         group.MapGet("/members", ListMembers);
         group.MapPost("/invitations", Invite);
+        group.MapPost("/membership-status", ChangeStatus);
         routes.MapPost("/api/v1/auth/accept-invitation", Accept).AllowAnonymous().RequireRateLimiting("login");
         return routes;
     }
     private static Guid Actor(ClaimsPrincipal user) => Guid.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!);
     private static async Task<bool> CanManage(Guid companyId, ClaimsPrincipal user, PortalDbContext db, CancellationToken ct)
     {
-        if (user.IsInRole(PortalRoles.Administrator))
-            return await db.Companies.AnyAsync(c => c.Id == companyId && c.IsActive, ct);
-        var actor = Actor(user);
-        return await db.Memberships.AnyAsync(m => m.CompanyId == companyId && m.UserId == actor && m.IsActive &&
-            m.Company.IsActive && m.Role == PortalRoles.CustomerAdministrator, ct);
+        return user.IsInRole(PortalRoles.Administrator) && await db.Companies.AnyAsync(c => c.Id == companyId && c.IsActive, ct);
     }
     private static async Task<IResult> ListMembers(Guid companyId, ClaimsPrincipal user, PortalDbContext db, CancellationToken ct)
     {
@@ -40,9 +38,9 @@ public static class MembershipEndpoints
         var result = await (from membership in db.Memberships.AsNoTracking()
                             join member in db.Users.AsNoTracking() on membership.UserId equals member.Id
                             where membership.CompanyId == companyId
-                            orderby member.FullName, member.Id
+                            orderby membership.IsActive descending, member.FullName, member.Id
                             select new { member.Id, member.FullName, member.Email, membership.Role,
-                                Active = membership.IsActive && member.IsActive }).Take(100).ToListAsync(ct);
+                                Active = membership.IsActive }).Take(100).ToListAsync(ct);
         return Results.Ok(result);
     }
     private static async Task<IResult> Invite(Guid companyId, InviteInput input, ClaimsPrincipal user,
@@ -51,7 +49,7 @@ public static class MembershipEndpoints
         if (!await CanManage(companyId, user, db, ct)) return Results.NotFound();
         var email = input.Email?.Trim();
         if (email is null || email.Length > 254 || !MailAddress.TryCreate(email, out var parsed) ||
-            parsed.Address != email || input.Role is not (PortalRoles.Customer or PortalRoles.CustomerAdministrator))
+            parsed.Address != email || input.Role != PortalRoles.Customer)
             return Results.BadRequest(new { message = "Correo o rol inválido." });
         if (await users.FindByEmailAsync(email) is not null)
             return Results.Conflict(new { message = "No se puede emitir esta invitación." });
@@ -64,7 +62,8 @@ public static class MembershipEndpoints
         // Recheck authorization after the lock.
         if (!await CanManage(companyId, user, db, ct)) return Results.NotFound();
         var now = DateTimeOffset.UtcNow;
-        await db.Invitations.Where(x => x.CompanyId == companyId && x.NormalizedEmail == normalized &&
+        if (await db.Memberships.AnyAsync(m => m.CompanyId == companyId && m.IsActive, ct)) return Results.Conflict(new { message = "La empresa ya tiene una cuenta activa." });
+        await db.Invitations.Where(x => x.CompanyId == companyId &&
             x.AcceptedAt == null && x.RevokedAt == null)
             .ExecuteUpdateAsync(s => s.SetProperty(x => x.RevokedAt, now), ct);
         var item = new CompanyInvitation
@@ -91,6 +90,12 @@ public static class MembershipEndpoints
         var hash = Hash(input.Token);
         var now = DateTimeOffset.UtcNow;
         await using var tx = await db.Database.BeginTransactionAsync(ct);
+        // Acquire the company row before modifying invitations or memberships.
+        var candidateCompany = await db.Invitations.AsNoTracking().Where(x => x.TokenHash == hash && x.AcceptedAt == null && x.RevokedAt == null && x.ExpiresAt > now)
+            .Select(x => (Guid?)x.CompanyId).SingleOrDefaultAsync(ct);
+        if (candidateCompany is not Guid companyId) return InvalidInvite();
+        await db.Database.ExecuteSqlInterpolatedAsync($"""SELECT 1 FROM tf.companies WHERE "Id" = {companyId} FOR UPDATE""", ct);
+        if (await db.Memberships.AnyAsync(m => m.CompanyId == companyId && m.IsActive, ct)) return InvalidInvite();
         // Claim the token atomically. A rollback releases it on failed user creation.
         var claimed = await db.Invitations.Where(x => x.TokenHash == hash && x.AcceptedAt == null &&
             x.RevokedAt == null && x.ExpiresAt > now && x.Company.IsActive)
@@ -105,10 +110,40 @@ public static class MembershipEndpoints
         };
         var result = await users.CreateAsync(member, input.Password);
         if (!result.Succeeded) return Results.BadRequest(new { message = "No se pudo activar el acceso. Usa una contraseña de al menos 12 caracteres con mayúscula, minúscula, número y símbolo." });
-        db.Memberships.Add(new CompanyMembership { CompanyId = invite.CompanyId, UserId = member.Id, Role = invite.Role });
+        db.Memberships.Add(new CompanyMembership { CompanyId = invite.CompanyId, UserId = member.Id, Role = PortalRoles.Customer });
         db.AuditEvents.Add(new AuditEvent { ActorUserId = member.Id, CompanyId = invite.CompanyId, Action = "membership.accepted", ResourceId = invite.Id });
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
+        return Results.NoContent();
+    }
+    private static async Task<IResult> ChangeStatus(Guid companyId, MembershipStatusInput input, ClaimsPrincipal user,
+        UserManager<PortalUser> users, PortalDbContext db, CancellationToken ct)
+    {
+        if (input.IsActive is null || input.UserId == Guid.Empty) return Results.BadRequest();
+        if (!await CanManage(companyId, user, db, ct)) return Results.NotFound();
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        await db.Database.ExecuteSqlInterpolatedAsync($"""SELECT 1 FROM tf.companies WHERE "Id" = {companyId} FOR UPDATE""", ct);
+        if (!await CanManage(companyId, user, db, ct)) return Results.NotFound();
+        var membership = await db.Memberships.SingleOrDefaultAsync(m => m.CompanyId == companyId && m.UserId == input.UserId, ct);
+        if (membership is null) return Results.NotFound();
+        var active = input.IsActive.Value;
+        if (membership.IsActive == active) return Results.NoContent();
+        var member = await users.FindByIdAsync(input.UserId.ToString());
+        if (member is null) return Results.NotFound();
+        if (active && (!member.IsActive || await db.Memberships.AnyAsync(m => m.IsActive && (m.CompanyId == companyId || m.UserId == member.Id), ct)))
+            return Results.Conflict(new { message = "La empresa o cuenta ya tiene un acceso activo." });
+        membership.IsActive = active;
+        membership.Role = PortalRoles.Customer;
+        if (active)
+            await db.Invitations.Where(i => i.CompanyId == companyId && i.AcceptedAt == null && i.RevokedAt == null)
+                .ExecuteUpdateAsync(s => s.SetProperty(i => i.RevokedAt, DateTimeOffset.UtcNow), ct);
+        var stamp = await users.UpdateSecurityStampAsync(member);
+        if (!stamp.Succeeded) return Results.Problem(statusCode: 503);
+        db.AuditEvents.Add(new AuditEvent { ActorUserId = Actor(user), CompanyId = companyId, ResourceId = member.Id,
+            Action = active ? "membership.reactivated" : "membership.deactivated" });
+        try { await db.SaveChangesAsync(ct); await tx.CommitAsync(ct); }
+        catch (DbUpdateException ex) when (ex.InnerException is Npgsql.PostgresException { SqlState: "23505" })
+        { return Results.Conflict(new { message = "Ya existe un acceso activo." }); }
         return Results.NoContent();
     }
     private static string Hash(string token) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));

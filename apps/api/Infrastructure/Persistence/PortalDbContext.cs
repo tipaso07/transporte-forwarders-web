@@ -50,23 +50,26 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
         b.Entity<CompanyMembership>(e =>
         {
             e.ToTable("company_memberships", t => t.HasCheckConstraint("ck_membership_role",
-                "\"Role\" IN ('Customer','CustomerAdministrator')"));
+                "\"Role\" = 'Customer'"));
             e.HasKey(x => new { x.CompanyId, x.UserId });
             e.Property(x => x.Role).HasMaxLength(32).IsRequired();
             e.HasIndex(x => new { x.UserId, x.IsActive });
+            e.HasIndex(x => x.CompanyId).IsUnique().HasFilter("\"IsActive\"");
+            e.HasIndex(x => x.UserId).IsUnique().HasFilter("\"IsActive\"");
             e.HasOne(x => x.Company).WithMany().HasForeignKey(x => x.CompanyId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<PortalUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
         });
         b.Entity<CompanyInvitation>(e =>
         {
             e.ToTable("company_invitations", t => t.HasCheckConstraint("ck_invitation_role",
-                "\"Role\" IN ('Customer','CustomerAdministrator')"));
+                "\"Role\" = 'Customer'"));
             e.Property(x => x.Email).HasMaxLength(254).IsRequired();
             e.Property(x => x.NormalizedEmail).HasMaxLength(254).IsRequired();
             e.Property(x => x.Role).HasMaxLength(32).IsRequired();
             e.Property(x => x.TokenHash).HasMaxLength(64).IsRequired();
             e.HasIndex(x => x.TokenHash).IsUnique();
             e.HasIndex(x => new { x.CompanyId, x.NormalizedEmail });
+            e.HasIndex(x => x.CompanyId).IsUnique().HasFilter("\"AcceptedAt\" IS NULL AND \"RevokedAt\" IS NULL");
             e.HasOne(x => x.Company).WithMany().HasForeignKey(x => x.CompanyId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<PortalUser>().WithMany().HasForeignKey(x => x.InvitedBy).OnDelete(DeleteBehavior.Restrict);
         });

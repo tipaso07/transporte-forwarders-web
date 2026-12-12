@@ -13,5 +13,4 @@ public static class PortalRoles
     public const string Operations = "Operations";
     public const string Administrator = "Administrator";
     public const string Customer = "Customer";
-    public const string CustomerAdministrator = "CustomerAdministrator";
 }

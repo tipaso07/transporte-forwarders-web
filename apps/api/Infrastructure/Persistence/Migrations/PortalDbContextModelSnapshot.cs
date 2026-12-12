@@ -268,6 +268,10 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CompanyId")
+                        .IsUnique()
+                        .HasFilter("\"AcceptedAt\" IS NULL AND \"RevokedAt\" IS NULL");
+
                     b.HasIndex("InvitedBy");
 
                     b.HasIndex("TokenHash")
@@ -277,7 +281,7 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
 
                     b.ToTable("company_invitations", "tf", t =>
                         {
-                            t.HasCheckConstraint("ck_invitation_role", "\"Role\" IN ('Customer','CustomerAdministrator')");
+                            t.HasCheckConstraint("ck_invitation_role", "\"Role\" = 'Customer'");
                         });
                 });
 
@@ -302,11 +306,19 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
 
                     b.HasKey("CompanyId", "UserId");
 
+                    b.HasIndex("CompanyId")
+                        .IsUnique()
+                        .HasFilter("\"IsActive\"");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasFilter("\"IsActive\"");
+
                     b.HasIndex("UserId", "IsActive");
 
                     b.ToTable("company_memberships", "tf", t =>
                         {
-                            t.HasCheckConstraint("ck_membership_role", "\"Role\" IN ('Customer','CustomerAdministrator')");
+                            t.HasCheckConstraint("ck_membership_role", "\"Role\" = 'Customer'");
                         });
                 });
 

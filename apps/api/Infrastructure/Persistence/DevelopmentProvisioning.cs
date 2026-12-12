@@ -28,7 +28,6 @@ public static class DevelopmentProvisioning
             (Email: "operations@example.invalid", Name: "Operaciones de prueba", Role: PortalRoles.Operations, Company: ""),
             (Email: "client-a@example.invalid", Name: "Cliente A de prueba", Role: "", Company: "A"),
             (Email: "client-b@example.invalid", Name: "Cliente B de prueba", Role: "", Company: "B"),
-            (Email: "company-admin@example.invalid", Name: "Administrador cliente de prueba", Role: "", Company: "A")
         })
         {
             var user = await users.FindByEmailAsync(entry.Email);
@@ -47,7 +46,7 @@ public static class DevelopmentProvisioning
                 await db.SaveChangesAsync();
             }
             if (!await db.Memberships.AnyAsync(m => m.CompanyId == company.Id && m.UserId == user.Id))
-                db.Memberships.Add(new CompanyMembership { CompanyId = company.Id, UserId = user.Id, Role = entry.Email == "company-admin@example.invalid" ? PortalRoles.CustomerAdministrator : PortalRoles.Customer });
+                db.Memberships.Add(new CompanyMembership { CompanyId = company.Id, UserId = user.Id, Role = PortalRoles.Customer });
             await db.SaveChangesAsync();
         }
     }

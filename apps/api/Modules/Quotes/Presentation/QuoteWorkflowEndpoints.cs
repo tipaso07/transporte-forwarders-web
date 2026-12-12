@@ -39,8 +39,7 @@ public static class QuoteWorkflowEndpoints
     private static IQueryable<TransportOrder> OrderScope(ClaimsPrincipal user, PortalDbContext db) =>
         Ops(user) ? db.TransportOrders : db.TransportOrders.Where(o => Companies(user, db).Contains(o.CompanyId));
     private static Task<bool> ClientCanAct(ClaimsPrincipal user, PortalDbContext db, QuoteRequest q, CancellationToken ct) =>
-        db.Memberships.AnyAsync(m => m.UserId == Actor(user) && m.CompanyId == q.CompanyId && m.IsActive && m.Company.IsActive &&
-            (q.CreatedBy == Actor(user) || m.Role == PortalRoles.CustomerAdministrator), ct);
+        db.Memberships.AnyAsync(m => m.UserId == Actor(user) && m.CompanyId == q.CompanyId && m.IsActive && m.Company.IsActive, ct);
     private static string Text(string? value) => (value ?? "").Trim();
     private static IResult Conflict(string message) => Results.Conflict(new { message });
     private static bool ValidAmount(decimal value) => value > 0 && value <= 100000000 && decimal.Round(value, 2) == value;
@@ -82,7 +81,7 @@ public static class QuoteWorkflowEndpoints
                 q.Amount, q.Currency, q.Conditions, q.OfferValidUntil, q.State, q.ReviewNote, q.Version, q.CreatedAt,
                 OrderNumber = q.Order == null ? (long?)null : q.Order.Number,
                 CanEdit = q.State == "pending" || q.State == "rejected" || ((q.State == "approved" || q.State == "accepted") && (q.OfferValidUntil < today || q.PickupDate < today)),
-                CanAct = q.CreatedBy == actor || db.Memberships.Any(m => m.UserId == actor && m.CompanyId == q.CompanyId && m.IsActive && m.Role == "CustomerAdministrator")
+                CanAct = db.Memberships.Any(m => m.UserId == actor && m.CompanyId == q.CompanyId && m.IsActive && m.Company.IsActive)
             }).ToListAsync(ct);
         return Results.Ok(new { items = items.Take(50), hasMore = items.Count > 50 });
     }

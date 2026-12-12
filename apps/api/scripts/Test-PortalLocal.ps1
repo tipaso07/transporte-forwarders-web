@@ -17,7 +17,7 @@ function Post($url,$inputData,$session) {
 }
 function Login($base,$email,$session) { Post $base @{email=$email;password=$pw} $session }
 
-$a=Session; $b=Session; $admin=Session; $ops=Session; $customerAdmin=Session
+$a=Session; $b=Session; $admin=Session; $ops=Session
 $r=Invoke-WebRequest "$Api/api/v1/auth/me" -SkipHttpErrorCheck; Assert 'Anonymous session rejected' $r.StatusCode 401
 $r=Invoke-WebRequest "$Api/api/v1/auth/login" -Method Post -ContentType 'application/json' -Body '{}' -SkipHttpErrorCheck;Assert 'Missing CSRF header rejected' $r.StatusCode 403
 $r=Login "$Api/api/v1/auth/login" 'client-a@example.invalid' $a;Assert 'Client A authenticates' $r.StatusCode 200;$aid=($r.Content|ConvertFrom-Json).companies[0].id
@@ -26,16 +26,29 @@ $r=Login "$Api/api/v1/auth/login" 'client-b@example.invalid' $b;Assert 'Client B
 $r=Invoke-WebRequest "$Api/api/v1/companies/" -WebSession $a -SkipHttpErrorCheck;Assert 'Client A list scope' ($r.Content|ConvertFrom-Json).items[0].id $aid
 $r=Invoke-WebRequest "$Api/api/v1/companies/$bid" -WebSession $a -SkipHttpErrorCheck;Assert 'Cross-company access denied' $r.StatusCode 404
 $r=Post "$Api/api/v1/companies/" @{legalName='TEST unauthorized';countryCode='PE';taxId='TEST-BAD'} $a;Assert 'Client cannot create company' $r.StatusCode 403
-$r=Login "$Api/api/v1/auth/login" 'company-admin@example.invalid' $customerAdmin;Assert 'Company admin authenticates' $r.StatusCode 200
+$r=Login "$Api/api/v1/auth/login" 'admin@example.invalid' $admin;Assert 'Administrator authenticates' $r.StatusCode 200
 $email="invite-$([guid]::NewGuid().ToString('N').Substring(0,12))@example.invalid"
 $invite=@{email=$email;role='Customer'}
-$r=Post "$Api/api/v1/companies/$bid/invitations" $invite $customerAdmin;Assert 'Foreign company invitation denied' $r.StatusCode 404
-$r=Post "$Api/api/v1/companies/$aid/invitations" @{email=$email;role='Administrator'} $customerAdmin;Assert 'Internal role escalation denied' $r.StatusCode 400
-$r=Post "$Api/api/v1/companies/$aid/invitations" $invite $customerAdmin;Assert 'Customer invitation created' $r.StatusCode 200;$token=($r.Content|ConvertFrom-Json).token
+$r=Post "$Api/api/v1/companies/$aid/invitations" $invite $a;Assert 'Customer cannot invite accounts' $r.StatusCode 404
+$r=Post "$Api/api/v1/companies/$aid/invitations" $invite $admin;Assert 'Second active account denied' $r.StatusCode 409
+$companyTag=[guid]::NewGuid().ToString('N').Substring(0,10)
+$r=Post "$Api/api/v1/companies/" @{legalName="TEST Empresa $companyTag";countryCode='PE';taxId="TEST-$companyTag"} $admin;Assert 'Create isolated test company' $r.StatusCode 201
+$testCompany=($r.Content|ConvertFrom-Json).id
+$r=Post "$Api/api/v1/companies/$testCompany/invitations" @{email=$email;role='Administrator'} $admin;Assert 'Internal role escalation denied' $r.StatusCode 400
+$r=Post "$Api/api/v1/companies/$testCompany/invitations" $invite $admin;Assert 'Invitation created' $r.StatusCode 200;$firstToken=($r.Content|ConvertFrom-Json).token
+$email2="invite-$([guid]::NewGuid().ToString('N').Substring(0,12))@example.invalid"
+$r=Post "$Api/api/v1/companies/$testCompany/invitations" @{email=$email2;role='Customer'} $admin;Assert 'Invitation replaced' $r.StatusCode 200;$token=($r.Content|ConvertFrom-Json).token
+$r=Post "$Api/api/v1/auth/accept-invitation" @{token=$firstToken;name='Cliente TEST';password=$pw} (Session);Assert 'Superseded invitation denied' $r.StatusCode 400
 $accept=@{token=$token;name='Cliente TEST';password=$pw}
 $r=Post "$Api/api/v1/auth/accept-invitation" $accept (Session);Assert 'Invitation accepted' $r.StatusCode 204
 $r=Post "$Api/api/v1/auth/accept-invitation" $accept (Session);Assert 'Invitation replay denied' $r.StatusCode 400
-$r=Login "$Api/api/v1/auth/login" 'admin@example.invalid' $admin;Assert 'Administrator authenticates' $r.StatusCode 200
+$r=Post "$Api/api/v1/companies/$testCompany/invitations" $invite $admin;Assert 'One active account enforced' $r.StatusCode 409
+$testSession=Session
+$r=Login "$Api/api/v1/auth/login" $email2 $testSession;Assert 'New business account signs in' $r.StatusCode 200
+$member=($r.Content|ConvertFrom-Json).id
+$r=Post "$Api/api/v1/companies/$testCompany/membership-status" @{userId=$member;isActive=$false} $admin;Assert 'Deactivate access' $r.StatusCode 204
+$r=Invoke-WebRequest "$Api/api/v1/auth/me" -WebSession $testSession -SkipHttpErrorCheck;Assert 'Previous session revoked' $r.StatusCode 401
+$r=Post "$Api/api/v1/companies/$testCompany/membership-status" @{userId=$member;isActive=$true} $admin;Assert 'Reactivate access' $r.StatusCode 204
 $r=Login "$Api/api/v1/auth/login" 'operations@example.invalid' $ops;Assert 'Operations authenticates' $r.StatusCode 200
 $r=Invoke-WebRequest "$Api/api/v1/fleet/vehicles" -WebSession $a -SkipHttpErrorCheck;Assert 'Customer cannot view internal fleet' $r.StatusCode 403
 $tag=[guid]::NewGuid().ToString('N').Substring(0,8)
