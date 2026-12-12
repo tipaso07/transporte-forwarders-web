@@ -14,5 +14,21 @@ export default function PwaRegistration(){
  },[]);
  async function start(){if(!install){setHelp(v=>!v);return;}await install.prompt();await install.userChoice;setInstall(null);}
  if(standalone)return null;
- return <div className="driverInstall"><button className="driverInstallButton" onClick={start}>Instalar aplicación</button>{help&&<p>En Safari, toca Compartir → Agregar a inicio. En Chrome, abre el menú y elige Instalar aplicación o Agregar a pantalla de inicio.</p>}</div>
+ return (
+  <div className="driverInstall">
+   <button
+    type="button"
+    className="driverInstallButton"
+    aria-expanded={install?undefined:help}
+    aria-controls={install?undefined:"driver-install-help"}
+    onClick={start}
+   >
+    {install?"Instalar aplicación":"Cómo instalar la aplicación"}
+   </button>
+   <div id="driver-install-help" hidden={!help}>
+    <p><strong>iPhone</strong> · En Safari, toca Compartir y elige Agregar a pantalla de inicio. Si aparece Abrir como app web, actívalo. Luego toca Agregar.</p>
+    <p><strong>Android</strong> · En Chrome, abre el menú de tres puntos, toca Instalar y crear acceso directo (o Agregar a pantalla principal) y elige Instalar.</p>
+   </div>
+  </div>
+ );
 }

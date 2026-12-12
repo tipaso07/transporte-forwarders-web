@@ -416,10 +416,35 @@ html, body { width:100%; min-height:100%; height:auto; overflow-x:hidden; overfl
 .driverPrimary,.driverLogin button[type=submit] { display:grid;place-items:center;width:100%;min-height:64px;padding:16px 12px;border:0;border-radius:7px;background:var(--navy);color:white;text-align:center;font-weight:650;font-size:19px;cursor:pointer; }
 .driverPrimary:disabled,.driverLogin button[type=submit]:disabled { opacity:.55;cursor:not-allowed; }
 .driverSafety { color:#607085;font-size:13px;text-align:center;margin:9px 0 16px; }
-.driverSecondary { display:grid;grid-template-columns:1fr 1fr;gap:8px; }
-.driverSecondary button,.driverInstallButton { min-height:48px;background:white;border:1px solid #ccd9e5;border-radius:6px;padding:8px;color:var(--navy);font-weight:600;font-size:14px;cursor:pointer; }
-.driverSecondary button:disabled { opacity:.45; }
-.driverIncident { display:grid;gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid #dbe4ed; }
+.driverInstallButton { min-height:48px;background:white;border:1px solid #ccd9e5;border-radius:6px;padding:8px;color:var(--navy);font-weight:600;font-size:14px;cursor:pointer; }
+.driverReportToggle,.driverRetry {
+  min-height: 44px;
+  padding: 8px 0;
+  color: var(--navy);
+  background: transparent;
+  border: 0;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.driverRetry { margin-bottom: 12px; }
+.driverIncident { display:grid;gap:12px;margin-top:8px;padding-top:16px;border-top:1px solid #dbe4ed; }
+.driverIncident[hidden] { display:none; }
+.driverReportSubmit {
+  justify-self: start;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid #b3c4d5;
+  border-radius: 6px;
+  background: white;
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.driverReportToggle:disabled,.driverRetry:disabled,.driverReportSubmit:disabled { opacity:.55;cursor:not-allowed; }
 .driverIncident label,.driverSelect,.driverLogin label { display:grid;gap:7px;color:#30445b;font-weight:550;font-size:15px; }
 .driverSelect { margin-bottom:18px; }
 .driverIncident select,.driverSelect select,.driverLogin input { border:1px solid #c9d7e3;border-radius:6px;min-height:50px;padding:11px 12px;font-size:16px;color:#162c46;background:white;width:100%;min-width:0; }
@@ -444,7 +469,7 @@ html, body { width:100%; min-height:100%; height:auto; overflow-x:hidden; overfl
 .orderTimeline li { display:flex;gap:12px;align-items:flex-start; }
 .timelinePoint { width:10px;height:10px;flex:0 0 10px;border-radius:50%;margin-top:6px;background:#538bb8; }
 .orderTimeline p { margin:2px 0;font-size:calc(12px * var(--portal-scale)); }
-@media(max-width:350px){.driverHeader img{width:120px}.driverCard{padding:16px}.driverSecondary{grid-template-columns:1fr}}
+@media(max-width:350px){.driverHeader img{width:120px}.driverCard{padding:16px}}
 
 .driverHeader { min-height:70px; padding:max(10px,env(safe-area-inset-top)) clamp(16px,4vw,28px) 10px; }
 .driverWordmark { position:relative;overflow:hidden;width:158px;height:50px;flex:none; }
