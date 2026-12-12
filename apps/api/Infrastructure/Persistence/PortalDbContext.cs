@@ -23,6 +23,7 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
     public DbSet<RouteTariff> RouteTariffs => Set<RouteTariff>();
     public DbSet<QuoteRequest> QuoteRequests => Set<QuoteRequest>();
     public DbSet<TransportOrder> TransportOrders => Set<TransportOrder>();
+    public DbSet<SpotOpportunity> SpotOpportunities => Set<SpotOpportunity>();
     public DbSet<WorkflowEvent> WorkflowEvents => Set<WorkflowEvent>();
     public DbSet<OrderTrackingCredential> TrackingCredentials => Set<OrderTrackingCredential>();
     public DbSet<DriverAccount> Drivers => Set<DriverAccount>();
@@ -125,6 +126,24 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
             e.HasOne(x => x.VehicleType).WithMany().HasForeignKey(x => x.VehicleTypeId).OnDelete(DeleteBehavior.Restrict);
         });
         b.HasSequence<long>("order_code_seq", "tf").StartsAt(1);
+        b.Entity<SpotOpportunity>(e =>
+        {
+            e.ToTable("spot_opportunities", t =>
+            {
+                t.HasCheckConstraint("ck_spot_state", "\"State\" IN ('published','withdrawn','used')");
+                t.HasCheckConstraint("ck_spot_window", "\"AvailableFrom\" <= \"AvailableUntil\" AND \"ExpiresOn\" <= \"AvailableUntil\"");
+                t.HasCheckConstraint("ck_spot_capacity", "\"MaxWeightKg\" > 0 AND \"MaxVolumeM3\" > 0");
+            });
+            e.Property(x => x.State).HasMaxLength(16);
+            e.Property(x => x.Destination).HasMaxLength(100);
+            e.Property(x => x.MaxWeightKg).HasPrecision(12, 2);
+            e.Property(x => x.MaxVolumeM3).HasPrecision(12, 3);
+            e.HasIndex(x => new { x.Destination, x.ExpiresOn, x.AvailableFrom }).HasFilter("\"State\" = 'published'");
+            e.HasIndex(x => new { x.SourceOrderId, x.State });
+            e.HasIndex(x => x.SourceOrderId).IsUnique().HasFilter("\"State\" = 'used'");
+            e.HasOne(x => x.SourceOrder).WithMany().HasForeignKey(x => x.SourceOrderId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<PortalUser>().WithMany().HasForeignKey(x => x.PublishedBy).OnDelete(DeleteBehavior.Restrict);
+        });
         b.Entity<QuoteRequest>(e =>
         {
             e.ToTable("quote_requests", t =>
@@ -153,6 +172,7 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
             e.HasOne(x => x.Company).WithMany().HasForeignKey(x => x.CompanyId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<PortalUser>().WithMany().HasForeignKey(x => x.CreatedBy).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<RouteTariff>().WithMany().HasForeignKey(x => x.TariffId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<SpotOpportunity>().WithMany().HasForeignKey(x => x.SpotOpportunityId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.VehicleType).WithMany().HasForeignKey(x => x.VehicleTypeId).OnDelete(DeleteBehavior.Restrict);
         });
         b.Entity<TransportOrder>(e =>
@@ -191,7 +211,7 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
             e.Property(x => x.Version).IsConcurrencyToken();
             e.HasOne(x => x.Quote).WithOne(x => x.Order).HasForeignKey<TransportOrder>(x => x.QuoteId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.Company).WithMany().HasForeignKey(x => x.CompanyId).OnDelete(DeleteBehavior.Restrict);
-            e.HasOne<Vehicle>().WithMany().HasForeignKey(x => x.VehicleId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Vehicle).WithMany().HasForeignKey(x => x.VehicleId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<VehicleBlock>().WithMany().HasForeignKey(x => x.VehicleBlockId).OnDelete(DeleteBehavior.Restrict);
         });
         b.Entity<OrderTrackingCredential>(e =>

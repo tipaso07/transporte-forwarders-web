@@ -20,6 +20,7 @@ public sealed class QuoteRequest
     public string Description { get; set; } = "";
     public string ClientReference { get; set; } = "";
     public Guid? TariffId { get; set; }
+    public Guid? SpotOpportunityId { get; set; }
     public Guid? VehicleTypeId { get; set; }
     public VehicleType? VehicleType { get; set; }
     public decimal? Amount { get; set; }
@@ -42,6 +43,7 @@ public sealed class TransportOrder
     public Guid CompanyId { get; set; }
     public Company Company { get; set; } = null!;
     public Guid VehicleId { get; set; }
+    public Vehicle Vehicle { get; set; } = null!;
     public Guid VehicleBlockId { get; set; }
     public Guid? DriverId { get; set; }
     public DriverAccount? Driver { get; set; }

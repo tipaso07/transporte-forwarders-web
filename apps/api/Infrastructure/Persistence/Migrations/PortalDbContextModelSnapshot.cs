@@ -641,6 +641,9 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
+                    b.Property<Guid?>("SpotOpportunityId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("State")
                         .IsRequired()
                         .HasMaxLength(16)
@@ -665,6 +668,8 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("numeric(12,2)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("SpotOpportunityId");
 
                     b.HasIndex("TariffId");
 
@@ -751,6 +756,71 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_tariff_currency", "\"Currency\" IN ('PEN','USD')");
 
                             t.HasCheckConstraint("ck_tariff_window", "\"ValidFrom\" <= \"ValidUntil\"");
+                        });
+                });
+
+            modelBuilder.Entity("TransporteForwarders.Api.Modules.Quotes.Domain.SpotOpportunity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("AvailableFrom")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("AvailableUntil")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Destination")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateOnly>("ExpiresOn")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("MaxVolumeM3")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("numeric(12,3)");
+
+                    b.Property<decimal>("MaxWeightKg")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<DateTimeOffset>("PublishedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("PublishedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("SourceOrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PublishedBy");
+
+                    b.HasIndex("SourceOrderId")
+                        .IsUnique()
+                        .HasFilter("\"State\" = 'used'");
+
+                    b.HasIndex("SourceOrderId", "State");
+
+                    b.HasIndex("Destination", "ExpiresOn", "AvailableFrom")
+                        .HasFilter("\"State\" = 'published'");
+
+                    b.ToTable("spot_opportunities", "tf", t =>
+                        {
+                            t.HasCheckConstraint("ck_spot_capacity", "\"MaxWeightKg\" > 0 AND \"MaxVolumeM3\" > 0");
+
+                            t.HasCheckConstraint("ck_spot_state", "\"State\" IN ('published','withdrawn','used')");
+
+                            t.HasCheckConstraint("ck_spot_window", "\"AvailableFrom\" <= \"AvailableUntil\" AND \"ExpiresOn\" <= \"AvailableUntil\"");
                         });
                 });
 
@@ -1115,6 +1185,11 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("TransporteForwarders.Api.Modules.Quotes.Domain.SpotOpportunity", null)
+                        .WithMany()
+                        .HasForeignKey("SpotOpportunityId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("TransporteForwarders.Api.Modules.Quotes.Domain.RouteTariff", null)
                         .WithMany()
                         .HasForeignKey("TariffId")
@@ -1139,6 +1214,23 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("VehicleType");
+                });
+
+            modelBuilder.Entity("TransporteForwarders.Api.Modules.Quotes.Domain.SpotOpportunity", b =>
+                {
+                    b.HasOne("TransporteForwarders.Api.Modules.Identity.Domain.PortalUser", null)
+                        .WithMany()
+                        .HasForeignKey("PublishedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TransporteForwarders.Api.Modules.Quotes.Domain.TransportOrder", "SourceOrder")
+                        .WithMany()
+                        .HasForeignKey("SourceOrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("SourceOrder");
                 });
 
             modelBuilder.Entity("TransporteForwarders.Api.Modules.Quotes.Domain.TransportOrder", b =>
@@ -1166,7 +1258,7 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("TransporteForwarders.Api.Modules.Fleet.Domain.Vehicle", null)
+                    b.HasOne("TransporteForwarders.Api.Modules.Fleet.Domain.Vehicle", "Vehicle")
                         .WithMany()
                         .HasForeignKey("VehicleId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -1177,6 +1269,8 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
                     b.Navigation("Driver");
 
                     b.Navigation("Quote");
+
+                    b.Navigation("Vehicle");
                 });
 
             modelBuilder.Entity("TransporteForwarders.Api.Modules.Quotes.Domain.WorkflowEvent", b =>

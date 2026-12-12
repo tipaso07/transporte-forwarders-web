@@ -62,7 +62,7 @@ public static class QuoteWorkflowEndpoints
     }
 
     private static object QuoteSnapshot(QuoteRequest q) => new { q.Origin, q.Destination, q.PickupDate, q.DeliveryDate, q.WeightKg, q.VolumeM3,
-        q.Description, q.ClientReference, q.TariffId, q.VehicleTypeId, q.Amount, q.Currency, q.Conditions, q.OfferValidUntil, q.State, q.ReviewNote, q.Version };
+        q.Description, q.ClientReference, q.TariffId, q.SpotOpportunityId, q.VehicleTypeId, q.Amount, q.Currency, q.Conditions, q.OfferValidUntil, q.State, q.ReviewNote, q.Version };
     private static object OrderSnapshot(TransportOrder o) => new { o.Description, o.ClientReference, o.PurchaseOrder, o.GuideReference, o.Sender,
         o.PickupAddress, o.Recipient, o.DeliveryAddress, o.PackagesCount, o.Version };
     private static void Event(PortalDbContext db, ClaimsPrincipal user, QuoteRequest q, string action, object snapshot, Guid? orderId = null)
@@ -79,7 +79,7 @@ public static class QuoteWorkflowEndpoints
         var offset = Math.Clamp(page ?? 1, 1, 10000) - 1;
         var items = await Scope(user, db).AsNoTracking().OrderByDescending(q => q.CreatedAt).ThenBy(q => q.Id).Skip(offset * 50).Take(51)
             .Select(q => new { q.Id, Company = q.Company.LegalName, q.Origin, q.Destination, q.PickupDate, q.DeliveryDate, q.WeightKg, q.VolumeM3,
-                q.Description, q.ClientReference, q.VehicleTypeId, Model = q.VehicleType == null ? null : q.VehicleType.Name,
+                q.Description, q.ClientReference, q.SpotOpportunityId, q.VehicleTypeId, Model = q.VehicleType == null ? null : q.VehicleType.Name,
                 q.Amount, q.Currency, q.Conditions, q.OfferValidUntil, q.State, q.ReviewNote, q.Version, q.CreatedAt,
                 OrderNumber = q.Order == null ? (long?)null : q.Order.Number,
                 CanEdit = q.State == "pending" || q.State == "rejected" || ((q.State == "approved" || q.State == "accepted") && (q.OfferValidUntil < today || q.PickupDate < today)),
@@ -93,6 +93,8 @@ public static class QuoteWorkflowEndpoints
         q.Origin = Place(input.Origin); q.Destination = Place(input.Destination); q.PickupDate = input.PickupDate; q.DeliveryDate = input.DeliveryDate;
         q.WeightKg = input.WeightKg; q.VolumeM3 = input.VolumeM3; q.Description = Text(input.Description); q.ClientReference = Text(input.ClientReference);
         q.TariffId = null; q.VehicleTypeId = null; q.Amount = null; q.Currency = null; q.Conditions = ""; q.OfferValidUntil = null; q.ReviewNote = "";
+        if (q.SpotOpportunityId.HasValue)
+            return input.TariffId is null && await SpotQuoteEndpoints.Matching(db, q).AnyAsync(ct);
         if (input.TariffId is not Guid id) return true;
         var tariff = await db.RouteTariffs.AsNoTracking().SingleOrDefaultAsync(t => t.Id == id && t.IsActive && t.Origin == q.Origin && t.Destination == q.Destination &&
             t.ValidFrom <= q.PickupDate && t.ValidUntil >= q.DeliveryDate && t.VehicleType.IsActive, ct);
@@ -101,16 +103,27 @@ public static class QuoteWorkflowEndpoints
         return true;
     }
 
-    private static async Task<IResult> Create(RequestInput input, ClaimsPrincipal user, PortalDbContext db, CancellationToken ct)
+    private static Task<IResult> Create(RequestInput input, ClaimsPrincipal user, PortalDbContext db, CancellationToken ct) =>
+        CreateRequest(input, null, user, db, ct);
+
+    internal static Task<IResult> CreateSpot(SpotRequestInput input, ClaimsPrincipal user, PortalDbContext db, CancellationToken ct) =>
+        input.OpportunityId == Guid.Empty || input.Details is null || input.Details.TariffId is not null
+            ? Task.FromResult(Results.BadRequest(new { message = "Selecciona una oportunidad Spot y revisa los datos." }))
+            : CreateRequest(input.Details, input.OpportunityId, user, db, ct);
+
+    private static async Task<IResult> CreateRequest(RequestInput input, Guid? spotOpportunityId,
+        ClaimsPrincipal user, PortalDbContext db, CancellationToken ct)
     {
         var companies = await Companies(user, db).Take(2).ToListAsync(ct);
         if (companies.Count == 0) return Results.Forbid();
         if (companies.Count != 1) return Results.BadRequest(new { message = "La cuenta tiene más de una empresa. Solicita definir el acceso operativo." });
         if (input.ClientRequestId == Guid.Empty || !ValidRequest(input)) return Results.BadRequest(new { message = "Revisa los datos de la solicitud." });
         var actor = Actor(user);
-        var existing = await db.QuoteRequests.AsNoTracking().Where(q => q.CreatedBy == actor && q.CompanyId == companies[0] && q.ClientRequestId == input.ClientRequestId).Select(q => new { q.Id }).SingleOrDefaultAsync(ct);
-        if (existing is not null) return Results.Ok(existing);
-        var q = new QuoteRequest { CompanyId = companies[0], CreatedBy = actor, ClientRequestId = input.ClientRequestId };
+        var existing = await db.QuoteRequests.AsNoTracking().Where(q => q.CreatedBy == actor && q.CompanyId == companies[0] && q.ClientRequestId == input.ClientRequestId).Select(q => new { q.Id, q.SpotOpportunityId }).SingleOrDefaultAsync(ct);
+        if (existing is not null)
+            return existing.SpotOpportunityId == spotOpportunityId ? Results.Ok(new { existing.Id })
+                : Conflict("El identificador de solicitud ya se usó para otra cotización.");
+        var q = new QuoteRequest { CompanyId = companies[0], CreatedBy = actor, ClientRequestId = input.ClientRequestId, SpotOpportunityId = spotOpportunityId };
         if (!await ApplyDetails(db, q, input, ct)) return Conflict("La alternativa ya no está disponible. Vuelve a consultar o solicita revisión comercial.");
         db.QuoteRequests.Add(q); Event(db, user, q, "quotes.request.created", QuoteSnapshot(q));
         try { await db.SaveChangesAsync(ct); }
@@ -164,7 +177,10 @@ public static class QuoteWorkflowEndpoints
                 currency is not ("PEN" or "USD") || conditions.Length is < 1 or > 500 ||
                 input.OfferValidUntil is not DateOnly until || until < Today || until > q.PickupDate || q.PickupDate < Today)
                 return Results.BadRequest(new { message = "Revisa modelo, precio, condiciones y fecha de validez de la oferta." });
-            if (!await Available(db, type, q.PickupDate, q.DeliveryDate, q.WeightKg, q.VolumeM3).AnyAsync(ct))
+            var available = q.SpotOpportunityId.HasValue
+                ? await SpotQuoteEndpoints.Matching(db, q).AnyAsync(o => o.SourceOrder.Vehicle.TypeId == type && o.ExpiresOn >= until, ct)
+                : await Available(db, type, q.PickupDate, q.DeliveryDate, q.WeightKg, q.VolumeM3).AnyAsync(ct);
+            if (!available)
                 return Conflict("No hay una unidad compatible disponible para aprobar esta oferta.");
             if (q.VehicleTypeId != type || q.Amount != amount || q.Currency != currency || q.Conditions != conditions) q.TariffId = null;
             q.VehicleTypeId = type; q.Amount = amount; q.Currency = currency; q.Conditions = conditions; q.OfferValidUntil = until; q.State = "approved";
@@ -183,6 +199,8 @@ public static class QuoteWorkflowEndpoints
         if (q is null || !await ClientCanAct(user, db, q, ct)) return Results.NotFound();
         if (q.Version != input.Version || q.State != "approved" || q.OfferValidUntil is null || q.OfferValidUntil < Today || q.PickupDate < Today)
             return Conflict("La oferta cambió o venció. Solicita una nueva revisión comercial.");
+        if (q.SpotOpportunityId.HasValue && !await SpotQuoteEndpoints.Matching(db, q).AnyAsync(ct))
+            return Conflict("La oportunidad Spot ya no está disponible.");
         q.State = "accepted"; q.Version++;
         Event(db, user, q, "quotes.request.accepted", QuoteSnapshot(q));
         await db.SaveChangesAsync(ct); await tx.CommitAsync(ct);
@@ -203,15 +221,9 @@ public static class QuoteWorkflowEndpoints
             q.VehicleTypeId is not Guid type || q.Amount is not decimal amount || q.Currency is null)
             return Conflict("Se requiere una oferta vigente aceptada por el cliente.");
         if (!await db.Companies.AnyAsync(c => c.Id == q.CompanyId && c.IsActive, ct)) return Conflict("La empresa está inactiva.");
-        // Lock candidate vehicle rows in deterministic order, then recheck under the lock.
-        var candidates = await Available(db, type, q.PickupDate, q.DeliveryDate, q.WeightKg, q.VolumeM3).OrderBy(v => v.Id).Select(v => v.Id).Take(100).ToListAsync(ct);
-        Vehicle? vehicle = null;
-        foreach (var id in candidates)
-        {
-            await db.Database.ExecuteSqlInterpolatedAsync($"""SELECT 1 FROM tf.vehicles WHERE "Id" = {id} FOR UPDATE""", ct);
-            vehicle = await Available(db, type, q.PickupDate, q.DeliveryDate, q.WeightKg, q.VolumeM3).Include(v => v.Type).SingleOrDefaultAsync(v => v.Id == id, ct);
-            if (vehicle is not null) break;
-        }
+        var vehicle = q.SpotOpportunityId.HasValue
+            ? await SpotQuoteEndpoints.ReserveCandidate(db, q, type, Actor(user), ct)
+            : await ReserveStandardCandidate(db, q, type, ct);
         if (vehicle is null) return Conflict("No hay una unidad disponible. No se creó ningún pedido ni reserva.");
         var block = new VehicleBlock { VehicleId = vehicle.Id, StartsAt = StartOfDay(q.PickupDate).ToUniversalTime(), EndsAt = StartOfDay(q.DeliveryDate.AddDays(1)).ToUniversalTime(), Kind = "reservation", CreatedBy = Actor(user) };
         var order = new TransportOrder { QuoteId = q.Id, CompanyId = q.CompanyId, VehicleId = vehicle.Id, VehicleBlockId = block.Id, Model = vehicle.Type.Name,
@@ -222,6 +234,21 @@ public static class QuoteWorkflowEndpoints
         Event(db, user, q, "orders.created", new { quote = QuoteSnapshot(q), state = order.State }, order.Id);
         await db.SaveChangesAsync(ct); await tx.CommitAsync(ct);
         return Results.Created("/api/v1/quotes/orders", new { code = $"TF-{order.Number:D6}" });
+    }
+
+    private static async Task<Vehicle?> ReserveStandardCandidate(PortalDbContext db, QuoteRequest q, Guid type, CancellationToken ct)
+    {
+        // Lock candidates in deterministic order and recheck availability under the lock.
+        var candidates = await Available(db, type, q.PickupDate, q.DeliveryDate, q.WeightKg, q.VolumeM3)
+            .OrderBy(v => v.Id).Select(v => v.Id).Take(100).ToListAsync(ct);
+        foreach (var id in candidates)
+        {
+            await db.Database.ExecuteSqlInterpolatedAsync($"""SELECT 1 FROM tf.vehicles WHERE "Id" = {id} FOR UPDATE""", ct);
+            var vehicle = await Available(db, type, q.PickupDate, q.DeliveryDate, q.WeightKg, q.VolumeM3)
+                .Include(v => v.Type).SingleOrDefaultAsync(v => v.Id == id, ct);
+            if (vehicle is not null) return vehicle;
+        }
+        return null;
     }
 
     private static async Task<IResult> ListOrders(ClaimsPrincipal user, PortalDbContext db, int? page, CancellationToken ct)

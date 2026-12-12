@@ -21,6 +21,7 @@ public static class QuoteEndpoints
         group.MapGet("/routes", Routes);
         group.MapPost("/estimate", Estimate).RequireRateLimiting("quote");
         QuoteWorkflowEndpoints.Map(group);
+        SpotQuoteEndpoints.Map(group);
         return routes;
     }
 
