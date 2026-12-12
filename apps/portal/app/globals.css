@@ -341,3 +341,13 @@ html, body { width:100%; min-height:100%; height:auto; overflow-x:hidden; overfl
 .dashboardHeading { justify-content:flex-end; margin-bottom:14px; }
 .dashboardHeading:not(:has(.workspaceCompany)) { margin-bottom:0; }
 .metricLabel { min-height:calc(38px * var(--portal-scale)); align-items:center; }
+
+/* Single page heading in the global toolbar. */
+.appTopbar .topbarSection { margin:0; min-width:0; line-height:1.35; }
+.textSizeToolbar .fontDecrease { font-size:16px; }
+@media(max-width:700px) {
+  .topbarLeft .topbarSection { white-space:normal; overflow-wrap:anywhere; }
+}
+@media(max-width:420px) {
+  .topbarLeft .topbarSection { white-space:normal; overflow:visible; text-overflow:clip; max-width:calc(100% - 145px); }
+}

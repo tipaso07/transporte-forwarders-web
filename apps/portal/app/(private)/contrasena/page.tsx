@@ -1,2 +1,2 @@
 import PasswordForm from "./password-form";
-export default function PasswordPage(){return <><div className="pageHeading"><h1>Cambiar contraseña</h1><p>Actualiza tus credenciales de acceso de forma segura.</p></div><PasswordForm/></>}
+export default function PasswordPage(){return <><PasswordForm/></>}

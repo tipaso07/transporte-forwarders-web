@@ -7,7 +7,7 @@ import logo from "../../../web/app/logo-alt.png";
 import type { PortalSession } from "../../lib/api";
 import { Icon, type IconName } from "./icons";
 import Logout from "./logout";
-import { TextSizeToolbar } from "./configuracion/text-settings";
+import { TextSizeToolbar } from "./text-size-toolbar";
 
 const roleLabels:Record<string,string>={Administrator:"Administrador",Operations:"Operaciones",CustomerAdministrator:"Administrador de cliente",Customer:"Cliente"};
 export function getRoleLabel(session:PortalSession) {
@@ -37,7 +37,19 @@ export default function PortalShell({session,children}:{session:PortalSession;ch
   const isQuote=pathname.startsWith("/quote");
   const expanded=quoteOverride?.path===pathname?quoteOverride.open:isQuote;
   function link(href:string,label:string,icon:IconName){const current=pathname===href||pathname.startsWith(href+"/");return <Link href={href} className={`navItem ${current?"isCurrent":""}`} aria-current={current?"page":undefined} onClick={()=>setMobileOpen(false)}><Icon name={icon}/><span>{label}</span></Link>}
-  const title=pathname==="/dashboard"?"Inicio":isQuote?"Cotizaciones":pathname.startsWith("/tracking")?"Seguimiento":pathname.startsWith("/flota")?"Flota":pathname.startsWith("/empresas")?"Empresas":pathname.startsWith("/usuarios")?"Usuarios":pathname.startsWith("/configuracion")?"Configuración":pathname.startsWith("/contrasena")?"Mi cuenta":"Portal";
+  const titles: Record<string,string> = {
+    "/dashboard":"Inicio",
+    "/quote":"Cotización estándar",
+    "/quote/estandar":"Cotización estándar",
+    "/quote/oportunidades":"Cotización de oportunidad",
+    "/tracking":"Seguimiento",
+    "/flota":"Flota",
+    "/empresas":"Empresas",
+    "/empresas/nueva":"Registrar empresa",
+    "/usuarios":"Mi empresa y usuarios",
+    "/contrasena":"Cambiar contraseña",
+  };
+  const title = titles[pathname] ?? (pathname.startsWith("/empresas/") ? "Usuarios de la empresa" : "Portal");
   return <div className="appShell"><a className="skipPortalLink" href="#main-content">Ir al contenido</a>
     {mobileOpen&&<button type="button" className="sidebarBackdrop" aria-label="Cerrar menú" onClick={()=>setMobileOpen(false)}/>}
     <aside className={`appSidebar ${mobileOpen?"mobileOpen":""}`} id="portal-sidebar">
@@ -54,9 +66,9 @@ export default function PortalShell({session,children}:{session:PortalSession;ch
       <div className="appSidebarFoot"><Icon name="shield"/><span>{getRoleLabel(session)}</span></div>
     </aside>
     <div className="appWorkspace">
-      <header className="appTopbar"><div className="topbarLeft"><button ref={menuButton} type="button" className="mobileMenuButton iconButton" onClick={()=>setMobileOpen(v=>!v)} aria-label="Abrir navegación" aria-expanded={mobileOpen} aria-controls="portal-sidebar"><Icon name="menu"/></button><span className="topbarSection">{title}</span><TextSizeToolbar/></div><div className="topbarActions">
+      <header className="appTopbar"><div className="topbarLeft"><button ref={menuButton} type="button" className="mobileMenuButton iconButton" onClick={()=>setMobileOpen(v=>!v)} aria-label="Abrir navegación" aria-expanded={mobileOpen} aria-controls="portal-sidebar"><Icon name="menu"/></button><h1 className="topbarSection">{title}</h1><TextSizeToolbar/></div><div className="topbarActions">
         <div className="profileWrap" ref={profileRef}><button ref={profileButton} type="button" className="iconButton profileButton" title="Mi cuenta" aria-label="Mi cuenta" aria-expanded={profileOpen} aria-controls="profile-panel" onClick={()=>setProfileOpen(v=>!v)}><Icon name="user"/></button>
-        {profileOpen&&<div className="profileMenu" id="profile-panel"><div className="profileDetails"><strong>{session.name||"Usuario"}</strong><span>{session.email}</span><small>{getRoleLabel(session)}</small></div><Link href="/contrasena" onClick={()=>setProfileOpen(false)}><Icon name="key"/>Cambiar contraseña</Link><Link href="/configuracion" onClick={()=>setProfileOpen(false)}><Icon name="settings"/>Configuración del portal</Link></div>}</div>
+        {profileOpen&&<div className="profileMenu" id="profile-panel"><div className="profileDetails"><strong>{session.name||"Usuario"}</strong><span>{session.email}</span><small>{getRoleLabel(session)}</small></div><Link href="/contrasena" onClick={()=>setProfileOpen(false)}><Icon name="key"/>Cambiar contraseña</Link></div>}</div>
         <Logout/>
       </div></header>
       <main className="appMain" id="main-content">{children}</main>
