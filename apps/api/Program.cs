@@ -12,12 +12,14 @@ using TransporteForwarders.Api.Modules.Tracking.Presentation;
 using TransporteForwarders.Api.Modules.Fleet.Presentation;
 using TransporteForwarders.Api.Modules.Quotes.Presentation;
 using TransporteForwarders.Api.Modules.Drivers.Presentation;
+using TransporteForwarders.Api.Modules.Dashboard.Presentation;
 
 var builder = WebApplication.CreateBuilder(args);
 var dev = builder.Environment.IsDevelopment();
 if (!dev && !builder.Configuration.GetValue<bool>("Portal:AllowProductionAccess"))
     throw new InvalidOperationException("Production portal access remains disabled until the security pilot gate is approved.");
 var connection = builder.Configuration.GetConnectionString("Portal");
+var trackingOrigin = TrackingEndpoints.WebOrigin(builder.Configuration, dev);
 var origin = builder.Configuration["Portal:Origin"] ?? (dev ? "http://localhost:3001" : "https://portal.transfwd.pe");
 if (string.IsNullOrWhiteSpace(connection)) throw new InvalidOperationException("Configure ConnectionStrings__Portal before starting the API.");
 if (!dev && (!Uri.TryCreate(origin, UriKind.Absolute, out var uri) || uri.Scheme != "https"))
@@ -82,6 +84,11 @@ builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = 429;
     o.AddPolicy("quote", http => RateLimitPartition.GetFixedWindowLimiter(http.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "unknown", _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1), QueueLimit = 0, AutoReplenishment = true }));
+    o.AddPolicy("tracking", http => RateLimitPartition.GetFixedWindowLimiter(
+        http.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 20, Window = TimeSpan.FromMinutes(1), QueueLimit = 0, AutoReplenishment = true
+        }));
     o.AddPolicy("login", http => RateLimitPartition.GetFixedWindowLimiter(
         http.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions
         {
@@ -105,7 +112,8 @@ app.Use(async (context, next) =>
     if (!HttpMethods.IsGet(context.Request.Method) && !HttpMethods.IsHead(context.Request.Method) &&
         !HttpMethods.IsOptions(context.Request.Method))
     {
-        if (context.Request.Headers.Origin.Count != 1 || context.Request.Headers.Origin[0] != origin ||
+        var expectedOrigin = context.Request.Path == TrackingEndpoints.LookupPath ? trackingOrigin : origin;
+        if (context.Request.Headers.Origin.Count != 1 || context.Request.Headers.Origin[0] != expectedOrigin ||
             context.Request.Headers["X-TF-Request"] != "portal")
         {
             context.Response.StatusCode = StatusCodes.Status403Forbidden;
@@ -125,6 +133,7 @@ app.MapMembershipEndpoints();
 app.MapFleetEndpoints();
 app.MapQuoteEndpoints();
 app.MapDriverEndpoints();
+app.MapDashboardEndpoints();
 app.Run();
 
 public partial class Program;

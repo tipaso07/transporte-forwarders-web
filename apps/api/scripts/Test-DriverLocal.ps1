@@ -1,4 +1,5 @@
 # Integration regression checks for the driver PWA. Test-only accounts and orders on localhost.
+param([switch]$PublicTracking)
 $ErrorActionPreference='Stop'
 $base='http://localhost:3001';$h=@{Origin=$base;'X-TF-Request'='portal'};$pw=$env:TF_DEV_FIXTURE_PASSWORD
 if([string]::IsNullOrWhiteSpace($pw)){throw 'Set TF_DEV_FIXTURE_PASSWORD in the current session.'}
@@ -7,6 +8,18 @@ function Session{[Microsoft.PowerShell.Commands.WebRequestSession]::new()}
 function Post($route,$payload,$s){Invoke-WebRequest "$base$route" -Method POST -ContentType 'application/json' -Headers $h -Body ($payload|ConvertTo-Json -Depth 8 -Compress) -WebSession $s -SkipHttpErrorCheck}
 function Read($route,$s){Invoke-WebRequest "$base$route" -WebSession $s -SkipHttpErrorCheck}
 function Login($email,$s){$r=Post '/api/auth/login' @{email=$email;password=$pw} $s;if($r.StatusCode-ne 200){throw "Fixture login failed: $($r.StatusCode)"};($r.Content|ConvertFrom-Json)}
+$api='http://localhost:5080'
+$webHeaders=@{Origin='http://localhost:3000';'X-TF-Request'='portal'}
+function Credential($action,$version,$session){
+ Invoke-WebRequest "$api$credentialPath/$action" -Method POST -ContentType 'application/json' -Headers $h -Body (@{version=$version}|ConvertTo-Json -Compress) -WebSession $session -SkipHttpErrorCheck
+}
+function Track($code,$key,$originHeaders=$webHeaders){
+ Invoke-WebRequest "$api/api/v1/tracking/lookup" -Method POST -ContentType 'application/json' -Headers $originHeaders -Body (@{code=$code;key=$key}|ConvertTo-Json -Compress) -SkipHttpErrorCheck
+}
+if($PublicTracking){
+ $availability=Invoke-WebRequest "$api/api/v1/tracking/availability"
+ if(-not ($availability.Content|ConvertFrom-Json).available){throw 'Start the local API with Tracking__Enabled=true.'}
+}
 $ops=Session;$a=Session;$b=Session;$driver=Session;$other=Session
 $null=Login 'operations@example.invalid' $ops;$null=Login 'client-a@example.invalid' $a;$null=Login 'client-b@example.invalid' $b
 $tag=[guid]::NewGuid().ToString('N').Substring(0,8).ToUpper()
@@ -34,6 +47,21 @@ function Order($suffix){
  $r=Post '/api/quotes/requests-convert' @{id=$id;version=3} $ops;if($r.StatusCode-ne 201){throw 'Conversion failed'}
  ((Read '/api/quotes/orders' $ops).Content|ConvertFrom-Json).items|Where-Object origin -eq $origin
 }
+$metricsPath="$api/api/v1/dashboard/metrics"
+Check (Invoke-WebRequest $metricsPath -SkipHttpErrorCheck) 401 'Dashboard requires session'
+Check (Invoke-WebRequest $metricsPath -WebSession $driver -SkipHttpErrorCheck) 403 'Dashboard blocked for driver'
+function GetMetrics($session){
+ (Invoke-WebRequest $metricsPath -WebSession $session).Content | ConvertFrom-Json
+}
+$metricsA=GetMetrics $a
+$metricsB=GetMetrics $b
+if(!$metricsA.PSObject.Properties['activeOrders'] -or $metricsA.PSObject.Properties['availableVehicles']){throw 'Wrong dashboard customer fields.'}
+$metricsOps=GetMetrics $ops
+if(!$metricsOps.PSObject.Properties['availableVehicles'] -or $metricsOps.PSObject.Properties['activeUsers']){throw 'Wrong dashboard operations fields.'}
+$admin=Session
+$null=Login 'admin@example.invalid' $admin
+$metricsAdmin=GetMetrics $admin
+if(!$metricsAdmin.PSObject.Properties['activeUsers'] -or $metricsAdmin.PSObject.Properties['activeOrders']){throw 'Wrong dashboard admin fields.'}
 $o1=Order '1';$o2=Order '2'
 Check (Post '/api/drivers/prepare' @{id=$o1.id;version=1} $driver) 403 'Driver cannot prepare order'
 foreach($o in @($o1,$o2)){
@@ -48,15 +76,65 @@ Check (Post '/api/drivers/advance' @{id=$o1.id;version=4} $other) 404 'Other dri
 Check (Post '/api/drivers/advance' @{id=$o1.id;version=4} $a) 403 'Customer denied'
 Check (Post '/api/drivers/incident' @{id=$o1.id;version=4;reason='TEST demora'} $driver) 200 'Incident'
 Check (Post '/api/drivers/advance' @{id=$o1.id;version=4} $driver) 409 'Stale version denied'
+if($PublicTracking){
+ $code='TF-{0:000000}' -f $o1.number
+ $credentialPath="/api/v1/orders/$code/tracking-credential"
+ Check (Credential 'rotate' 0 $a) 403 'Tracking credential blocked for client'
+ Check (Credential 'rotate' 0 $driver) 403 'Tracking credential blocked for driver'
+ $r=Credential 'rotate' 0 $ops
+ Check $r 200 'Operations issues public tracking key'
+ $credential=$r.Content|ConvertFrom-Json
+ $trackingKey=$credential.key
+ if($trackingKey.Length -ne 43 -or $credential.version -ne 1){throw 'Invalid key format or initial version.'}
+ Check (Credential 'rotate' 0 $ops) 409 'Stale tracking rotation rejected'
+ $r=Invoke-WebRequest "$api$credentialPath" -WebSession $ops
+ $metadata=$r.Content|ConvertFrom-Json
+ if(!$metadata.active -or $metadata.PSObject.Properties['key']){throw 'Tracking credential metadata exposed the secret.'}
+ Check (Track $code $trackingKey $h) 403 'Lookup requires the website origin'
+ $r=Track $code $trackingKey
+ Check $r 200 'Anonymous lookup before pickup'
+ $publicResult=$r.Content|ConvertFrom-Json
+ if($publicResult.state -ne 'pending_pickup' -or $publicResult.milestones.Count -ne 0){throw 'Wrong initial public milestones.'}
+ $badKey=-join ('A'*43)
+ $wrong=Track $code $badKey
+ $missing=Track 'TF-9223372036854775807' $trackingKey
+ Check $wrong 404 'Wrong public key denied'
+ Check $missing 404 'Nonexistent public order denied'
+ if($wrong.Content -cne $missing.Content){throw 'Lookup discloses order existence.'}
+}
 $version=5
 foreach($expected in @('cargo_picked_up','in_transit','delivered')){
  $r=Post '/api/drivers/advance' @{id=$o1.id;version=$version} $driver;Check $r 200 "Advance $expected"
  $v=$r.Content|ConvertFrom-Json;if($v.state-ne $expected){throw 'Wrong state'};$version=$v.version
 }
+if($PublicTracking){
+ $r=Track $code $trackingKey
+ Check $r 200 'Public lookup after delivery'
+ $publicResult=$r.Content|ConvertFrom-Json
+ if($publicResult.state -ne 'delivered' -or ($publicResult.milestones.state -join ',') -ne 'cargo_picked_up,in_transit,delivered'){throw 'Wrong public milestone sequence.'}
+ if((($publicResult.PSObject.Properties.Name | Sort-Object) -join ',') -ne 'code,milestones,scheduledDelivery,scheduledPickup,state,supportPath'){throw 'Unexpected public response fields.'}
+ foreach($event in $publicResult.milestones){
+  if((($event.PSObject.Properties.Name | Sort-Object) -join ',') -ne 'date,state'){throw 'Unexpected public milestone fields.'}
+ }
+ $r=Credential 'rotate' 1 $ops
+ Check $r 200 'Rotate shares new key'
+ $replacementKey=($r.Content|ConvertFrom-Json).key
+ Check (Track $code $trackingKey) 404 'Old public key denied'
+ Check (Track $code $replacementKey) 200 'Replacement public key works'
+ Check (Credential 'revoke' 2 $ops) 204 'Revoke public tracking'
+ Check (Track $code $replacementKey) 404 'Revoked key denied'
+}
 Check (Post '/api/drivers/advance' @{id=$o1.id;version=$version} $driver) 409 'Completed trip cannot advance'
 $r=Read "/api/drivers/timeline?id=$($o1.id)" $a;Check $r 200 'Customer timeline'
 if(($r.Content|ConvertFrom-Json)[-1].state-ne 'delivered' -or $r.Content-match 'TEST demora'){throw 'Timeline disclosure'}
 Check (Read "/api/drivers/timeline?id=$($o1.id)" $b) 404 'Other company denied'
+$currentA=GetMetrics $a
+$currentB=GetMetrics $b
+if($currentA.deliveredOrders -ne ($metricsA.deliveredOrders+1) -or $currentA.activeOrders -ne ($metricsA.activeOrders+1)){throw 'Delivery not counted on the right company dashboard.'}
+foreach($field in @('activeOrders','inTransit','deliveredOrders','pendingQuotes')){
+ if($currentB.$field -ne $metricsB.$field){throw 'Other company dashboard changed.'}
+}
+'PASS: Dashboard metrics reflect delivery and isolate companies'
 Check (Post '/api/drivers/assign' @{id=$o2.id;version=3;driverId=$did} $ops) 200 'Next trip assigned'
 $r=Read '/api/drivers/trips' $driver;Check $r 200 'Next trip default'
 if(($r.Content|ConvertFrom-Json).items[0].id-ne $o2.id){throw 'Wrong default trip'}

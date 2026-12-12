@@ -938,11 +938,40 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("ActorUserId");
 
-                    b.HasIndex("OrderId");
-
                     b.HasIndex("QuoteId", "OccurredAt");
 
+                    b.HasIndex("OrderId", "Action", "OccurredAt");
+
                     b.ToTable("workflow_events", "tf");
+                });
+
+            modelBuilder.Entity("TransporteForwarders.Api.Modules.Tracking.Domain.OrderTrackingCredential", b =>
+                {
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("IssuedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<byte[]>("SecretHash")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.HasKey("OrderId");
+
+                    b.ToTable("order_tracking_credentials", "tf", t =>
+                        {
+                            t.HasCheckConstraint("ck_order_tracking_credential", "octet_length(\"SecretHash\") = 32 AND \"ExpiresAt\" > \"IssuedAt\" AND \"Version\" > 0");
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -1168,6 +1197,17 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
                         .HasForeignKey("QuoteId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("TransporteForwarders.Api.Modules.Tracking.Domain.OrderTrackingCredential", b =>
+                {
+                    b.HasOne("TransporteForwarders.Api.Modules.Quotes.Domain.TransportOrder", "Order")
+                        .WithOne()
+                        .HasForeignKey("TransporteForwarders.Api.Modules.Tracking.Domain.OrderTrackingCredential", "OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Order");
                 });
 
             modelBuilder.Entity("TransporteForwarders.Api.Modules.Quotes.Domain.QuoteRequest", b =>

@@ -6,6 +6,7 @@ using TransporteForwarders.Api.Modules.Identity.Domain;
 using TransporteForwarders.Api.Modules.Fleet.Domain;
 using TransporteForwarders.Api.Modules.Quotes.Domain;
 using TransporteForwarders.Api.Modules.Drivers.Domain;
+using TransporteForwarders.Api.Modules.Tracking.Domain;
 
 namespace TransporteForwarders.Api.Infrastructure.Persistence;
 
@@ -23,6 +24,7 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
     public DbSet<QuoteRequest> QuoteRequests => Set<QuoteRequest>();
     public DbSet<TransportOrder> TransportOrders => Set<TransportOrder>();
     public DbSet<WorkflowEvent> WorkflowEvents => Set<WorkflowEvent>();
+    public DbSet<OrderTrackingCredential> TrackingCredentials => Set<OrderTrackingCredential>();
     public DbSet<DriverAccount> Drivers => Set<DriverAccount>();
     public DbSet<DriverInvitation> DriverInvitations => Set<DriverInvitation>();
 
@@ -192,12 +194,21 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
             e.HasOne<Vehicle>().WithMany().HasForeignKey(x => x.VehicleId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<VehicleBlock>().WithMany().HasForeignKey(x => x.VehicleBlockId).OnDelete(DeleteBehavior.Restrict);
         });
+        b.Entity<OrderTrackingCredential>(e =>
+        {
+            e.ToTable("order_tracking_credentials", t =>
+                t.HasCheckConstraint("ck_order_tracking_credential", "octet_length(\"SecretHash\") = 32 AND \"ExpiresAt\" > \"IssuedAt\" AND \"Version\" > 0"));
+            e.HasKey(x => x.OrderId);
+            e.Property(x => x.OrderId).ValueGeneratedNever();
+            e.HasOne(x => x.Order).WithOne().HasForeignKey<OrderTrackingCredential>(x => x.OrderId).OnDelete(DeleteBehavior.Restrict);
+        });
         b.Entity<WorkflowEvent>(e =>
         {
             e.ToTable("workflow_events");
             e.Property(x => x.Action).HasMaxLength(80);
             e.Property(x => x.Snapshot).HasColumnType("jsonb");
             e.HasIndex(x => new { x.QuoteId, x.OccurredAt });
+            e.HasIndex(x => new { x.OrderId, x.Action, x.OccurredAt });
             e.HasOne<QuoteRequest>().WithMany().HasForeignKey(x => x.QuoteId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<TransportOrder>().WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<PortalUser>().WithMany().HasForeignKey(x => x.ActorUserId).OnDelete(DeleteBehavior.Restrict);

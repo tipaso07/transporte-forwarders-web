@@ -1,18 +1,16 @@
+using System.Globalization;
+
 namespace TransporteForwarders.Api.Modules.Tracking.Domain;
 
-public sealed record TrackingCode
+public static class TrackingCode
 {
-    private TrackingCode(string value) => Value = value;
-
-    public string Value { get; }
-
-    public static TrackingCode Create(string value)
+    public static bool TryParse(string? value, out long number)
     {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            throw new ArgumentException("El código de seguimiento es obligatorio.", nameof(value));
-        }
+        number = 0;
+        var code = value.AsSpan().Trim();
+        if (code.Length is < 9 or > 22 || !code.StartsWith("TF-", StringComparison.OrdinalIgnoreCase))
+            return false;
 
-        return new TrackingCode(value.Trim().ToUpperInvariant());
+        return long.TryParse(code[3..], NumberStyles.None, CultureInfo.InvariantCulture, out number) && number > 0;
     }
 }
