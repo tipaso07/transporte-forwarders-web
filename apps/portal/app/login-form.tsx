@@ -47,7 +47,7 @@ export default function LoginForm({ siteKey }: { siteKey?: string }) {
         headers: { "Content-Type": "application/json", "X-TF-Request": "portal" },
         body: JSON.stringify({ email: form.get("email"), password: form.get("password"), turnstileToken: token || null }),
       });
-      if (r.ok) { router.replace("/dashboard"); router.refresh(); return; }
+      if (r.ok) { const session=await r.json(); router.replace(session.roles?.includes("Driver")?"/conductor/inicio":"/dashboard"); router.refresh(); return; }
       setError(r.status === 429 ? "Demasiados intentos. Espera un momento." : r.status === 401 ? "Usuario o contraseña incorrectos." : "No se pudo iniciar sesión. Inténtalo más tarde.");
     } catch { setError("No se pudo conectar con el servicio."); }
     finally {

@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { apiOrigin, cookieName, portalOrigin } from "../../../../lib/api";
 
-const permitted = new Map([["login", "POST"], ["logout", "POST"], ["me", "GET"], ["change-password", "POST"], ["accept-invitation", "POST"]]);
+const permitted = new Map([["login", "POST"], ["logout", "POST"], ["me", "GET"], ["change-password", "POST"], ["accept-invitation", "POST"], ["activate-driver", "POST"]]);
 
 async function proxy(req: NextRequest, ctx: { params: Promise<{ action: string }> }) {
   const { action } = await ctx.params;
@@ -18,7 +18,7 @@ async function proxy(req: NextRequest, ctx: { params: Promise<{ action: string }
     if (req.method === "POST") {
       headers.set("origin", portalOrigin());
       headers.set("x-tf-request", "portal");
-      if (action === "login" || action === "change-password" || action === "accept-invitation") {
+      if (action === "login" || action === "change-password" || action === "accept-invitation" || action === "activate-driver") {
         if (!req.headers.get("content-type")?.toLowerCase().startsWith("application/json"))
           return new Response(null, { status: 415 });
         const length = Number(req.headers.get("content-length") ?? "0");

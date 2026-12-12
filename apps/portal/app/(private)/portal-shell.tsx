@@ -44,6 +44,7 @@ export default function PortalShell({session,children}:{session:PortalSession;ch
     "/quote/solicitudes":"Solicitudes de cotización",
     "/tracking":"Seguimiento",
     "/flota":"Flota",
+    "/conductores":"Conductores",
     "/tarifas":"Tarifas",
     "/empresas":"Empresas",
     "/empresas/nueva":"Registrar empresa",
@@ -60,7 +61,7 @@ export default function PortalShell({session,children}:{session:PortalSession;ch
         {!isAdmin||session.companies.length>0||isOperations?<><div className="navGroup"><button className={`navItem navDisclosure ${isQuote?"isCurrent":""}`} onClick={()=>setQuoteOverride({path:pathname,open:!expanded})} type="button" aria-expanded={expanded} aria-controls="quotation-nav"><Icon name="quote"/><span>Cotizaciones</span><Icon name="chevron" className={expanded?"chevron isOpen":"chevron"}/></button>
         <div className={`navChildrenReveal ${expanded?"isExpanded":""}`} id="quotation-nav" inert={!expanded} aria-hidden={!expanded}><div className="navChildrenClip"><div className="navChildren"><Link href="/quote/estandar" aria-current={pathname==="/quote/estandar"?"page":undefined} className={pathname==="/quote/estandar"?"isCurrent":""} onClick={()=>setMobileOpen(false)}>Cotización estándar</Link><Link href="/quote/solicitudes" aria-current={pathname==="/quote/solicitudes"?"page":undefined} className={pathname==="/quote/solicitudes"?"isCurrent":""} onClick={()=>setMobileOpen(false)}>Solicitudes</Link><Link href="/quote/oportunidades" aria-current={pathname==="/quote/oportunidades"?"page":undefined} className={pathname==="/quote/oportunidades"?"isCurrent":""} onClick={()=>setMobileOpen(false)}>Cotización de oportunidad</Link></div></div></div></div>
         {link("/tracking","Seguimiento","tracking")}</>:null}
-        {isOperations&&link("/flota","Flota","truck")}{isOperations&&link("/tarifas","Tarifas","quote")}
+        {isOperations&&link("/flota","Flota","truck")}{(isAdmin||isOperations)&&link("/conductores","Conductores","users")}{isOperations&&link("/tarifas","Tarifas","quote")}
         {isAdmin&&link("/empresas","Empresas","company")}
       </nav>
       <div className="appSidebarFoot"><Icon name="shield"/><span>{getRoleLabel(session)}</span></div>
