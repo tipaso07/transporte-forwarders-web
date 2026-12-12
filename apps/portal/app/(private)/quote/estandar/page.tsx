@@ -5,5 +5,5 @@ export default async function StandardQuote() {
   const session=await getSession().catch(()=>null);
   if(!session)redirect("/");
   if(!session.roles.includes("Operations")&&!session.companies.length)notFound();
-  return <QuoteEstimator/>;
+  return <QuoteEstimator canRequest={session.companies.length===1}/>;
 }

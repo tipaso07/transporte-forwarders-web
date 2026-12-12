@@ -3,7 +3,7 @@ import { apiOrigin, cookieName, portalOrigin } from "../../../../lib/api";
 
 async function handler(req: NextRequest, context: { params: Promise<{ resource: string }> }) {
   const { resource } = await context.params;
-  if (!(req.method === "GET" ? ["tariffs", "routes"] : ["tariffs", "tariffs-retire", "estimate"]).includes(resource)) return new Response(null, { status: 404 });
+  if (!(req.method === "GET" ? ["tariffs", "routes", "requests", "orders"] : ["tariffs", "tariffs-retire", "estimate", "requests", "requests-edit", "requests-review", "requests-accept", "requests-convert", "orders-edit"]).includes(resource)) return new Response(null, { status: 404 });
   const cookie = req.cookies.get(cookieName());
   if (!cookie) return new Response(null, { status: 401 });
   if (req.method === "POST" && (req.headers.get("origin") !== portalOrigin() ||
@@ -19,7 +19,7 @@ async function handler(req: NextRequest, context: { params: Promise<{ resource: 
       let size = 0; body = ""; const decoder = new TextDecoder();
       while (true) {
         const item = await reader.read(); if (item.done) break; size += item.value.byteLength;
-        if (size > 4096) { await reader.cancel(); return new Response(null, { status: 413 }); }
+        if (size > 8192) { await reader.cancel(); return new Response(null, { status: 413 }); }
         body += decoder.decode(item.value, { stream:true });
       }
       body += decoder.decode();
@@ -27,7 +27,7 @@ async function handler(req: NextRequest, context: { params: Promise<{ resource: 
       headers.set("origin", portalOrigin()); headers.set("x-tf-request", "portal");
     }
     const page = Number(req.nextUrl.searchParams.get("page") ?? 1);
-    const query = resource === "tariffs" && req.method === "GET" && Number.isInteger(page) && page > 0 ? "?page=" + Math.min(page,10000) : "";
+    const query = ["tariffs","requests","orders"].includes(resource) && req.method === "GET" && Number.isInteger(page) && page > 0 ? "?page=" + Math.min(page,10000) : "";
     const r = await fetch(apiOrigin() + "/api/v1/quotes/" + resource + query, {
       method: req.method, headers, body, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(10000),
     });

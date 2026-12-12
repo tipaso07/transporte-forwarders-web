@@ -361,3 +361,16 @@ html, body { width:100%; min-height:100%; height:auto; overflow-x:hidden; overfl
 .quoteConditions { white-space:normal; min-width:180px; max-width:320px; overflow-wrap:anywhere; }
 @media(max-width:900px) {.quoteForm{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:520px) {.quoteForm{grid-template-columns:1fr;}.quoteFormActions button{flex:1;}}
+
+.workflowState { display:inline-flex; align-items:center; padding:5px 9px; border-radius:4px; background:#edf2f7;color:#3d526a;font-size:calc(12px * var(--portal-scale));font-weight:600; }
+.workflowState.pending { background:#fff3d6;color:#785712; }
+.workflowState.approved,.workflowState.accepted { background:#e5f2fc;color:#174d7b; }
+.workflowState.converted { background:#dcf3e6;color:#175a38; }
+.workflowState.rejected { background:#fce7e9;color:#942938; }
+.workflowActions { display:flex; align-items:center; gap:7px; }
+.workflowDetails { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:0 0 20px;margin:0 0 20px;border-bottom:1px solid var(--workspace-border); }
+.workflowDetails dt { color:var(--muted);font-size:calc(12px * var(--portal-scale)); }
+.workflowDetails dd { margin:4px 0 0;color:var(--ink);overflow-wrap:anywhere;font-size:calc(14px * var(--portal-scale)); }
+.fleetForm textarea { width:100%;min-width:0;min-height:80px;padding:10px 12px;border:1px solid var(--workspace-border);border-radius:5px;background:#fff;color:var(--ink);font-size:calc(16px * var(--portal-scale));resize:vertical; }
+@media(max-width:900px){.workflowDetails{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:520px){.workflowDetails{grid-template-columns:1fr;}.workflowActions{gap:4px;}}

@@ -1,4 +1,10 @@
-import { Icon } from "../icons";
-export default function Tracking() {
-  return <><section className="appPanel moduleEmpty"><h2>Mis pedidos</h2><div className="dashboardEmpty"><Icon name="tracking"/><p>Sin pedidos disponibles</p></div></section></>;
+import { notFound,redirect } from "next/navigation";
+import { getSession } from "../../../lib/api";
+import OrderManager from "./order-manager";
+export default async function Tracking() {
+  const session=await getSession().catch(()=>null);
+  if(!session)redirect("/");
+  const operations=session.roles.includes("Operations");
+  if(!operations&&!session.companies.length)notFound();
+  return <OrderManager operations={operations}/>;
 }
