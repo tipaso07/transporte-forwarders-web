@@ -322,6 +322,66 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("TransporteForwarders.Api.Modules.Customers.Domain.CustomerAccessRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CompanyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ContactName")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<string>("CountryCode")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)");
+
+                    b.Property<string>("LegalName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTimeOffset?>("ReviewedAt")
+                        .IsConcurrencyToken()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TaxId")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyId");
+
+                    b.HasIndex("CreatedAt", "Id")
+                        .HasFilter("\"ReviewedAt\" IS NULL");
+
+                    b.HasIndex("CountryCode", "TaxId", "Email")
+                        .IsUnique()
+                        .HasFilter("\"ReviewedAt\" IS NULL");
+
+                    b.ToTable("customer_access_requests", "tf");
+                });
+
             modelBuilder.Entity("TransporteForwarders.Api.Modules.Drivers.Domain.DriverAccount", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -1392,6 +1452,14 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Company");
+                });
+
+            modelBuilder.Entity("TransporteForwarders.Api.Modules.Customers.Domain.CustomerAccessRequest", b =>
+                {
+                    b.HasOne("TransporteForwarders.Api.Modules.Customers.Domain.Company", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("TransporteForwarders.Api.Modules.Drivers.Domain.DriverAccount", b =>

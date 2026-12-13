@@ -1,13 +1,16 @@
 import { NextRequest } from "next/server";
 import { apiOrigin, cookieName, portalOrigin } from "../../../../lib/api";
+import { customerAccessEnabled } from "../../../../lib/customer-access";
 import { passwordRecoveryEnabled } from "../../../../lib/password-recovery";
 
 const mfaCookie = process.env.NODE_ENV === "development" ? "tf.mfa.dev" : "__Host-tf.mfa";
 const pendingActions = new Set(["login", "logout", "mfa-enroll", "mfa-verify", "mfa-cancel", "change-password", "reset-password"]);
-const permitted = new Map([["login", "POST"], ["logout", "POST"], ["me", "GET"], ["change-password", "POST"], ["accept-invitation", "POST"], ["activate-driver", "POST"], ["mfa-enroll", "POST"], ["mfa-verify", "POST"], ["mfa-cancel", "POST"], ["forgot-password", "POST"], ["reset-password", "POST"]]);
+const permitted = new Map([["login", "POST"], ["logout", "POST"], ["me", "GET"], ["change-password", "POST"], ["accept-invitation", "POST"], ["activate-driver", "POST"], ["request-customer-access", "POST"], ["review-customer-access", "POST"], ["mfa-enroll", "POST"], ["mfa-verify", "POST"], ["mfa-cancel", "POST"], ["forgot-password", "POST"], ["reset-password", "POST"]]);
 
 async function proxy(req: NextRequest, ctx: { params: Promise<{ action: string }> }) {
   const { action } = await ctx.params;
+  if (action === "request-customer-access" && !customerAccessEnabled())
+    return new Response(null, { status: 404 });
   if ((action === "forgot-password" || action === "reset-password") && !passwordRecoveryEnabled())
     return new Response(null, { status: 404 });
   if (permitted.get(action) !== req.method) return new Response(null, { status: 404 });

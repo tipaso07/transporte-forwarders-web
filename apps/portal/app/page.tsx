@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import LoginForm from "./login-form";
+import { customerAccessEnabled } from "../lib/customer-access";
 import { passwordRecoveryEnabled } from "../lib/password-recovery";
 import logoAlt from "../../web/app/logo-alt.png";
 import portalBackground from "../../web/public/images/centro-operaciones-panoramica.png";
@@ -22,7 +23,8 @@ export default function PortalPage() {
       >
         <div className="accessCard">
           <LoginForm siteKey={process.env.TURNSTILE_SITE_KEY} allowPasswordRecovery={passwordRecoveryEnabled()} />
-          <Link className="accountActivationLink" href="/activar">Activar cuenta</Link>
+          {customerAccessEnabled() && <Link className="accountActivationLink" href="/solicitar-acceso">Solicitar acceso</Link>}
+          <Link className="accountActivationLink" href="/activar">Ya tengo un código de activación</Link>
         </div>
       </section>
     </main>

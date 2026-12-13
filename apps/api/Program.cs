@@ -158,6 +158,9 @@ builder.Services.AddRateLimiter(o =>
     o.AddPolicy("password-recovery", context => RateLimitPartition.GetFixedWindowLimiter(
         context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 18, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    o.AddPolicy("customer-access", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 15, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
     o.AddPolicy("login", http => RateLimitPartition.GetFixedWindowLimiter(
         http.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions
         {
@@ -220,6 +223,7 @@ app.MapHealthChecks("/ready", new HealthCheckOptions { Predicate = check => chec
 app.MapTrackingEndpoints();
 app.MapAuthEndpoints();
 app.MapCompanyEndpoints();
+app.MapCustomerAccessEndpoints();
 app.MapMembershipEndpoints();
 app.MapFleetEndpoints();
 app.MapQuoteEndpoints();

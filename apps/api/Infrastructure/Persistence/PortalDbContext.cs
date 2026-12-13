@@ -17,6 +17,7 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
 {
     public DbSet<PasswordRecovery> PasswordRecoveries => Set<PasswordRecovery>();
     public DbSet<StaffAuthenticator> StaffAuthenticators => Set<StaffAuthenticator>();
+    public DbSet<CustomerAccessRequest> CustomerAccessRequests => Set<CustomerAccessRequest>();
     public DbSet<Company> Companies => Set<Company>();
     public DbSet<CompanyMembership> Memberships => Set<CompanyMembership>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
@@ -333,6 +334,20 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
                 .HasFilter("\"State\" = 'available' AND \"Visibility\" = 'client'");
             e.HasOne(x => x.Order).WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<PortalUser>().WithMany().HasForeignKey(x => x.UploadedBy).OnDelete(DeleteBehavior.Restrict);
+        });
+        b.Entity<CustomerAccessRequest>(e =>
+        {
+            e.ToTable("customer_access_requests");
+            e.Property(x => x.LegalName).HasMaxLength(200);
+            e.Property(x => x.CountryCode).HasMaxLength(2);
+            e.Property(x => x.TaxId).HasMaxLength(40);
+            e.Property(x => x.ContactName).HasMaxLength(160);
+            e.Property(x => x.Email).HasMaxLength(254);
+            e.Property(x => x.Phone).HasMaxLength(32);
+            e.Property(x => x.ReviewedAt).IsConcurrencyToken();
+            e.HasIndex(x => new { x.CountryCode, x.TaxId, x.Email }).IsUnique().HasFilter("\"ReviewedAt\" IS NULL");
+            e.HasIndex(x => new { x.CreatedAt, x.Id }).HasFilter("\"ReviewedAt\" IS NULL");
+            e.HasOne<Company>().WithMany().HasForeignKey(x => x.CompanyId).OnDelete(DeleteBehavior.Restrict);
         });
         b.Entity<AuditEvent>(e =>
         {

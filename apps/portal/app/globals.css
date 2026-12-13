@@ -375,6 +375,12 @@ html, body { width:100%; min-height:100%; height:auto; overflow-x:hidden; overfl
 @media(max-width:900px){.workflowDetails{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:520px){.workflowDetails{grid-template-columns:1fr;}.workflowActions{gap:4px;}}
 
+.accessRequestCard { width:min(520px,100%); }
+.accessRequestCard > .textAction { display:inline-block; margin-top:18px; }
+.accessRequestCard fieldset { min-width:0; margin:0; padding:0; border:0; }
+.accessRequestCard label { display:block; }
+.accessRequestFields { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.accessRequestCard select { width:100%; min-height:48px; padding:12px 14px; color:var(--ink); background:#fff; border:1px solid #b9c7d4; border-radius:2px; }
 .accountActivationLink { display:block; margin-top:18px; font-size:13px; font-weight:600; text-align:center; color:var(--navy); text-decoration:underline; text-underline-offset:3px; }
 
 /* Driver PWA: one trip, one action, large controls and explicit online feedback. */
