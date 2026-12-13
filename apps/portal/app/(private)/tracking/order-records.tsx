@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { createRequestId } from "../../../lib/request-id";
 
 const changeFields = [
   { key: "clientReference", label: "Referencia del cliente", max: 100 },
@@ -129,7 +130,7 @@ function Changes({ orderId, operations, canRequest, onChanged }: {
 }) {
   const records = useRecords<Change>(orderId, "changes");
   const work = useRecordAction();
-  const requestKey = useRef<string | null>(null);
+  const attempt = useRef<{ signature: string; requestKey: string } | null>(null);
   const [creating, setCreating] = useState(false);
   const [field, setField] = useState<(typeof changeFields)[number]>(changeFields[0]);
   const [action, setAction] = useState<{ id: string; value: string } | null>(null);
@@ -137,10 +138,26 @@ function Changes({ orderId, operations, canRequest, onChanged }: {
   function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    requestKey.current ??= crypto.randomUUID();
+    const draft = {
+      field: field.key,
+      proposedValue: String(data.get("value") ?? "").trim(),
+      message: String(data.get("message") ?? "").trim(),
+    };
+    const signature = JSON.stringify(draft);
     void work.run(async () => {
-      await send(orderId, "changes", { requestKey: requestKey.current, field: field.key, proposedValue: data.get("value"), message: data.get("message") });
-      requestKey.current = null;
+      // Reuse the identifier if the server saved this draft but the response was lost.
+      if (attempt.current?.signature !== signature) {
+        attempt.current = { signature, requestKey: createRequestId() };
+      }
+      try {
+        await send(orderId, "changes", { ...draft, requestKey: attempt.current.requestKey });
+      } catch (problem) {
+        if (problem instanceof TypeError) {
+          throw new Error("No se pudo confirmar el envío. Reintenta con los mismos datos.");
+        }
+        throw problem;
+      }
+      attempt.current = null;
       setCreating(false);
       work.setNotice("Solicitud enviada.");
       if (records.page === 1) await records.load(); else records.setPage(1);
@@ -174,7 +191,7 @@ function Changes({ orderId, operations, canRequest, onChanged }: {
       <label>Motivo<textarea name="message" maxLength={600} required rows={2} /></label>
       <div className="orderRecordActions">
         <button type="submit" disabled={work.busy}>Enviar solicitud</button>
-        <button type="button" className="quoteClear" disabled={work.busy} onClick={() => { setCreating(false); requestKey.current = null; }}>Cancelar</button>
+        <button type="button" className="quoteClear" disabled={work.busy} onClick={() => { setCreating(false); attempt.current = null; }}>Cancelar</button>
       </div>
     </form>}
     <Messages error={work.error || records.error} notice={work.notice} />

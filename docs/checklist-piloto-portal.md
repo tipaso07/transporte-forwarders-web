@@ -18,16 +18,27 @@ Marcar una tarea cuando se haya comprobado en el entorno que diga el punto. Regi
 - [x] Formulario de solicitud de acceso para clientes y revisión manual desde Administración → Empresas. Una aprobación permite gestionar la invitación existente.
 - [x] Resend verificó `auth.transfwd.pe`. La clave de envío ya fue creada.
 
+## Validación local del 13/12/2026
+
+Se probó la revisión `ad9a51e` con cuentas ficticias, PostgreSQL local, almacenamiento de documentos local y Resend en modo simulado. La web local de seguimiento se probó por separado de la extranet.
+
+| Rol o flujo | Casos comprobados |
+| --- | --- |
+| Cliente | Los totales del cotizador móvil funcionan sin `crypto.randomUUID`. Los servicios adicionales pasan a revisión. El cliente acepta sus propias ofertas y consulta sus pedidos. Otra empresa no puede aceptar la oferta, modificar el pedido, listar documentos ni obtener enlaces de descarga. |
+| Operaciones | Aprobación comercial y conversión reservan una sola unidad. En Spot se respeta la unidad del viaje base, la entrega previa y la conversión simultánea de alternativas. Verificadas reprogramación, cancelación previa al recojo, corrección de hitos e incidencias. |
+| Administración | Alta por solicitud, rechazo, invitación de un solo uso y rechazo de una segunda cuenta activa para la empresa. Verificados el historial de licencias y la vista de alertas. Operaciones no puede revisar solicitudes de acceso. |
+| Conductor | Viaje asignado visible por defecto, tres hitos hasta entrega, rechazo de otro conductor, solapamientos bloqueados y reasignación tras revocar el acceso. El manifiesto, el service worker y los iconos respondieron en el portal local. La instalación en teléfonos con HTTPS queda para ensayo. |
+| Seguimiento y documentos | Consulta pública desde la web local, rechazo de clave incorrecta, rotación y revocación. Carga PDF, revisión, descarga por la empresa autorizada, archivo y rechazo de extensión falsa. El modo local se probó sin R2 ni antivirus. |
+| Recuperación | Respuesta idéntica para correos conocidos y desconocidos, un solo uso del enlace aun con dos envíos simultáneos, revocación de sesiones y conservación del autenticador y sus respaldos. Resend simulado procesó una sola entrega y limpió el contenido de la cola. |
+| Vencimientos | Registro de SOAT, revisión y licencia, avisos exigibles por fecha, historial, rechazo de una actualización con versión anterior y ajuste del aviso al renovar. Cliente y conductor fuera del registro interno. |
+
+**Hallazgo corregido en local.** Seguimiento → Solicitudes de cambio usa el generador de identificadores del cotizador. Se probó en Chrome con vista móvil de 390 px y una conexión HTTP sin `crypto.randomUUID`. Se perdió a propósito la primera respuesta después del guardado. Al reintentar con los mismos datos, la API devolvió la misma solicitud y se comprobó un solo registro con un solo evento en el historial. Dos reintentos simultáneos devolvieron el mismo registro. La API rechazó una segunda solicitud abierta para el mismo dato, una clave reutilizada con otro valor, un motivo vacío y el envío por otra empresa o por Operaciones.
+
 ## Se puede avanzar ahora en local
 
-- [ ] Repetir el recorrido completo con dos empresas ficticias, un usuario de Operaciones y un conductor. Cotizar, aprobar, aceptar, convertir, asignar, completar los tres hitos, compartir un documento y verificar el seguimiento público y privado.
-- [ ] Ensayar la solicitud de acceso con una empresa ficticia, verificar el contacto, aprobar o rechazar y emitir la invitación manualmente. Confirmar quién será el encargado del piloto y el tratamiento de solicitudes rechazadas.
-- [x] Matriz local verificada con cuentas ficticias de Cliente, Operaciones, Administración y Conductor. Se comprobaron rutas directas, menús y permisos en la API.
-- [ ] Repetir la matriz de acceso al desplegar el piloto. Cliente y Conductor sin acceso a la intranet, personal interno sin acceso a la extranet y Administración sin acciones exclusivas de Operaciones.
-- [ ] Repetir pruebas de permisos. Comprobar que una empresa no pueda ver ni descargar los datos de otra y que un conductor solo pueda avanzar su viaje. Revisar qué datos salen en la consulta pública y en los registros técnicos.
-- [ ] Probar casos de error y concurrencia. Tarifa ausente, oferta vencida, unidad ocupada, doble reserva Spot, conductor reasignado, corrección de hito y caída de red en mitad de una acción.
-- [ ] Repetir pruebas de acceso y recuperación. Enlace vencido o ya usado, revocación de sesiones, código de respaldo de un solo uso y recuperación sin desactivar el autenticador. Usar el buzón y simulador locales.
-- [ ] Preparar, con datos ficticios, los formatos de flota, tarifas, empresas y conductores que se pedirán al equipo. Definir responsables para validar y cargar cada lista.
+- [x] Corregir «Solicitar cambio» y verificar por HTTP local que un reintento reutiliza el identificador y conserva una sola solicitud.
+- [ ] Prioridad 1. Probar vencimiento de oferta y de enlace de recuperación con fecha controlada, y pérdida de conexión o reintento desde la PWA. Repetir cotización, seguimiento y documentos con una sola operación ficticia de punta a punta.
+- [ ] Prioridad 2. Preparar plantillas para flota y vencimientos, tarifas, empresas y conductores. Definir quién revisará cada archivo y cómo se tratarán filas duplicadas, incompletas o con fechas inválidas.
 - [ ] Preparar un procedimiento de alta y reemplazo de MFA, baja de accesos, actualización y reversión de la API. Ensayar respaldo y restauración de PostgreSQL en una base separada.
 - [ ] Revisar rendimiento con datos ficticios representativos. Medir tiempos del listado de pedidos, métricas y cotizaciones para tener una referencia antes del despliegue.
 
