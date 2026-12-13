@@ -60,7 +60,7 @@ export default function AccessRequests({ items, hasMore }: { items: AccessReques
         <td>{item.contactName}<br />{item.email}<br />{item.phone}</td>
         <td>{requestDate.format(new Date(item.createdAt))}</td>
         <td>{reviewed ? <div role="status">{reviewed.companyId ? <>
-          Solicitud aprobada · <Link className="textAction" href={"/empresas/" + reviewed.companyId}>Gestionar cuenta</Link>
+          Solicitud aprobada · <Link className="textAction" href={"/intranet/empresas/" + reviewed.companyId}>Gestionar cuenta</Link>
         </> : "Solicitud rechazada"}</div> : <div className="fleetConfirmActions">
           <button type="button" className="fleetAction" disabled={busy} onClick={() => { setError(""); setDecision({ id: item.id, approve: true }); }}>Aprobar</button>
           <button type="button" className="fleetAction fleetActionDanger" disabled={busy} onClick={() => { setError(""); setDecision({ id: item.id, approve: false }); }}>Rechazar</button>

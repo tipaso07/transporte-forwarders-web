@@ -83,7 +83,7 @@ function Customer() {
     setBusy(true); setError("");
     try {
       await post("spot", { opportunityId: id, details: draft });
-      router.push("/quote/solicitudes");
+      router.push("/clientes/cotizaciones/solicitudes");
     } catch (reason) { setError((reason as Error).message); setBusy(false); }
   }
 
@@ -105,7 +105,7 @@ function Customer() {
     {error && <p className="loginError" role="alert">{error}</p>}
     {draft && <section className="appPanel fleetTable" aria-live="polite">
       <h2>Resultados</h2>
-      {results.length === 0 ? <p>No hay coincidencias. Prueba otras fechas o <Link href="/quote/estandar">solicita una cotización estándar</Link>.</p> :
+      {results.length === 0 ? <p>No hay coincidencias. Prueba otras fechas o <Link href="/clientes/cotizaciones/estandar">solicita una cotización estándar</Link>.</p> :
         <SpotList items={results}>{item => <div className="orderRecordActions">
           {selected === item.id ? <>
             <p>Operaciones confirmará el precio y la disponibilidad.</p>

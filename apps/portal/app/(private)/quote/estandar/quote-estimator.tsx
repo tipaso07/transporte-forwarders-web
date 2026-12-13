@@ -37,7 +37,7 @@ export default function QuoteEstimator({canRequest}:{canRequest:boolean}) {
     try{
       const r=await fetch("/api/quotes/requests",{method:"POST",headers,body:JSON.stringify({...draft,tariffId:pending==="manual"?null:pending.tariffId})});
       if(!r.ok){setError((await r.json().catch(()=>null))?.message??"No se pudo registrar la solicitud.");return;}
-      router.push("/quote/solicitudes");setPending(null);setDraft(null);setResults(null);
+      router.push("/clientes/cotizaciones/solicitudes");setPending(null);setDraft(null);setResults(null);
     }catch{setError("No se pudo conectar con el servidor. Puedes reintentar la misma solicitud.");}finally{setBusy(false);}
   }
   const origins=[...new Set(routes.map(r=>r.origin))];

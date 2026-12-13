@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { cache } from "react";
 
 export type PortalSession = {
   id: string;
@@ -35,9 +36,9 @@ export async function privateApi(path: string): Promise<Response> {
   });
 }
 
-export async function getSession(): Promise<PortalSession | null> {
+export const getSession = cache(async (): Promise<PortalSession | null> => {
   const response = await privateApi("/api/v1/auth/me");
   if (response.status === 401 || response.status === 403) return null;
   if (!response.ok) throw new Error("Session service unavailable");
   return response.json() as Promise<PortalSession>;
-}
+});
