@@ -18,6 +18,7 @@ export default function StaffVerification({ initial, onBack, onDone }: {
   const [error, setError] = useState("");
   const [copyNotice, setCopyNotice] = useState("");
   const field = useRef<HTMLInputElement>(null);
+  const recoveryList = useRef<HTMLTextAreaElement>(null);
   const enrolling = initial === "enroll" && !setup;
   const codeLabel = enrolling ? "Código de activación" : recovery ? "Código de respaldo" : "Código de Microsoft Authenticator";
 
@@ -52,21 +53,42 @@ export default function StaffVerification({ initial, onBack, onDone }: {
     finally { setBusy(false); }
   }
 
-  async function copyCodes(codes: string[]) {
+  async function copyCodes() {
+    const list = recoveryList.current;
+    if (!list) return;
+
+    if (window.isSecureContext && navigator.clipboard) {
+      try {
+        await navigator.clipboard.writeText(list.value);
+        setCopyNotice("Códigos copiados.");
+        return;
+      } catch {
+        // A browser can deny clipboard permission even on HTTPS.
+      }
+    }
+
+    const trigger = document.activeElement;
+    list.focus({ preventScroll: true });
+    list.select();
+    list.setSelectionRange(0, list.value.length);
+    let copied = false;
     try {
-      await navigator.clipboard.writeText(codes.join("\n"));
-      setCopyNotice("Códigos copiados.");
-    } catch { setCopyNotice("Puedes seleccionar y copiar los códigos de la lista."); }
+      // Keep the copy synchronous on local HTTP while the tap grants permission.
+      copied = document.execCommand("copy");
+    } catch {
+      // Leave the codes selected for the phone's native copy action.
+    }
+    if (copied && trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
+    setCopyNotice(copied ? "Códigos copiados." : "Seleccioné los códigos. Usa «Copiar» en el menú de tu navegador.");
   }
 
   if (result) return <section className="staffVerification">
     <h1>{result.recoveryCodes ? "Guarda tus códigos de respaldo" : "Acceso verificado"}</h1>
     {result.recoveryCodes ? <>
       <p>Guárdalos en un lugar seguro. Cada código funciona una vez.</p>
-      <ul className="staffRecoveryCodes" aria-label="Códigos de respaldo">
-        {result.recoveryCodes.map(code => <li key={code}><code>{code}</code></li>)}
-      </ul>
-      <button className="staffSecondary" type="button" onClick={() => void copyCodes(result.recoveryCodes!)}>Copiar códigos</button>
+      <textarea className="staffRecoveryCodes" ref={recoveryList} aria-label="Códigos de respaldo"
+        value={result.recoveryCodes.join("\n")} rows={result.recoveryCodes.length} readOnly spellCheck={false} />
+      <button className="staffSecondary" type="button" onClick={() => void copyCodes()}>Copiar códigos</button>
       {copyNotice && <p role="status">{copyNotice}</p>}
     </> : <p>Te quedan {result.recoveryRemaining} códigos de respaldo.</p>}
     <form onSubmit={event => { event.preventDefault(); onDone(result.session.roles); }}>

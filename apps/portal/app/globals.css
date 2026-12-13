@@ -544,8 +544,6 @@ html, body { width:100%; min-height:100%; height:auto; overflow-x:hidden; overfl
 .staffVerification details { margin-block:2px; font-size:.82rem; }
 .staffVerification summary { color:var(--navy); cursor:pointer; }
 .staffManualKey { display:block; margin:.5rem 0 0; overflow-wrap:anywhere; user-select:all; }
-.staffRecoveryCodes { display:grid; gap:4px; padding:12px; margin:0; list-style:none; background:#f2f5f9; border:1px solid #dce4ed; }
-.staffRecoveryCodes li { line-height:1.3; }
-.staffRecoveryCodes code { font-size:.85rem; user-select:all; }
+.staffRecoveryCodes { display:block; width:100%; padding:12px; margin:0; resize:none; background:#f2f5f9; border:1px solid #dce4ed; font: .875rem/1.5 ui-monospace, monospace; color:var(--ink); }
 .accessCard .staffSecondary { min-height:44px; margin:0; padding:6px 0; color:var(--navy); background:transparent; text-align:left; font-size:.84rem; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 .accessCard .staffSecondary:disabled { opacity:.55; cursor:not-allowed; }
