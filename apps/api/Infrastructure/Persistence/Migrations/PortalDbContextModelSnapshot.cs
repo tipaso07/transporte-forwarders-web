@@ -507,11 +507,24 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTimeOffset?>("DeliveryAfter")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("DeliveryAttempts")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("DeliveryId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTimeOffset>("ExpiresAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTimeOffset>("IssuedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ProtectedDelivery")
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)");
 
                     b.Property<string>("ProtectedDevelopmentLink")
                         .HasMaxLength(1024)
@@ -526,6 +539,9 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(64)");
 
                     b.HasKey("UserId");
+
+                    b.HasIndex("DeliveryAfter")
+                        .HasFilter("\"DeliveryId\" IS NOT NULL");
 
                     b.HasIndex("TokenHash")
                         .IsUnique()

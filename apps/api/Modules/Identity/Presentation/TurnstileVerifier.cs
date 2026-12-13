@@ -8,6 +8,9 @@ public sealed class TurnstileVerifier(HttpClient client, IConfiguration configur
     public Task<bool> VerifyAsync(string? token, CancellationToken ct) =>
         VerifyCoreAsync(token, configuration["Turnstile:Secret"], configuration["Turnstile:Hostname"], "portal-login", ct);
 
+    public Task<bool> VerifyRecoveryAsync(string? token, CancellationToken ct) =>
+        VerifyCoreAsync(token, configuration["Turnstile:Secret"], configuration["Turnstile:Hostname"], "password-recovery", ct);
+
     public Task<bool> VerifyTrackingAsync(string? token, CancellationToken ct) =>
         VerifyCoreAsync(token, configuration["Tracking:TurnstileSecret"], configuration["Tracking:TurnstileHostname"], "public-tracking", ct);
 

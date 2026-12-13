@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { apiOrigin, cookieName, portalOrigin } from "../../../../lib/api";
-import { localPasswordRecoveryEnabled } from "../../../../lib/local-password-recovery";
+import { passwordRecoveryEnabled } from "../../../../lib/password-recovery";
 
 const mfaCookie = process.env.NODE_ENV === "development" ? "tf.mfa.dev" : "__Host-tf.mfa";
 const pendingActions = new Set(["login", "logout", "mfa-enroll", "mfa-verify", "mfa-cancel", "change-password", "reset-password"]);
@@ -8,7 +8,7 @@ const permitted = new Map([["login", "POST"], ["logout", "POST"], ["me", "GET"],
 
 async function proxy(req: NextRequest, ctx: { params: Promise<{ action: string }> }) {
   const { action } = await ctx.params;
-  if ((action === "forgot-password" || action === "reset-password") && !localPasswordRecoveryEnabled())
+  if ((action === "forgot-password" || action === "reset-password") && !passwordRecoveryEnabled())
     return new Response(null, { status: 404 });
   if (permitted.get(action) !== req.method) return new Response(null, { status: 404 });
   if (req.method === "POST" && (req.headers.get("origin") !== portalOrigin() ||

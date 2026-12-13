@@ -63,6 +63,8 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
             e.Property(x => x.TokenHash).HasMaxLength(64);
             e.Property(x => x.SecurityStamp).HasMaxLength(256);
             e.Property(x => x.ProtectedDevelopmentLink).HasMaxLength(1024);
+            e.Property(x => x.ProtectedDelivery).HasMaxLength(2048);
+            e.HasIndex(x => x.DeliveryAfter).HasFilter("\"DeliveryId\" IS NOT NULL");
             e.HasIndex(x => x.TokenHash).IsUnique().HasFilter("\"TokenHash\" IS NOT NULL");
             e.HasOne<PortalUser>().WithOne().HasForeignKey<PasswordRecovery>(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
         });

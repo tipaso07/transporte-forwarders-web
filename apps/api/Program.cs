@@ -129,7 +129,14 @@ builder.Services.AddAuthorization(o =>
     o.AddPolicy("ManageDrivers", p => p.RequireRole(PortalRoles.Operations, PortalRoles.Administrator));
 });
 builder.Services.AddHttpClient<TurnstileVerifier>(client => client.Timeout = TimeSpan.FromSeconds(8));
+builder.Services.AddSingleton<RecoveryDeliverySettings>();
 builder.Services.AddSingleton<DevelopmentRecoveryMailbox>();
+builder.Services.AddSingleton<RecoveryEmailQueue>();
+builder.Services.AddHttpClient<ResendRecoveryEmail>(client => client.Timeout = TimeSpan.FromSeconds(10))
+    .ConfigurePrimaryHttpMessageHandler(services => services.GetRequiredService<RecoveryDeliverySettings>().Preview
+        ? new ResendRecoveryEmail.PreviewHandler()
+        : new HttpClientHandler { AllowAutoRedirect = false });
+builder.Services.AddHostedService<RecoveryEmailWorker>();
 builder.Services.AddSingleton<DocumentStorage>();
 builder.Services.AddSingleton<DocumentScanner>();
 builder.Services.AddRateLimiter(o =>

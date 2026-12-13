@@ -100,4 +100,14 @@ En la API de desarrollo, activar PasswordRecovery__DevelopmentMailbox=true y apl
 
 Para leer el último enlace vigente, ejecutar --read-dev-password-recovery desde la consola de desarrollo con PasswordRecovery__Email y la misma configuración de base, origen y Data Protection que usa la API. El enlace se guarda cifrado para este buzón. El hash del código, su vencimiento y la versión de seguridad de la cuenta se comprueban en base. El cambio de contraseña consume el enlace, revoca las sesiones anteriores y conserva el autenticador y los códigos de respaldo.
 
-La suite apps/api/scripts/Test-PasswordRecoveryLocal.ps1 usa la base dedicada transfwd_recovery_dev con las cuentas ficticias de --provision-dev-fixtures. Configurar Portal__RequireStaffMfa=true para la prueba de personal. Usar -ReplaceExistingMfa para repetir sobre las mismas cuentas ficticias. La recuperación por correo real requiere integrar y validar el proveedor de envío antes del piloto.
+La suite apps/api/scripts/Test-PasswordRecoveryLocal.ps1 usa la base dedicada transfwd_recovery_dev con las cuentas ficticias de --provision-dev-fixtures. Configurar Portal__RequireStaffMfa=true para la prueba de personal. Usar -ReplaceExistingMfa para repetir sobre las mismas cuentas ficticias. La recuperación sigue activa en el buzón local. El envío real permanece desactivado hasta que se verifique el dominio y se configure el entorno de ensayo.
+
+### Resend para recuperación
+
+ResendPreview se habilita solo en Development con PasswordRecovery__DevelopmentMailbox=true y PasswordRecovery__ResendPreview=true. La misma API construye el correo y procesa la cola, pero el transporte local valida la solicitud sin establecer ninguna conexión con Resend. El lector local conserva el enlace para probarlo. Test-ResendRecoveryPreview.ps1 comprueba la cola en la base transfwd_recovery_dev con la API local en 5084 y un psql explícito.
+
+Para el envío real futuro, verificar un subdominio propio como auth.transfwd.pe en Resend. Añadir en el proveedor DNS los registros TXT de DKIM, TXT de SPF y MX del Return-Path con los nombres, valores y prioridad que muestre Resend. Configurar solo envío y desactivar el seguimiento de clics para estos enlaces.
+
+En la API, el envío real exige PasswordRecovery__ResendEnabled=true fuera de Development, PasswordRecovery__ResendFrom, PasswordRecovery__ResendApiKey con permiso de envío, y Portal__Origin HTTPS. Mantener la clave de Resend solo en los secretos del servidor. En el portal de producción, activar PORTAL_ENABLE_PASSWORD_RECOVERY=true y TURNSTILE_SITE_KEY. La API verifica la acción password-recovery mediante la configuración Turnstile existente. Mantener el acceso de producción bloqueado hasta completar el ensayo autorizado.
+
+La cola se guarda junto con el enlace de un solo uso. Reintenta fallos temporales con la misma clave de idempotencia, limpia la carga cifrada al completar o descartar, y guarda únicamente el resultado en auditoría. Un estado aceptado por Resend todavía requiere verificar la entrega en el entorno de ensayo.

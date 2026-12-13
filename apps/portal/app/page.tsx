@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import LoginForm from "./login-form";
-import { localPasswordRecoveryEnabled } from "../lib/local-password-recovery";
+import { passwordRecoveryEnabled } from "../lib/password-recovery";
 import logoAlt from "../../web/app/logo-alt.png";
 import portalBackground from "../../web/public/images/centro-operaciones-panoramica.png";
 
@@ -21,7 +21,7 @@ export default function PortalPage() {
         style={{ backgroundImage: `linear-gradient(rgba(0, 0, 89, .56), rgba(0, 0, 89, .56)), url(${portalBackground.src})` }}
       >
         <div className="accessCard">
-          <LoginForm siteKey={process.env.TURNSTILE_SITE_KEY} allowPasswordRecovery={localPasswordRecoveryEnabled()} />
+          <LoginForm siteKey={process.env.TURNSTILE_SITE_KEY} allowPasswordRecovery={passwordRecoveryEnabled()} />
           <Link className="accountActivationLink" href="/activar">Activar cuenta</Link>
         </div>
       </section>

@@ -14,7 +14,7 @@ namespace TransporteForwarders.Api.Modules.Identity.Presentation;
 
 internal static class PasswordRecoveryEndpoints
 {
-    public sealed record RecoveryRequest(string? Email);
+    public sealed record RecoveryRequest(string? Email, string? TurnstileToken);
     public sealed record ResetRequest(string? Token, string? Password);
     private static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(30);
     private static readonly TimeSpan ReissueInterval = TimeSpan.FromMinutes(1);
@@ -26,14 +26,17 @@ internal static class PasswordRecoveryEndpoints
     }
 
     private static async Task<IResult> Request(RecoveryRequest input, UserManager<PortalUser> users, PortalDbContext db,
-        DevelopmentRecoveryMailbox mailbox, CancellationToken ct)
+        DevelopmentRecoveryMailbox mailbox, RecoveryDeliverySettings settings, RecoveryEmailQueue queue,
+        TurnstileVerifier turnstile, CancellationToken ct)
     {
-        if (!mailbox.Enabled) return Results.NotFound();
+        if (!settings.Enabled) return Results.NotFound();
+        if (settings.Live && !await turnstile.VerifyRecoveryAsync(input.TurnstileToken, ct))
+            return Results.BadRequest(new { message = "Completa la verificación y vuelve a intentar." });
 
         var started = Stopwatch.GetTimestamp();
         var email = input.Email?.Trim();
-        if (email is { Length: > 0 and <= 254 } && email.EndsWith("@example.invalid", StringComparison.OrdinalIgnoreCase))
-            await Issue(email, users, db, mailbox, ct);
+        if (settings.AllowsAddress(email))
+            await Issue(email!, users, db, mailbox, settings, queue, ct);
 
         // Keep the same message and a response-time floor for known and unknown addresses.
         var remaining = TimeSpan.FromMilliseconds(350) - Stopwatch.GetElapsedTime(started);
@@ -42,7 +45,7 @@ internal static class PasswordRecoveryEndpoints
     }
 
     private static async Task Issue(string email, UserManager<PortalUser> users, PortalDbContext db,
-        DevelopmentRecoveryMailbox mailbox, CancellationToken ct)
+        DevelopmentRecoveryMailbox mailbox, RecoveryDeliverySettings settings, RecoveryEmailQueue queue, CancellationToken ct)
     {
         var user = await users.FindByEmailAsync(email);
         if (user is null) return;
@@ -51,7 +54,7 @@ internal static class PasswordRecoveryEndpoints
         await db.LockIdentityUserAsync(user.Id, ct);
         await db.Entry(user).ReloadAsync(ct);
         if (user.Email is null || !string.Equals(user.Email, email, StringComparison.OrdinalIgnoreCase) ||
-            !await Eligible(user, users, db, ct)) return;
+            !await Eligible(user, users, db, settings, ct)) return;
 
         var ticket = await db.PasswordRecoveries.FindAsync([user.Id], ct);
         var now = DateTimeOffset.UtcNow;
@@ -65,18 +68,20 @@ internal static class PasswordRecoveryEndpoints
         var secret = WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(32));
         ticket.TokenHash = Digest(secret);
         ticket.SecurityStamp = user.SecurityStamp;
-        ticket.ProtectedDevelopmentLink = mailbox.Store(user.Id, secret);
+        ticket.ProtectedDevelopmentLink = settings.LocalMailbox ? mailbox.Store(user.Id, secret) : null;
         ticket.IssuedAt = now;
         ticket.ExpiresAt = now.Add(Lifetime);
+        if (settings.Live || settings.Preview) queue.Enqueue(ticket, user.Email, settings.CreateLink(secret));
+        else RecoveryEmailQueue.Clear(ticket);
         Audit(db, user.Id, "auth.password.recovery_requested");
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
     }
 
     private static async Task<IResult> Reset(ResetRequest input, UserManager<PortalUser> users, SignInManager<PortalUser> signIn,
-        PortalDbContext db, DevelopmentRecoveryMailbox mailbox, HttpContext http, CancellationToken ct)
+        PortalDbContext db, RecoveryDeliverySettings settings, HttpContext http, CancellationToken ct)
     {
-        if (!mailbox.Enabled) return Results.NotFound();
+        if (!settings.Enabled) return Results.NotFound();
         if (input.Token is not { Length: 43 } || !input.Token.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_'))
             return InvalidLink();
 
@@ -91,7 +96,7 @@ internal static class PasswordRecoveryEndpoints
         var user = await users.FindByIdAsync(owner.Value.ToString());
         if (user is null || ticket is null || ticket.TokenHash != digest ||
             ticket.ExpiresAt <= DateTimeOffset.UtcNow || ticket.SecurityStamp != user.SecurityStamp ||
-            !await Eligible(user, users, db, ct)) return InvalidLink();
+            !await Eligible(user, users, db, settings, ct)) return InvalidLink();
 
         if (input.Password is not { Length: >= 12 and <= 256 })
             return Results.BadRequest(new { message = "Revisa los requisitos de la contraseña." });
@@ -114,6 +119,7 @@ internal static class PasswordRecoveryEndpoints
         ticket.TokenHash = null;
         ticket.SecurityStamp = null;
         ticket.ProtectedDevelopmentLink = null;
+        RecoveryEmailQueue.Clear(ticket);
         Audit(db, user.Id, "auth.password.reset");
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
@@ -124,10 +130,10 @@ internal static class PasswordRecoveryEndpoints
         return Results.NoContent();
     }
 
-    private static async Task<bool> Eligible(PortalUser user, UserManager<PortalUser> users, PortalDbContext db, CancellationToken ct)
+    private static async Task<bool> Eligible(PortalUser user, UserManager<PortalUser> users, PortalDbContext db, RecoveryDeliverySettings settings, CancellationToken ct)
     {
         if (!user.IsActive || !user.EmailConfirmed || user.SecurityStamp is null ||
-            user.Email?.EndsWith("@example.invalid", StringComparison.OrdinalIgnoreCase) != true)
+            !settings.AllowsAddress(user.Email))
             return false;
 
         var summary = await AuthEndpoints.GetSummary(user, users, db, ct);
