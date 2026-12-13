@@ -37,7 +37,10 @@ Se probó la revisión `ad9a51e` con cuentas ficticias, PostgreSQL local, almace
 ## Se puede avanzar ahora en local
 
 - [x] Corregir «Solicitar cambio» y verificar por HTTP local que un reintento reutiliza el identificador y conserva una sola solicitud.
-- [ ] Prioridad 1. Probar vencimiento de oferta y de enlace de recuperación con fecha controlada, y pérdida de conexión o reintento desde la PWA. Repetir cotización, seguimiento y documentos con una sola operación ficticia de punta a punta.
+- [x] Ofertas vencidas, con fechas controladas en PostgreSQL local. El cliente no pudo aceptar una oferta vencida y Operaciones no pudo convertir una que venció después de ser aceptada. No se creó un pedido y la solicitud vencida volvió a revisión al editarla.
+- [x] Enlace de recuperación vencido, con la fecha de caducidad ajustada en la base de pruebas. Se rechazó el enlace sin cambiar la contraseña ni invalidar la sesión. Se solicitó otro mediante el buzón simulado y el enlace anterior siguió inválido.
+- [x] Reintento del conductor, en Chrome con vista móvil. Sin conexión se bloquearon los cambios. Al reconectar se recuperó el viaje. Tras perder la respuesta después del guardado, «Volver a consultar» mostró el hito ya guardado. La versión anterior se rechazó y el historial quedó con un solo evento por hito.
+- [ ] Prioridad 1. Repetir cotización, seguimiento y documentos con una sola operación ficticia de punta a punta.
 - [ ] Prioridad 2. Preparar plantillas para flota y vencimientos, tarifas, empresas y conductores. Definir quién revisará cada archivo y cómo se tratarán filas duplicadas, incompletas o con fechas inválidas.
 - [ ] Preparar un procedimiento de alta y reemplazo de MFA, baja de accesos, actualización y reversión de la API. Ensayar respaldo y restauración de PostgreSQL en una base separada.
 - [ ] Revisar rendimiento con datos ficticios representativos. Medir tiempos del listado de pedidos, métricas y cotizaciones para tener una referencia antes del despliegue.
