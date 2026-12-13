@@ -21,7 +21,7 @@ internal static class StaffMfaProvisioning
         if (user is null) throw new InvalidOperationException("Development staff account not found.");
 
         await using var transaction = await db.Database.BeginTransactionAsync();
-        await StaffMfaEndpoints.LockUser(db, user.Id, CancellationToken.None);
+        await db.LockIdentityUserAsync(user.Id, CancellationToken.None);
         await db.Entry(user).ReloadAsync();
         if (!user.IsActive || !user.EmailConfirmed || !StaffMfaEndpoints.IsStaff(await users.GetRolesAsync(user)))
             throw new InvalidOperationException("The local account must be active staff.");

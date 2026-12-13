@@ -1,12 +1,15 @@
 import { NextRequest } from "next/server";
 import { apiOrigin, cookieName, portalOrigin } from "../../../../lib/api";
+import { localPasswordRecoveryEnabled } from "../../../../lib/local-password-recovery";
 
 const mfaCookie = process.env.NODE_ENV === "development" ? "tf.mfa.dev" : "__Host-tf.mfa";
-const pendingActions = new Set(["login", "logout", "mfa-enroll", "mfa-verify", "mfa-cancel", "change-password"]);
-const permitted = new Map([["login", "POST"], ["logout", "POST"], ["me", "GET"], ["change-password", "POST"], ["accept-invitation", "POST"], ["activate-driver", "POST"], ["mfa-enroll", "POST"], ["mfa-verify", "POST"], ["mfa-cancel", "POST"]]);
+const pendingActions = new Set(["login", "logout", "mfa-enroll", "mfa-verify", "mfa-cancel", "change-password", "reset-password"]);
+const permitted = new Map([["login", "POST"], ["logout", "POST"], ["me", "GET"], ["change-password", "POST"], ["accept-invitation", "POST"], ["activate-driver", "POST"], ["mfa-enroll", "POST"], ["mfa-verify", "POST"], ["mfa-cancel", "POST"], ["forgot-password", "POST"], ["reset-password", "POST"]]);
 
 async function proxy(req: NextRequest, ctx: { params: Promise<{ action: string }> }) {
   const { action } = await ctx.params;
+  if ((action === "forgot-password" || action === "reset-password") && !localPasswordRecoveryEnabled())
+    return new Response(null, { status: 404 });
   if (permitted.get(action) !== req.method) return new Response(null, { status: 404 });
   if (req.method === "POST" && (req.headers.get("origin") !== portalOrigin() ||
       req.headers.get("sec-fetch-site") === "cross-site" || req.headers.get("x-tf-request") !== "portal"))
@@ -22,7 +25,7 @@ async function proxy(req: NextRequest, ctx: { params: Promise<{ action: string }
     if (req.method === "POST") {
       headers.set("origin", portalOrigin());
       headers.set("x-tf-request", "portal");
-      if (action === "login" || action === "change-password" || action === "accept-invitation" || action === "activate-driver" || action === "mfa-enroll" || action === "mfa-verify") {
+      if (action !== "logout" && action !== "mfa-cancel") {
         if (!req.headers.get("content-type")?.toLowerCase().startsWith("application/json"))
           return new Response(null, { status: 415 });
         const length = Number(req.headers.get("content-length") ?? "0");

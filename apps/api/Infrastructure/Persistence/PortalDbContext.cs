@@ -15,6 +15,7 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence;
 public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
     : IdentityDbContext<PortalUser, IdentityRole<Guid>, Guid>(options)
 {
+    public DbSet<PasswordRecovery> PasswordRecoveries => Set<PasswordRecovery>();
     public DbSet<StaffAuthenticator> StaffAuthenticators => Set<StaffAuthenticator>();
     public DbSet<Company> Companies => Set<Company>();
     public DbSet<CompanyMembership> Memberships => Set<CompanyMembership>();
@@ -36,6 +37,9 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
     public DbSet<OrderChangeEvent> OrderChangeEvents => Set<OrderChangeEvent>();
     public DbSet<OrderDocument> OrderDocuments => Set<OrderDocument>();
 
+    internal Task LockIdentityUserAsync(Guid id, CancellationToken ct) =>
+        Database.ExecuteSqlInterpolatedAsync($"""SELECT 1 FROM tf.identity_users WHERE "Id" = {id} FOR UPDATE""", ct);
+
     protected override void OnModelCreating(ModelBuilder b)
     {
         base.OnModelCreating(b);
@@ -52,6 +56,16 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
         b.Entity<IdentityRoleClaim<Guid>>().ToTable("identity_role_claims");
         b.Entity<IdentityUserLogin<Guid>>().ToTable("identity_user_logins");
         b.Entity<IdentityUserToken<Guid>>().ToTable("identity_user_tokens");
+        b.Entity<PasswordRecovery>(e =>
+        {
+            e.ToTable("password_recoveries");
+            e.HasKey(x => x.UserId);
+            e.Property(x => x.TokenHash).HasMaxLength(64);
+            e.Property(x => x.SecurityStamp).HasMaxLength(256);
+            e.Property(x => x.ProtectedDevelopmentLink).HasMaxLength(1024);
+            e.HasIndex(x => x.TokenHash).IsUnique().HasFilter("\"TokenHash\" IS NOT NULL");
+            e.HasOne<PortalUser>().WithOne().HasForeignKey<PasswordRecovery>(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
+        });
         b.Entity<StaffAuthenticator>(e =>
         {
             e.ToTable("staff_authenticators");

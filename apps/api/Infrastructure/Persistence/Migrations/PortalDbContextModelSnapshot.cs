@@ -502,6 +502,38 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("TransporteForwarders.Api.Modules.Identity.Domain.PasswordRecovery", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("IssuedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ProtectedDevelopmentLink")
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
+
+                    b.Property<string>("SecurityStamp")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("TokenHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("UserId");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasFilter("\"TokenHash\" IS NOT NULL");
+
+                    b.ToTable("password_recoveries", "tf");
+                });
+
             modelBuilder.Entity("TransporteForwarders.Api.Modules.Identity.Domain.PortalUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1386,6 +1418,15 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Vehicle");
+                });
+
+            modelBuilder.Entity("TransporteForwarders.Api.Modules.Identity.Domain.PasswordRecovery", b =>
+                {
+                    b.HasOne("TransporteForwarders.Api.Modules.Identity.Domain.PortalUser", null)
+                        .WithOne()
+                        .HasForeignKey("TransporteForwarders.Api.Modules.Identity.Domain.PasswordRecovery", "UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("TransporteForwarders.Api.Modules.Identity.Domain.StaffAuthenticator", b =>

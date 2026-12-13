@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Script from "next/script";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import StaffVerification from "./staff-verification";
 
@@ -15,7 +16,7 @@ declare global {
   }
 }
 
-export default function LoginForm({ siteKey }: { siteKey?: string }) {
+export default function LoginForm({ siteKey, allowPasswordRecovery }: { siteKey?: string; allowPasswordRecovery?: boolean }) {
   const router = useRouter();
   const [staffStep, setStaffStep] = useState<"enroll" | "verify" | null>(null);
   const [passwordVisible, setPasswordVisible] = useState(false);
@@ -93,6 +94,7 @@ export default function LoginForm({ siteKey }: { siteKey?: string }) {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>{passwordVisible && <path d="M3 3 21 21"/>}</svg>
       </button>
     </div>
+    {allowPasswordRecovery && <Link className="textAction" href="/recuperar">Olvidé mi contraseña</Link>}
     {siteKey && <><Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onReady={() => setReady(true)} /><div ref={mount} className="turnstileMount" /></>}
     {error && <p role="alert" className="loginError">{error}</p>}
     <button type="submit" disabled={pending || Boolean(siteKey && !token)}>{pending ? "Ingresando..." : "Ingresar"}</button>

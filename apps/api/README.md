@@ -92,3 +92,12 @@ En local, usar una base aislada transfwd_mfa_dev en loopback, aplicar StaffAuthe
 La contraseña correcta emite una sesión provisional de cinco minutos, separada de la sesión principal. El alta muestra el QR una sola vez y entrega diez códigos de respaldo después de verificar el primer código de la app. La API cifra la clave con Data Protection, registra la última ventana usada y guarda hashes de los códigos de respaldo. Un código de respaldo usado se elimina dentro de la misma transacción. Activación, uso de respaldo e intentos fallidos se auditan sin incluir los códigos.
 
 Para repetir la verificación, ejecutar apps/api/scripts/Test-StaffMfaLocal.ps1 con el portal en localhost:3001, TF_DEV_FIXTURE_PASSWORD y ConnectionStrings__Portal apuntando a transfwd_mfa_dev. El primer ensayo requiere cuentas sin enrolar. La opción -ReplaceExisting reinicia ambos autenticadores solo dentro de esa base ficticia. Antes del piloto falta habilitar un proceso de alta y reemplazo controlado para personal real y asegurar el almacenamiento de las claves de Data Protection.
+
+
+## Recuperación de contraseña en local
+
+En la API de desarrollo, activar PasswordRecovery__DevelopmentMailbox=true y aplicar la migración PasswordRecovery. En el portal local, activar PORTAL_ENABLE_LOCAL_RECOVERY=true. Configurar Portal__Origin y PORTAL_ORIGIN con la misma dirección local. El buzón solo acepta cuentas ficticias @example.invalid en una base de desarrollo de loopback. No realiza envíos externos.
+
+Para leer el último enlace vigente, ejecutar --read-dev-password-recovery desde la consola de desarrollo con PasswordRecovery__Email y la misma configuración de base, origen y Data Protection que usa la API. El enlace se guarda cifrado para este buzón. El hash del código, su vencimiento y la versión de seguridad de la cuenta se comprueban en base. El cambio de contraseña consume el enlace, revoca las sesiones anteriores y conserva el autenticador y los códigos de respaldo.
+
+La suite apps/api/scripts/Test-PasswordRecoveryLocal.ps1 usa la base dedicada transfwd_recovery_dev con las cuentas ficticias de --provision-dev-fixtures. Configurar Portal__RequireStaffMfa=true para la prueba de personal. Usar -ReplaceExistingMfa para repetir sobre las mismas cuentas ficticias. La recuperación por correo real requiere integrar y validar el proveedor de envío antes del piloto.

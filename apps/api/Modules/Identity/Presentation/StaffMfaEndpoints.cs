@@ -67,7 +67,7 @@ internal static class StaffMfaEndpoints
     {
         var stamp = user.SecurityStamp;
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
-        await LockUser(db, user.Id, ct);
+        await db.LockIdentityUserAsync(user.Id, ct);
         await db.Entry(user).ReloadAsync(ct);
         if (user.SecurityStamp != stamp || !user.IsActive || !user.EmailConfirmed ||
             user.LockoutEnd > DateTimeOffset.UtcNow) return AuthEndpoints.InvalidCredentials();
@@ -179,7 +179,7 @@ internal static class StaffMfaEndpoints
         if (principal is null || !Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
             return null;
 
-        await LockUser(db, userId, ct);
+        await db.LockIdentityUserAsync(userId, ct);
         var user = await users.FindByIdAsync(userId.ToString());
         var state = await db.StaffAuthenticators.FindAsync([userId], ct);
         var challenge = principal.FindFirstValue(ChallengeClaim);
@@ -219,9 +219,6 @@ internal static class StaffMfaEndpoints
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
     }
-
-    internal static Task LockUser(PortalDbContext db, Guid id, CancellationToken ct) =>
-        db.Database.ExecuteSqlInterpolatedAsync($"""SELECT 1 FROM tf.identity_users WHERE "Id" = {id} FOR UPDATE""", ct);
 
     internal static void Audit(PortalDbContext db, PortalUser user, string action) =>
         db.AuditEvents.Add(new AuditEvent { ActorUserId = user.Id, ResourceId = user.Id, Action = action });

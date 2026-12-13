@@ -12,6 +12,7 @@ using Microsoft.EntityFrameworkCore;
 using TransporteForwarders.Api.Infrastructure.Persistence;
 using TransporteForwarders.Api.Modules.Customers.Presentation;
 using TransporteForwarders.Api.Modules.Identity.Domain;
+using TransporteForwarders.Api.Modules.Identity.Infrastructure;
 using TransporteForwarders.Api.Modules.Identity.Presentation;
 using TransporteForwarders.Api.Modules.Tracking.Presentation;
 using TransporteForwarders.Api.Modules.Fleet.Presentation;
@@ -128,6 +129,7 @@ builder.Services.AddAuthorization(o =>
     o.AddPolicy("ManageDrivers", p => p.RequireRole(PortalRoles.Operations, PortalRoles.Administrator));
 });
 builder.Services.AddHttpClient<TurnstileVerifier>(client => client.Timeout = TimeSpan.FromSeconds(8));
+builder.Services.AddSingleton<DevelopmentRecoveryMailbox>();
 builder.Services.AddSingleton<DocumentStorage>();
 builder.Services.AddSingleton<DocumentScanner>();
 builder.Services.AddRateLimiter(o =>
@@ -146,6 +148,9 @@ builder.Services.AddRateLimiter(o =>
         context.Items[StaffMfaEndpoints.RateIdentityKey] as string ??
             "ip:" + (context.Connection.RemoteIpAddress?.ToString() ?? "unknown"),
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    o.AddPolicy("password-recovery", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 18, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
     o.AddPolicy("login", http => RateLimitPartition.GetFixedWindowLimiter(
         http.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions
         {
@@ -164,6 +169,11 @@ if (proxyAddresses.Length > 0) app.UseForwardedHeaders();
 if (args.Contains("--issue-staff-mfa", StringComparer.Ordinal) || args.Contains("--replace-staff-mfa", StringComparer.Ordinal))
 {
     await StaffMfaProvisioning.IssueAsync(app, connection, args.Contains("--replace-staff-mfa", StringComparer.Ordinal));
+    return;
+}
+if (args.Contains("--read-dev-password-recovery", StringComparer.Ordinal))
+{
+    await RecoveryMailboxReader.ReadAsync(app, connection);
     return;
 }
 app.UseExceptionHandler();

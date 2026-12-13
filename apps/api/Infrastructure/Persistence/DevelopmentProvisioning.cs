@@ -50,10 +50,18 @@ public static class DevelopmentProvisioning
     }
     internal static void RequireLocalDatabase(WebApplication app, string connection)
     {
-        var cs = new NpgsqlConnectionStringBuilder(connection);
-        if (!app.Environment.IsDevelopment() || cs.Host is not ("localhost" or "127.0.0.1") || cs.Database is not ("transfwd_dev" or "transfwd_mfa_dev"))
+        if (!IsLocalDatabase(app.Environment, connection))
             throw new InvalidOperationException("Development fixtures require the isolated local database.");
     }
+
+    internal static bool IsLocalDatabase(IWebHostEnvironment environment, string? connection)
+    {
+        if (!environment.IsDevelopment() || string.IsNullOrWhiteSpace(connection)) return false;
+        var cs = new NpgsqlConnectionStringBuilder(connection);
+        return cs.Host is "localhost" or "127.0.0.1" &&
+            cs.Database is "transfwd_dev" or "transfwd_mfa_dev" or "transfwd_recovery_dev";
+    }
+
     private static void Check(IdentityResult result)
     {
         if (!result.Succeeded) throw new InvalidOperationException("Fixture provisioning failed: " + string.Join(", ", result.Errors.Select(e => e.Code)));
