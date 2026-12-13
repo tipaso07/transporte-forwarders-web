@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Script from "next/script";
 import { useRouter } from "next/navigation";
+import StaffVerification from "./staff-verification";
 
 declare global {
   interface Window {
@@ -16,6 +17,7 @@ declare global {
 
 export default function LoginForm({ siteKey }: { siteKey?: string }) {
   const router = useRouter();
+  const [staffStep, setStaffStep] = useState<"enroll" | "verify" | null>(null);
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -25,7 +27,7 @@ export default function LoginForm({ siteKey }: { siteKey?: string }) {
   const widget = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!siteKey || !ready || !mount.current || !window.turnstile) return;
+    if (staffStep || !siteKey || !ready || !mount.current || !window.turnstile) return;
     const api = window.turnstile;
     widget.current = api.render(mount.current, {
       sitekey: siteKey, action: "portal-login",
@@ -34,7 +36,7 @@ export default function LoginForm({ siteKey }: { siteKey?: string }) {
       "error-callback": () => setToken(""),
     });
     return () => { if (widget.current) api.remove(widget.current); widget.current = null; };
-  }, [siteKey, ready]);
+  }, [siteKey, ready, staffStep]);
 
   async function login(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -47,7 +49,17 @@ export default function LoginForm({ siteKey }: { siteKey?: string }) {
         headers: { "Content-Type": "application/json", "X-TF-Request": "portal" },
         body: JSON.stringify({ email: form.get("email"), password: form.get("password"), turnstileToken: token || null }),
       });
-      if (r.ok) { const session=await r.json(); router.replace(session.roles?.includes("Driver")?"/conductor/inicio":"/dashboard"); router.refresh(); return; }
+      if (r.status === 202) {
+        const data = await r.json();
+        if (data.next === "enroll" || data.next === "verify") {
+          setStaffStep(data.next);
+          return;
+        }
+      } else if (r.ok) {
+        const session = await r.json();
+        enter(session.roles);
+        return;
+      }
       setError(r.status === 429 ? "Demasiados intentos. Espera un momento." : r.status === 401 ? "Usuario o contraseña incorrectos." : "No se pudo iniciar sesión. Inténtalo más tarde.");
     } catch { setError("No se pudo conectar con el servicio."); }
     finally {
@@ -56,6 +68,21 @@ export default function LoginForm({ siteKey }: { siteKey?: string }) {
     }
   }
 
+  function enter(roles: string[]) {
+    router.replace(roles.includes("Driver") ? "/conductor/inicio" : "/dashboard");
+    router.refresh();
+  }
+
+  async function restartLogin() {
+    await fetch("/api/auth/mfa-cancel", {
+      method: "POST", headers: { "X-TF-Request": "portal" }, signal: AbortSignal.timeout(3000),
+    }).catch(() => null);
+    setStaffStep(null);
+    setPasswordVisible(false);
+    setError("");
+  }
+
+  if (staffStep) return <StaffVerification initial={staffStep} onDone={enter} onBack={() => void restartLogin()} />;
   return <form onSubmit={login}>
     <label htmlFor="portal-user">Correo electrónico</label>
     <input id="portal-user" name="email" type="email" placeholder="Correo asignado" autoComplete="username" required maxLength={254} />

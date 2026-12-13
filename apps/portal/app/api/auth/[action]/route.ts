@@ -1,7 +1,9 @@
 import { NextRequest } from "next/server";
 import { apiOrigin, cookieName, portalOrigin } from "../../../../lib/api";
 
-const permitted = new Map([["login", "POST"], ["logout", "POST"], ["me", "GET"], ["change-password", "POST"], ["accept-invitation", "POST"], ["activate-driver", "POST"]]);
+const mfaCookie = process.env.NODE_ENV === "development" ? "tf.mfa.dev" : "__Host-tf.mfa";
+const pendingActions = new Set(["login", "logout", "mfa-enroll", "mfa-verify", "mfa-cancel", "change-password"]);
+const permitted = new Map([["login", "POST"], ["logout", "POST"], ["me", "GET"], ["change-password", "POST"], ["accept-invitation", "POST"], ["activate-driver", "POST"], ["mfa-enroll", "POST"], ["mfa-verify", "POST"], ["mfa-cancel", "POST"]]);
 
 async function proxy(req: NextRequest, ctx: { params: Promise<{ action: string }> }) {
   const { action } = await ctx.params;
@@ -12,13 +14,15 @@ async function proxy(req: NextRequest, ctx: { params: Promise<{ action: string }
 
   try {
     const headers = new Headers({ accept: "application/json" });
-    const cookie = req.cookies.get(cookieName());
-    if (cookie) headers.set("cookie", cookie.name + "=" + cookie.value);
+    const apiCookies = [req.cookies.get(cookieName())];
+    if (pendingActions.has(action)) apiCookies.push(req.cookies.get(mfaCookie));
+    const cookieHeader = apiCookies.flatMap(cookie => cookie ? [cookie.name + "=" + cookie.value] : []).join("; ");
+    if (cookieHeader) headers.set("cookie", cookieHeader);
     let body: string | undefined;
     if (req.method === "POST") {
       headers.set("origin", portalOrigin());
       headers.set("x-tf-request", "portal");
-      if (action === "login" || action === "change-password" || action === "accept-invitation" || action === "activate-driver") {
+      if (action === "login" || action === "change-password" || action === "accept-invitation" || action === "activate-driver" || action === "mfa-enroll" || action === "mfa-verify") {
         if (!req.headers.get("content-type")?.toLowerCase().startsWith("application/json"))
           return new Response(null, { status: 415 });
         const length = Number(req.headers.get("content-length") ?? "0");
@@ -43,10 +47,10 @@ async function proxy(req: NextRequest, ctx: { params: Promise<{ action: string }
       method: req.method, headers, body, cache: "no-store", redirect: "error",
       signal: AbortSignal.timeout(15000),
     });
-    const outgoing = new Headers({ "cache-control": "no-store", "x-content-type-options": "nosniff" });
+    const outgoing = new Headers({ "cache-control": "no-store", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer" });
     if (upstream.headers.get("content-type")?.includes("application/json")) outgoing.set("content-type", "application/json");
     for (const value of upstream.headers.getSetCookie()) {
-      if (value.startsWith(cookieName() + "=")) outgoing.append("set-cookie", value);
+      if (value.startsWith(cookieName() + "=") || (pendingActions.has(action) && value.startsWith(mfaCookie + "="))) outgoing.append("set-cookie", value);
     }
     // Never return raw upstream exception details.
     if (upstream.status >= 500) return Response.json({ message: "Servicio temporalmente no disponible." }, { status: 503, headers: outgoing });

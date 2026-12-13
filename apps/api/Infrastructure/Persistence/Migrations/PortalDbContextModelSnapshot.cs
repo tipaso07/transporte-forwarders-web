@@ -576,6 +576,45 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
                     b.ToTable("identity_users", "tf");
                 });
 
+            modelBuilder.Entity("TransporteForwarders.Api.Modules.Identity.Domain.StaffAuthenticator", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("ChallengeExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ChallengeHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTimeOffset?>("EnrollmentExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("EnrollmentHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<long?>("LastUsedStep")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ProtectedKey")
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
+
+                    b.PrimitiveCollection<string[]>("RecoveryHashes")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<string>("SetupChallengeHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("staff_authenticators", "tf");
+                });
+
             modelBuilder.Entity("TransporteForwarders.Api.Modules.OrderRecords.Domain.OrderChange", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1347,6 +1386,15 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Vehicle");
+                });
+
+            modelBuilder.Entity("TransporteForwarders.Api.Modules.Identity.Domain.StaffAuthenticator", b =>
+                {
+                    b.HasOne("TransporteForwarders.Api.Modules.Identity.Domain.PortalUser", null)
+                        .WithOne()
+                        .HasForeignKey("TransporteForwarders.Api.Modules.Identity.Domain.StaffAuthenticator", "UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("TransporteForwarders.Api.Modules.OrderRecords.Domain.OrderChange", b =>

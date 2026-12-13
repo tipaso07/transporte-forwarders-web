@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authentication;
+using System.Security.Claims;
 using System.Threading.RateLimiting;
 using System.Net;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -68,7 +70,29 @@ builder.Services.AddIdentity<PortalUser, IdentityRole<Guid>>(options =>
     options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
 }).AddEntityFrameworkStores<PortalDbContext>().AddDefaultTokenProviders();
 
-builder.Services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.Zero);
+builder.Services.AddAuthentication().AddCookie(StaffMfaEndpoints.Scheme, cookie =>
+{
+    cookie.Cookie.Name = StaffMfaEndpoints.CookieName(dev);
+    cookie.Cookie.HttpOnly = true;
+    cookie.Cookie.IsEssential = true;
+    cookie.Cookie.SecurePolicy = dev ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+    cookie.Cookie.SameSite = SameSiteMode.Strict;
+    cookie.Cookie.Path = "/";
+    cookie.ExpireTimeSpan = TimeSpan.FromMinutes(5);
+    cookie.SlidingExpiration = false;
+});
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+{
+    options.ValidationInterval = TimeSpan.Zero;
+    options.OnRefreshingPrincipal = context =>
+    {
+        // Preserve only the proof set when the server completed the second step.
+        if (context.CurrentPrincipal?.HasClaim(StaffMfaEndpoints.MethodClaim, StaffMfaEndpoints.Method) == true &&
+            context.NewPrincipal?.Identity is ClaimsIdentity identity)
+            identity.AddClaim(new Claim(StaffMfaEndpoints.MethodClaim, StaffMfaEndpoints.Method));
+        return Task.CompletedTask;
+    };
+});
 builder.Services.ConfigureApplicationCookie(cookie =>
 {
     cookie.Cookie.Name = dev ? "tf.portal.dev" : "__Host-tf.portal";
@@ -86,7 +110,11 @@ builder.Services.ConfigureApplicationCookie(cookie =>
         if (context.Principal is null) return;
         var users = context.HttpContext.RequestServices.GetRequiredService<UserManager<PortalUser>>();
         var user = await users.GetUserAsync(context.Principal);
-        if (user is null || !user.IsActive || !user.EmailConfirmed) context.RejectPrincipal();
+        if (user is null || !user.IsActive || !user.EmailConfirmed ||
+            ((user.TwoFactorEnabled || (StaffMfaEndpoints.Required(builder.Environment, builder.Configuration) &&
+                (context.Principal.IsInRole(PortalRoles.Administrator) || context.Principal.IsInRole(PortalRoles.Operations)))) &&
+             !context.Principal.HasClaim(StaffMfaEndpoints.MethodClaim, StaffMfaEndpoints.Method)))
+            context.RejectPrincipal();
         // Fixed session expiry: security stamp validation must not extend the ticket.
         context.ShouldRenew = false;
     };
@@ -114,6 +142,10 @@ builder.Services.AddRateLimiter(o =>
         {
             PermitLimit = 20, Window = TimeSpan.FromMinutes(1), QueueLimit = 0, AutoReplenishment = true
         }));
+    o.AddPolicy("mfa", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Items[StaffMfaEndpoints.RateIdentityKey] as string ??
+            "ip:" + (context.Connection.RemoteIpAddress?.ToString() ?? "unknown"),
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
     o.AddPolicy("login", http => RateLimitPartition.GetFixedWindowLimiter(
         http.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions
         {
@@ -129,6 +161,11 @@ if (args.Contains("--provision-dev-fixtures", StringComparer.Ordinal))
     return;
 }
 if (proxyAddresses.Length > 0) app.UseForwardedHeaders();
+if (args.Contains("--issue-staff-mfa", StringComparer.Ordinal) || args.Contains("--replace-staff-mfa", StringComparer.Ordinal))
+{
+    await StaffMfaProvisioning.IssueAsync(app, connection, args.Contains("--replace-staff-mfa", StringComparer.Ordinal));
+    return;
+}
 app.UseExceptionHandler();
 if (!dev) { app.UseHsts(); app.UseHttpsRedirection(); }
 app.Use(async (context, next) =>
@@ -150,6 +187,16 @@ app.Use(async (context, next) =>
 });
 app.UseAuthentication();
 app.UseAuthorization();
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path == "/api/v1/auth/mfa-enroll" || context.Request.Path == "/api/v1/auth/mfa-verify")
+    {
+        var pending = await context.AuthenticateAsync(StaffMfaEndpoints.Scheme);
+        if (pending.Principal?.FindFirstValue(ClaimTypes.NameIdentifier) is string id)
+            context.Items[StaffMfaEndpoints.RateIdentityKey] = "staff:" + id;
+    }
+    await next();
+});
 app.UseRateLimiter();
 app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
 app.MapHealthChecks("/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") }).AllowAnonymous();

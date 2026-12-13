@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using TransporteForwarders.Api.Infrastructure.Persistence;
@@ -20,11 +21,13 @@ public static class AuthEndpoints
         group.MapPost("/logout", Logout).RequireAuthorization();
         group.MapPost("/change-password", ChangePassword).RequireAuthorization().RequireRateLimiting("login");
         group.MapGet("/me", Me).RequireAuthorization();
+        StaffMfaEndpoints.Map(group);
         return routes;
     }
 
     private static async Task<IResult> Login(LoginRequest input, UserManager<PortalUser> users,
-        SignInManager<PortalUser> signIn, PortalDbContext db, TurnstileVerifier turnstile, CancellationToken ct)
+        SignInManager<PortalUser> signIn, PortalDbContext db, TurnstileVerifier turnstile, HttpContext http,
+        IWebHostEnvironment environment, IConfiguration configuration, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(input.Email) || input.Email.Length > 254 ||
             string.IsNullOrEmpty(input.Password) || input.Password.Length > 256)
@@ -46,18 +49,23 @@ public static class AuthEndpoints
         }
         var result = await signIn.CheckPasswordSignInAsync(user, input.Password, lockoutOnFailure: true);
         // Do not disclose account existence, lockout or confirmation status.
-        if (!result.Succeeded || user.TwoFactorEnabled)
+        if (!result.Succeeded)
             return InvalidCredentials();
         var summary = await GetSummary(user, users, db, ct);
         if (summary.Roles.Length == 0 && summary.Companies.Length == 0)
             return InvalidCredentials();
+        var staff = StaffMfaEndpoints.IsStaff(summary.Roles);
+        if (staff && (user.TwoFactorEnabled || StaffMfaEndpoints.Required(environment, configuration)))
+            return await StaffMfaEndpoints.Begin(http, user, db, ct);
+        if (user.TwoFactorEnabled) return InvalidCredentials();
+        await http.SignOutAsync(StaffMfaEndpoints.Scheme);
         // Audit before issuing the session cookie.
         db.AuditEvents.Add(new AuditEvent { ActorUserId = user.Id, Action = "auth.login", ResourceId = user.Id });
         await db.SaveChangesAsync(ct);
         await signIn.SignInAsync(user, isPersistent: false);
         return Results.Ok(summary);
     }
-    private static IResult InvalidCredentials() =>
+    internal static IResult InvalidCredentials() =>
         Results.Json(new { message = "Usuario o contraseña incorrectos." }, statusCode: 401);
 
     private static async Task<IResult> Me(HttpContext http, UserManager<PortalUser> users, PortalDbContext db, CancellationToken ct)
@@ -101,7 +109,7 @@ public static class AuthEndpoints
         await signIn.SignOutAsync();
         return Results.NoContent();
     }
-    private static async Task<SessionSummary> GetSummary(PortalUser user, UserManager<PortalUser> users, PortalDbContext db, CancellationToken ct)
+    internal static async Task<SessionSummary> GetSummary(PortalUser user, UserManager<PortalUser> users, PortalDbContext db, CancellationToken ct)
     {
         var companies = await db.Memberships.AsNoTracking()
             .Where(x => x.UserId == user.Id && x.IsActive && x.Company.IsActive)

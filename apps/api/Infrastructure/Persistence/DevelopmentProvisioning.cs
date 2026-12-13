@@ -11,9 +11,7 @@ public static class DevelopmentProvisioning
     // Explicit command only, development and isolated loopback DB only. No automatic demo data in production.
     public static async Task ProvisionAsync(WebApplication app, string connection)
     {
-        var cs = new NpgsqlConnectionStringBuilder(connection);
-        if (!app.Environment.IsDevelopment() || cs.Host is not ("localhost" or "127.0.0.1") || cs.Database != "transfwd_dev")
-            throw new InvalidOperationException("Development fixtures require the isolated local database.");
+        RequireLocalDatabase(app, connection);
         var password = Environment.GetEnvironmentVariable("TF_DEV_FIXTURE_PASSWORD");
         if (string.IsNullOrWhiteSpace(password)) throw new InvalidOperationException("Set TF_DEV_FIXTURE_PASSWORD securely.");
         using var scope = app.Services.CreateScope();
@@ -49,6 +47,12 @@ public static class DevelopmentProvisioning
                 db.Memberships.Add(new CompanyMembership { CompanyId = company.Id, UserId = user.Id, Role = PortalRoles.Customer });
             await db.SaveChangesAsync();
         }
+    }
+    internal static void RequireLocalDatabase(WebApplication app, string connection)
+    {
+        var cs = new NpgsqlConnectionStringBuilder(connection);
+        if (!app.Environment.IsDevelopment() || cs.Host is not ("localhost" or "127.0.0.1") || cs.Database is not ("transfwd_dev" or "transfwd_mfa_dev"))
+            throw new InvalidOperationException("Development fixtures require the isolated local database.");
     }
     private static void Check(IdentityResult result)
     {

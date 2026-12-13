@@ -15,6 +15,7 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence;
 public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
     : IdentityDbContext<PortalUser, IdentityRole<Guid>, Guid>(options)
 {
+    public DbSet<StaffAuthenticator> StaffAuthenticators => Set<StaffAuthenticator>();
     public DbSet<Company> Companies => Set<Company>();
     public DbSet<CompanyMembership> Memberships => Set<CompanyMembership>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
@@ -51,6 +52,16 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
         b.Entity<IdentityRoleClaim<Guid>>().ToTable("identity_role_claims");
         b.Entity<IdentityUserLogin<Guid>>().ToTable("identity_user_logins");
         b.Entity<IdentityUserToken<Guid>>().ToTable("identity_user_tokens");
+        b.Entity<StaffAuthenticator>(e =>
+        {
+            e.ToTable("staff_authenticators");
+            e.HasKey(x => x.UserId);
+            e.Property(x => x.ProtectedKey).HasMaxLength(1024);
+            e.Property(x => x.ChallengeHash).HasMaxLength(64);
+            e.Property(x => x.SetupChallengeHash).HasMaxLength(64);
+            e.Property(x => x.EnrollmentHash).HasMaxLength(64);
+            e.HasOne<PortalUser>().WithOne().HasForeignKey<StaffAuthenticator>(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
+        });
         b.Entity<Company>(e =>
         {
             e.ToTable("companies");

@@ -83,3 +83,12 @@ Operaciones puede cancelar y liberar la reserva antes del recojo. La reprogramac
 Para probar los flujos nuevos, arrancar apps/web en el puerto 3000 y ejecutar apps/api/scripts/Test-DriverLocal.ps1 -PublicTracking -OrderExceptions -WebProxy con la API y el portal en desarrollo.
 
 Usar /health para comprobar el proceso y /ready para comprobar PostgreSQL. Cuando un proxy de confianza termina TLS, configurar su dirección inmediata como Proxy__KnownAddresses__0. La API solo acepta de esos proxies el esquema indicado de la conexión. Queda por probar el control de solicitudes con la red de despliegue real.
+
+
+## Segundo factor para personal interno
+
+En local, usar una base aislada transfwd_mfa_dev en loopback, aplicar StaffAuthenticator y activar Portal__RequireStaffMfa=true. Crear las cuentas ficticias con --provision-dev-fixtures. La consola local emite un código de activación de un solo uso para la cuenta indicada en StaffMfa__Email con --issue-staff-mfa. Entregar ese código por un canal privado. La cuenta debe pertenecer a Administrador u Operaciones. --replace-staff-mfa es un reinicio explícito para cuentas ficticias: invalida sesiones, el autenticador anterior y sus códigos. El perfil comercial y el conductor mantienen el acceso habitual.
+
+La contraseña correcta emite una sesión provisional de cinco minutos, separada de la sesión principal. El alta muestra el QR una sola vez y entrega diez códigos de respaldo después de verificar el primer código de la app. La API cifra la clave con Data Protection, registra la última ventana usada y guarda hashes de los códigos de respaldo. Un código de respaldo usado se elimina dentro de la misma transacción. Activación, uso de respaldo e intentos fallidos se auditan sin incluir los códigos.
+
+Para repetir la verificación, ejecutar apps/api/scripts/Test-StaffMfaLocal.ps1 con el portal en localhost:3001, TF_DEV_FIXTURE_PASSWORD y ConnectionStrings__Portal apuntando a transfwd_mfa_dev. El primer ensayo requiere cuentas sin enrolar. La opción -ReplaceExisting reinicia ambos autenticadores solo dentro de esa base ficticia. Antes del piloto falta habilitar un proceso de alta y reemplazo controlado para personal real y asegurar el almacenamiento de las claves de Data Protection.
