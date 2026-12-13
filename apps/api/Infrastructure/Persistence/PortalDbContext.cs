@@ -23,6 +23,7 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
     public DbSet<CompanyInvitation> Invitations => Set<CompanyInvitation>();
     public DbSet<VehicleType> VehicleTypes => Set<VehicleType>();
+    public DbSet<ComplianceDocument> ComplianceDocuments => Set<ComplianceDocument>();
     public DbSet<Vehicle> Vehicles => Set<Vehicle>();
     public DbSet<VehicleBlock> VehicleBlocks => Set<VehicleBlock>();
     public DbSet<RouteTariff> RouteTariffs => Set<RouteTariff>();
@@ -131,6 +132,19 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
             e.HasIndex(x => x.Plate).IsUnique();
             e.HasIndex(x => new { x.IsActive, x.State, x.TypeId });
             e.HasOne(x => x.Type).WithMany().HasForeignKey(x => x.TypeId).OnDelete(DeleteBehavior.Restrict);
+        });
+        b.Entity<ComplianceDocument>(e =>
+        {
+            e.ToTable("compliance_documents", t => t.HasCheckConstraint("ck_compliance_document_subject",
+                """("Kind" IN ('soat', 'inspection') AND "VehicleId" IS NOT NULL AND "DriverId" IS NULL AND "LicenseCategory" IS NULL) OR ("Kind" = 'license' AND "DriverId" IS NOT NULL AND "VehicleId" IS NULL AND "LicenseCategory" IS NOT NULL)"""));
+            e.Property(x => x.Kind).HasMaxLength(12);
+            e.Property(x => x.DocumentNumber).HasMaxLength(60);
+            e.Property(x => x.LicenseCategory).HasMaxLength(20);
+            e.HasIndex(x => new { x.VehicleId, x.Kind }).IsUnique().HasFilter(""" "IsCurrent" AND "VehicleId" IS NOT NULL """);
+            e.HasIndex(x => new { x.DriverId, x.Kind }).IsUnique().HasFilter(""" "IsCurrent" AND "DriverId" IS NOT NULL """);
+            e.HasOne<Vehicle>().WithMany().HasForeignKey(x => x.VehicleId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<DriverAccount>().WithMany().HasForeignKey(x => x.DriverId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<PortalUser>().WithMany().HasForeignKey(x => x.RecordedBy).OnDelete(DeleteBehavior.Restrict);
         });
         b.Entity<VehicleBlock>(e =>
         {

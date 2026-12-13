@@ -53,9 +53,10 @@ Marcar una tarea cuando se haya comprobado en el entorno que diga el punto. Regi
 
 ## Vencimientos y papeletas de flota
 
-- [ ] Registrar SOAT y revisión técnica por unidad, y licencia por conductor. Pedir placa o conductor asociado, tipo y número del documento, fecha de vencimiento y encargado. Acordar qué comprobantes se guardan y quién puede consultarlos.
-- [ ] Crear una vista interna con filtros para vigentes, por vencer, vencidos y sin datos. Conservar las renovaciones y registrar quién las hizo.
-- [ ] Confirmar destinatario, canal y anticipación para avisos. Propuesta inicial de 30, 15 y 7 días antes del vencimiento, con un solo aviso por documento y umbral. Ensayar primero con alertas internas y destinatarios ficticios.
+- [x] Registro local de SOAT y revisión técnica por unidad, y de licencias por conductor. Guarda número, vencimiento, categoría cuando corresponde e historial de renovaciones. Operaciones registra documentos de flota y licencias. Administración consulta los documentos de flota y puede registrar licencias.
+- [x] Vista interna con filtros para vigentes, por vencer, vencidos y sin registro. Cada renovación conserva la versión anterior y su autor se registra en auditoría.
+- [x] Alertas internas al entrar a la intranet. Se agrupan por vencidos y por tramos de 0 a 7, 8 a 15 y 16 a 30 días, con fecha local de Lima. El aviso refleja la última vigencia registrada.
+- [ ] Validar con el encargado los plazos de aviso y quién recibirá futuras notificaciones por correo, si se autoriza ese canal. Confirmar qué comprobantes se guardarán y su política de acceso.
 - [ ] Confirmar si una vigencia vencida bloquea una asignación o genera una advertencia. Revisar el caso de documentos con datos incompletos.
 - [ ] Validar el costo por consulta y la cobertura de [PlacApi para papeletas en Perú](https://placapi.com/docs/multas-peru) con el encargado. El servicio publicado consulta SUTRAN, SAT de Lima y Callao. Acordar cómo se revisarán otras jurisdicciones.
 - [ ] Diseñar una consulta por placa activa al cierre de cada mes, en hora de Lima. Registrar la fecha y la cobertura por fuente, y tratar una consulta parcial o fallida por separado de un resultado sin papeletas. Controlar reintentos y duplicados para evitar cobros repetidos.

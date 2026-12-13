@@ -51,6 +51,7 @@ export default function PortalShell({session,children}:{session:PortalSession;ch
     ...Object.fromEntries(quotes.map(quote => [workspacePath(session, quote.section), quote.label])),
     [base + "/seguimiento"]: trackingLabel,
     [base + "/flota"]: "Flota",
+    [base + "/vencimientos"]: "Vencimientos",
     [base + "/conductores"]: "Conductores",
     [base + "/tarifas"]: "Tarifas",
     [base + "/empresas"]: "Empresas",
@@ -93,7 +94,7 @@ export default function PortalShell({session,children}:{session:PortalSession;ch
           {link("seguimiento", trackingLabel, "tracking")}
         </>}
         {canOpenWorkspacePage(session, area, "operations") && <>{link("flota", "Flota", "truck")}{link("tarifas", "Tarifas", "quote")}</>}
-        {canOpenWorkspacePage(session, area, "staff") && link("conductores", "Conductores", "users")}
+        {canOpenWorkspacePage(session, area, "staff") && <>{link("conductores", "Conductores", "users")}{link("vencimientos", "Vencimientos", "shield")}</>}
         {canOpenWorkspacePage(session, area, "administrator") && link("empresas", "Empresas", "company")}
       </nav>
       <div className="appSidebarFoot"><Icon name="shield"/><span>{getRoleLabel(session)}</span></div>

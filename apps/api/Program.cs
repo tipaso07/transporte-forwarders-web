@@ -226,6 +226,7 @@ app.MapCompanyEndpoints();
 app.MapCustomerAccessEndpoints();
 app.MapMembershipEndpoints();
 app.MapFleetEndpoints();
+app.MapComplianceEndpoints();
 app.MapQuoteEndpoints();
 app.MapDriverEndpoints();
 app.MapDashboardEndpoints();

@@ -450,6 +450,62 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
                     b.ToTable("driver_invitations", "tf");
                 });
 
+            modelBuilder.Entity("TransporteForwarders.Api.Modules.Fleet.Domain.ComplianceDocument", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("DocumentNumber")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<Guid?>("DriverId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("ExpiresOn")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("IsCurrent")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)");
+
+                    b.Property<string>("LicenseCategory")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTimeOffset>("RecordedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("RecordedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("VehicleId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecordedBy");
+
+                    b.HasIndex("DriverId", "Kind")
+                        .IsUnique()
+                        .HasFilter(" \"IsCurrent\" AND \"DriverId\" IS NOT NULL ");
+
+                    b.HasIndex("VehicleId", "Kind")
+                        .IsUnique()
+                        .HasFilter(" \"IsCurrent\" AND \"VehicleId\" IS NOT NULL ");
+
+                    b.ToTable("compliance_documents", "tf", t =>
+                        {
+                            t.HasCheckConstraint("ck_compliance_document_subject", "(\"Kind\" IN ('soat', 'inspection') AND \"VehicleId\" IS NOT NULL AND \"DriverId\" IS NULL AND \"LicenseCategory\" IS NULL) OR (\"Kind\" = 'license' AND \"DriverId\" IS NOT NULL AND \"VehicleId\" IS NULL AND \"LicenseCategory\" IS NOT NULL)");
+                        });
+                });
+
             modelBuilder.Entity("TransporteForwarders.Api.Modules.Fleet.Domain.Vehicle", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1480,6 +1536,25 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
                         .HasForeignKey("InvitedBy")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("TransporteForwarders.Api.Modules.Fleet.Domain.ComplianceDocument", b =>
+                {
+                    b.HasOne("TransporteForwarders.Api.Modules.Drivers.Domain.DriverAccount", null)
+                        .WithMany()
+                        .HasForeignKey("DriverId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("TransporteForwarders.Api.Modules.Identity.Domain.PortalUser", null)
+                        .WithMany()
+                        .HasForeignKey("RecordedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TransporteForwarders.Api.Modules.Fleet.Domain.Vehicle", null)
+                        .WithMany()
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("TransporteForwarders.Api.Modules.Fleet.Domain.Vehicle", b =>
