@@ -6,6 +6,7 @@ Marcar una tarea cuando se haya comprobado en el entorno que diga el punto. Regi
 
 ## Disponible en el código
 
+- [x] Extranet de clientes en `/clientes` e intranet de Operaciones y Administración en `/intranet`, con una API y base de datos compartidas. La PWA de conductores conserva su propio acceso.
 - [x] Inicio con métricas según el rol y seguimiento privado con historial de pedidos.
 - [x] Acceso para Cliente, Operaciones, Administrador y Conductor. Una cuenta activa de cliente por empresa, con invitación y baja auditada.
 - [x] Registro de flota, disponibilidad y baja de unidades. Cotización estándar, aprobación comercial, aceptación y conversión a pedido. La cotización Spot permite que Operaciones publique alternativas y cotice el importe manualmente.
@@ -21,6 +22,8 @@ Marcar una tarea cuando se haya comprobado en el entorno que diga el punto. Regi
 
 - [ ] Repetir el recorrido completo con dos empresas ficticias, un usuario de Operaciones y un conductor. Cotizar, aprobar, aceptar, convertir, asignar, completar los tres hitos, compartir un documento y verificar el seguimiento público y privado.
 - [ ] Ensayar la solicitud de acceso con una empresa ficticia, verificar el contacto, aprobar o rechazar y emitir la invitación manualmente. Confirmar quién será el encargado del piloto y el tratamiento de solicitudes rechazadas.
+- [x] Matriz local verificada con cuentas ficticias de Cliente, Operaciones, Administración y Conductor. Se comprobaron rutas directas, menús y permisos en la API.
+- [ ] Repetir la matriz de acceso al desplegar el piloto. Cliente y Conductor sin acceso a la intranet, personal interno sin acceso a la extranet y Administración sin acciones exclusivas de Operaciones.
 - [ ] Repetir pruebas de permisos. Comprobar que una empresa no pueda ver ni descargar los datos de otra y que un conductor solo pueda avanzar su viaje. Revisar qué datos salen en la consulta pública y en los registros técnicos.
 - [ ] Probar casos de error y concurrencia. Tarifa ausente, oferta vencida, unidad ocupada, doble reserva Spot, conductor reasignado, corrección de hito y caída de red en mitad de una acción.
 - [ ] Repetir pruebas de acceso y recuperación. Enlace vencido o ya usado, revocación de sesiones, código de respaldo de un solo uso y recuperación sin desactivar el autenticador. Usar el buzón y simulador locales.
@@ -47,6 +50,16 @@ Marcar una tarea cuando se haya comprobado en el entorno que diga el punto. Regi
 - [ ] **Empresas y accesos.** Elegir empresas del piloto y un contacto autorizado por empresa. Confirmar quién tendrá acceso de Operaciones o Administración y quién hará las altas y bajas.
 - [ ] **Conductores.** Validar quiénes participarán, qué datos se necesitan para el alta, cómo recibirán su invitación y cómo se reasigna un viaje ante una ausencia.
 - [ ] **Operación y visibilidad.** Confirmar cancelaciones después del recojo, correcciones tras la entrega, documentos visibles al cliente, plazos de conservación y contacto de soporte. Confirmar si Operaciones ve todos los clientes o una cartera asignada.
+
+## Vencimientos y papeletas de flota
+
+- [ ] Registrar SOAT y revisión técnica por unidad, y licencia por conductor. Pedir placa o conductor asociado, tipo y número del documento, fecha de vencimiento y encargado. Acordar qué comprobantes se guardan y quién puede consultarlos.
+- [ ] Crear una vista interna con filtros para vigentes, por vencer, vencidos y sin datos. Conservar las renovaciones y registrar quién las hizo.
+- [ ] Confirmar destinatario, canal y anticipación para avisos. Propuesta inicial de 30, 15 y 7 días antes del vencimiento, con un solo aviso por documento y umbral. Ensayar primero con alertas internas y destinatarios ficticios.
+- [ ] Confirmar si una vigencia vencida bloquea una asignación o genera una advertencia. Revisar el caso de documentos con datos incompletos.
+- [ ] Validar el costo por consulta y la cobertura de [PlacApi para papeletas en Perú](https://placapi.com/docs/multas-peru) con el encargado. El servicio publicado consulta SUTRAN, SAT de Lima y Callao. Acordar cómo se revisarán otras jurisdicciones.
+- [ ] Diseñar una consulta por placa activa al cierre de cada mes, en hora de Lima. Registrar la fecha y la cobertura por fuente, y tratar una consulta parcial o fallida por separado de un resultado sin papeletas. Controlar reintentos y duplicados para evitar cobros repetidos.
+- [ ] Probar el proceso con respuestas simuladas y placas ficticias. Programar consultas reales solo después de autorizar proveedor, presupuesto y entorno. Mantener la clave del proveedor en la API.
 
 ## Antes de abrir el piloto
 
