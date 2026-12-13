@@ -1,6 +1,7 @@
 "use client";
 import { useCallback,useEffect,useState,type FormEvent } from "react";
 import OrderRecords from "./order-records";
+import TrackingCredential from "./tracking-credential";
 import OrderProgress,{orderStates} from "./order-progress";
 type Order={id:string;number:number;company:string;model:string;origin:string;destination:string;pickupDate:string;deliveryDate:string;weightKg:number;volumeM3:number;amount:number;currency:string;conditions:string;description:string;clientReference:string;purchaseOrder:string;guideReference:string;sender:string;pickupAddress:string;recipient:string;deliveryAddress:string;packagesCount:number|null;state:string;version:number;driverId:string|null;driverName:string|null};
 const code=(n:number)=>"TF-"+String(n).padStart(6,"0");
@@ -38,6 +39,7 @@ export default function OrderManager({operations}:{operations:boolean}){
     <OrderRecords key={selected.id} orderId={selected.id} operations={operations}
       canRequest={["request_registered","service_confirmed","pickup_scheduled","unit_assigned"].includes(selected.state)}
       onChanged={()=>{setEditing(false);void load()}}/>
+    {operations&&<TrackingCredential key={"credential-" + selected.id} code={code(selected.number)}/>}
     <OrderProgress key={selected.id+selected.version} order={selected} operations={operations} onChanged={()=>{setEditing(false);setNotice("Pedido actualizado.");void load()}}/>
     </section>}
   </>;

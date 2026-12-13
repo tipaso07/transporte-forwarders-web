@@ -1,5 +1,5 @@
 # Integration regression checks for the driver PWA. Test-only accounts and orders on localhost.
-param([switch]$PublicTracking)
+param([switch]$PublicTracking, [switch]$OrderExceptions, [switch]$WebProxy)
 $ErrorActionPreference='Stop'
 $base='http://localhost:3001';$h=@{Origin=$base;'X-TF-Request'='portal'};$pw=$env:TF_DEV_FIXTURE_PASSWORD
 if([string]::IsNullOrWhiteSpace($pw)){throw 'Set TF_DEV_FIXTURE_PASSWORD in the current session.'}
@@ -93,6 +93,21 @@ if($PublicTracking){
  Check (Track $code $trackingKey $h) 403 'Lookup requires the website origin'
  $r=Track $code $trackingKey
  Check $r 200 'Anonymous lookup before pickup'
+
+ if ($WebProxy) {
+    $credentialUrl="$base/api/tracking-credential?code=$code"
+    Check (Invoke-WebRequest $credentialUrl -WebSession $a -SkipHttpErrorCheck) 403 'Portal BFF protects tracking credential'
+    Check (Invoke-WebRequest $credentialUrl -WebSession $ops -SkipHttpErrorCheck) 200 'Operations reads credential metadata through portal'
+    $publicUrl='http://localhost:3000/api/tracking'
+    $publicHeaders=@{Origin='http://localhost:3000';'X-TF-Request'='tracking'}
+    $lookup=@{code=$code;key=$trackingKey}|ConvertTo-Json -Compress
+    $result=Invoke-WebRequest $publicUrl -Method POST -ContentType 'application/json' -Headers $publicHeaders -Body $lookup -SkipHttpErrorCheck
+    Check $result 200 'Public website forwards authorized lookup'
+    $publicFields=(($result.Content|ConvertFrom-Json).PSObject.Properties.Name | Sort-Object) -join ','
+    if ($publicFields -ne 'code,milestones,scheduledDelivery,scheduledPickup,state' -or $result.Headers.'Cache-Control' -notcontains 'no-store') {throw 'Public website response reveals unexpected fields or can be cached'}
+    $publicHeaders.Origin='https://untrusted.example.invalid'
+    Check (Invoke-WebRequest $publicUrl -Method POST -ContentType 'application/json' -Headers $publicHeaders -Body $lookup -SkipHttpErrorCheck) 403 'Public website blocks foreign origin'
+ }
  $publicResult=$r.Content|ConvertFrom-Json
  if($publicResult.state -ne 'pending_pickup' -or $publicResult.milestones.Count -ne 0){throw 'Wrong initial public milestones.'}
  $badKey=-join ('A'*43)
@@ -103,6 +118,28 @@ if($PublicTracking){
  if($wrong.Content -cne $missing.Content){throw 'Lookup discloses order existence.'}
 }
 $version=5
+if ($OrderExceptions) {
+    $timeline=(Read "/api/drivers/timeline?id=$($o1.id)" $ops).Content | ConvertFrom-Json
+    $incident=$timeline | Where-Object state -eq 'incident'
+    if (!$incident.incidentId -or $incident.note -ne 'TEST demora') { throw 'Operations cannot review the reported incident' }
+    $resolution=@{ id=$o1.id; version=5; incidentId=$incident.incidentId; reason='TEST resolved' }
+    Check (Post '/api/drivers/resolve-incident' $resolution $a) 403 'Customer cannot resolve incident'
+    Check (Post '/api/drivers/resolve-incident' $resolution $ops) 200 'Operations resolves incident'
+    $resolution.version=6
+    Check (Post '/api/drivers/resolve-incident' $resolution $ops) 409 'Cannot resolve incident twice'
+    $publicHistory=(Read "/api/drivers/timeline?id=$($o1.id)" $a).Content | ConvertFrom-Json
+    if ($publicHistory | Where-Object { $_.incidentId -or $_.note }) { throw 'Incident details leaked to customer' }
+    Check (Post '/api/drivers/advance' @{id=$o1.id;version=6} $driver) 200 'Driver marks picked up'
+    Check (Post '/api/drivers/cancel' @{id=$o1.id;version=7;reason='TEST'} $ops) 409 'Cannot cancel after pickup'
+    Check (Post '/api/drivers/correct' @{id=$o1.id;version=7;reason='TEST correction'} $ops) 200 'Operations corrects mistaken pickup'
+    if ($PublicTracking) {
+        $corrected=Track $code $trackingKey
+        Check $corrected 200 'Public status after correction'
+        $current=$corrected.Content | ConvertFrom-Json
+        if ($current.state -ne 'pending_pickup' -or $current.milestones.Count -ne 0) { throw 'Corrected milestone is public' }
+    }
+    $version=8
+}
 foreach($expected in @('cargo_picked_up','in_transit','delivered')){
  $r=Post '/api/drivers/advance' @{id=$o1.id;version=$version} $driver;Check $r 200 "Advance $expected"
  $v=$r.Content|ConvertFrom-Json;if($v.state-ne $expected){throw 'Wrong state'};$version=$v.version
@@ -141,4 +178,18 @@ if(($r.Content|ConvertFrom-Json).items[0].id-ne $o2.id){throw 'Wrong default tri
 Check (Post '/api/drivers/account-status' @{id=$did;isActive=$false} $ops) 204 'Revoke access'
 Check (Read '/api/drivers/trips' $driver) 401 'Revoked session denied'
 Check (Post '/api/drivers/assign' @{id=$o2.id;version=4;driverId=$otherId;reason='TEST replacement'} $ops) 200 'Reassignment after revocation'
+
+if ($OrderExceptions) {
+    $tomorrow=[datetime]::UtcNow.AddHours(-5).AddDays(1).ToString('yyyy-MM-dd')
+    $reschedule=@{id=$o2.id;version=5;pickupDate=$tomorrow;deliveryDate=$tomorrow;reason='TEST reschedule'}
+    Check (Post '/api/drivers/reschedule' $reschedule $other) 403 'Driver cannot reschedule'
+    Check (Post '/api/drivers/reschedule' $reschedule $ops) 200 'Operations reschedules before pickup'
+    Check (Post '/api/drivers/reschedule' $reschedule $ops) 409 'Stale reschedule rejected'
+    $orders=((Read '/api/quotes/orders' $ops).Content|ConvertFrom-Json).items
+    $changed=$orders|Where-Object id -eq $o2.id
+    if ($changed.pickupDate -ne $tomorrow -or $changed.deliveryDate -ne $tomorrow -or $changed.driverId -or $changed.state -ne 'pickup_scheduled') { throw 'Reschedule did not update order and clear assignment' }
+    Check (Post '/api/drivers/cancel' @{id=$o2.id;version=6;reason='TEST cancel'} $ops) 200 'Operations cancels before pickup'
+    $remaining=((Read '/api/drivers/trips' $other).Content|ConvertFrom-Json).items
+    if ($remaining | Where-Object id -eq $o2.id) { throw 'Cancelled trip remains assigned' }
+}
 foreach($path in @('/conductor/manifest.webmanifest','/conductor/sw.js','/conductor/icon-192.png','/conductor/icon-512.png')){Check (Read $path (Session)) 200 "PWA asset $path"}

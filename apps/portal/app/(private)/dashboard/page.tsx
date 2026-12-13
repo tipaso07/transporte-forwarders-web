@@ -1,22 +1,51 @@
 import { redirect } from "next/navigation";
-import { getSession } from "../../../lib/api";
+import { getSession, privateApi } from "../../../lib/api";
 import { Icon, type IconName } from "../icons";
 
-type Metric = { label: string; icon: IconName };
+type Metric = { key: string; label: string; icon: IconName };
+const customerMetrics: Metric[] = [
+  { key: "activeOrders", label: "Pedidos activos", icon: "quote" },
+  { key: "inTransit", label: "En tránsito", icon: "truck" },
+  { key: "deliveredOrders", label: "Entregados este mes", icon: "shield" },
+  { key: "pendingQuotes", label: "Cotizaciones pendientes", icon: "quote" },
+];
+const operationsMetrics: Metric[] = [
+  { key: "awaitingAction", label: "Pedidos por atender", icon: "quote" },
+  { key: "availableVehicles", label: "Unidades disponibles", icon: "truck" },
+  { key: "inTransit", label: "En tránsito", icon: "tracking" },
+  { key: "pendingQuotes", label: "Cotizaciones pendientes", icon: "quote" },
+];
+const adminMetrics: Metric[] = [
+  { key: "companies", label: "Empresas activas", icon: "company" },
+  { key: "activeUsers", label: "Usuarios activos", icon: "users" },
+  { key: "roleCount", label: "Roles", icon: "shield" },
+  { key: "auditEvents", label: "Acciones auditadas este mes", icon: "quote" },
+];
+
 export default async function Dashboard() {
   const session = await getSession().catch(() => null);
   if (!session) redirect("/");
-  const admin = session.roles.includes("Administrator");
-  const operations = session.roles.includes("Operations");
-  const metrics: Metric[] = admin
-    ? [{label:"Empresas registradas",icon:"company"},{label:"Usuarios",icon:"users"},{label:"Permisos",icon:"shield"},{label:"Auditoría",icon:"quote"}]
-    : operations
-    ? [{label:"Pedidos por atender",icon:"quote"},{label:"Unidades disponibles",icon:"truck"},{label:"En tránsito",icon:"tracking"},{label:"Solicitudes pendientes",icon:"quote"}]
-    : [{label:"Pedidos activos",icon:"quote"},{label:"En tránsito",icon:"truck"},{label:"Entregados",icon:"shield"},{label:"Cotizaciones pendientes",icon:"quote"}];
+  if (session.roles.includes("Driver")) redirect("/conductor/inicio");
+  const metrics = session.roles.includes("Administrator") ? adminMetrics :
+    session.roles.includes("Operations") ? operationsMetrics : customerMetrics;
+  const data: Record<string, unknown> | null = await privateApi("/api/v1/dashboard/metrics")
+    .then(response => response.ok ? response.json() : null).catch(() => null);
+  const format = new Intl.NumberFormat("es-PE");
   return <>
-    <div className="pageHeading dashboardHeading">{session.companies.length > 0 && <span className="workspaceCompany"><Icon name="company"/>{session.companies[0].name}</span>}</div>
+    {session.companies.length > 0 && <div className="pageHeading dashboardHeading">
+      <span className="workspaceCompany"><Icon name="company" />{session.companies[0].name}</span>
+    </div>}
+    {!data && <p role="status" className="loginError">No se pudieron cargar los indicadores. Vuelve a intentar en unos minutos.</p>}
     <section className="metricGrid" aria-label="Indicadores">
-      {metrics.map(m => <article key={m.label}><div className="metricContent"><div className="metricLabel"><Icon name={m.icon}/><span>{m.label}</span></div><strong aria-label="Sin datos disponibles">—</strong></div></article>)}
+      {metrics.map(item => {
+        const value = data?.[item.key];
+        return <article key={item.key}><div className="metricContent">
+          <div className="metricLabel"><Icon name={item.icon} /><span>{item.label}</span></div>
+          <strong aria-label={typeof value === "number" ? undefined : "Dato no disponible"}>
+            {typeof value === "number" ? format.format(value) : "—"}
+          </strong>
+        </div></article>;
+      })}
     </section>
   </>;
 }

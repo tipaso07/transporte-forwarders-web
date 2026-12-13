@@ -22,7 +22,7 @@ public sealed record OrderStepInput(Guid Id, int Version);
 public sealed record AssignDriverInput(Guid Id, int Version, Guid DriverId, string? Reason);
 public sealed record IncidentInput(Guid Id, int Version, string Reason);
 
-public static class DriverEndpoints
+public static partial class DriverEndpoints
 {
     private static readonly string[] DriverStates = ["unit_assigned", "cargo_picked_up", "in_transit", "at_destination"];
     private static readonly string[] Completed = ["delivered", "cancelled"];
@@ -44,6 +44,7 @@ public static class DriverEndpoints
         group.MapPost("/prepare", Prepare).RequireAuthorization("Operations").RequireRateLimiting("quote");
         group.MapPost("/assign", Assign).RequireAuthorization("Operations").RequireRateLimiting("quote");
         group.MapGet("/timeline", Timeline);
+        MapExceptions(group);
         routes.MapPost("/api/v1/auth/activate-driver", Activate).AllowAnonymous().RequireRateLimiting("login");
         return routes;
     }
@@ -209,13 +210,32 @@ public static class DriverEndpoints
         var operations=actor.IsInRole(PortalRoles.Operations);var userId=Actor(actor);
         if(!await db.TransportOrders.AsNoTracking().AnyAsync(o=>o.Id==id&&(operations||db.Memberships.Any(m=>m.UserId==userId && m.CompanyId==o.CompanyId && m.IsActive && m.Company.IsActive)),ct))
             return Results.NotFound();
-        var events=await db.WorkflowEvents.AsNoTracking().Where(e=>e.OrderId==id&&(e.Action=="orders.created"||e.Action.StartsWith("orders.state.")||e.Action=="orders.incident.reported"))
-            .OrderBy(e=>e.OccurredAt).ThenBy(e=>e.Id).Take(100).Select(e=>new { e.Action,e.OccurredAt,Snapshot=operations&&e.Action=="orders.incident.reported"?e.Snapshot:null }).ToListAsync(ct);
-        return Results.Ok(events.Select(e=>new { state=e.Action=="orders.created"?"request_registered":e.Action=="orders.incident.reported"?"incident":e.Action["orders.state.".Length..],e.OccurredAt, note=IncidentNote(e.Snapshot) }));
+        var events = await db.WorkflowEvents.AsNoTracking()
+            .Where(e => e.OrderId == id && (e.Action == "orders.created" || e.Action.StartsWith("orders.state.") ||
+                e.Action == "orders.incident.reported" || e.Action == "orders.incident.resolved" || e.Action == "orders.schedule.changed"))
+            .OrderByDescending(e => e.OccurredAt).ThenByDescending(e => e.Id).Take(100)
+            .Select(e => new { e.Id, e.Action, e.OccurredAt, Snapshot = operations ? e.Snapshot : null }).ToListAsync(ct);
+        var resolved = events.Where(e => e.Action == "orders.incident.resolved" && e.Snapshot != null)
+            .Select(e => {
+                using var doc = JsonDocument.Parse(e.Snapshot!);
+                return doc.RootElement.GetProperty("incidentId").GetGuid();
+            }).ToHashSet();
+        return Results.Ok(events.AsEnumerable().Reverse().Select(e => new
+        {
+            state = e.Action switch {
+                "orders.created" => "request_registered", "orders.incident.reported" => "incident",
+                "orders.incident.resolved" => "incident_resolved", "orders.schedule.changed" => "rescheduled",
+                _ => e.Action["orders.state.".Length..]
+            },
+            e.OccurredAt,
+            note = IncidentNote(e.Snapshot),
+            incidentId = operations && e.Action == "orders.incident.reported" && !resolved.Contains(e.Id) ? (Guid?)e.Id : null
+        }));
     }
     private static string? IncidentNote(string? value)
     {
-        if(value is null)return null;
-        using var doc=JsonDocument.Parse(value);return doc.RootElement.TryGetProperty("reason",out var reason)?reason.GetString():null;
+        if (value is null) return null;
+        using var doc = JsonDocument.Parse(value);
+        return doc.RootElement.TryGetProperty("reason", out var reason) ? reason.GetString() : null;
     }
 }

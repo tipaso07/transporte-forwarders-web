@@ -84,8 +84,17 @@ public static class TrackingEndpoints
         if (!matches || order is null || order.RevokedAt is not null || order.ExpiresAt <= DateTimeOffset.UtcNow)
             return InvalidCredentials();
 
+        var publicState = PublicState(order.State);
+        var allowed = publicState switch
+        {
+            "delivered" => PublicEvents,
+            "in_transit" => PublicEvents[..2],
+            "cargo_picked_up" => PublicEvents[..1],
+            _ => []
+        };
         var events = await db.WorkflowEvents.AsNoTracking()
-            .Where(e => e.OrderId == order.OrderId && PublicEvents.Contains(e.Action))
+            .Where(e => e.OrderId == order.OrderId && allowed.Contains(e.Action) &&
+                !db.WorkflowEvents.Any(later => later.OrderId == e.OrderId && later.Action == e.Action && later.OccurredAt > e.OccurredAt))
             .OrderBy(e => e.OccurredAt).ThenBy(e => e.Id)
             .Select(e => new { e.Action, e.OccurredAt }).Take(12).ToListAsync(ct);
         await transaction.CommitAsync(ct);
@@ -93,7 +102,7 @@ public static class TrackingEndpoints
         return Results.Ok(new
         {
             code = "TF-" + number.ToString("D6", CultureInfo.InvariantCulture),
-            state = PublicState(order.State),
+            state = publicState,
             scheduledPickup = order.PickupDate,
             scheduledDelivery = order.DeliveryDate,
             milestones = events.DistinctBy(e => e.Action).Select(e => new

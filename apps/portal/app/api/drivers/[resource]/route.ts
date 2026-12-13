@@ -3,7 +3,7 @@ import { apiOrigin, cookieName, portalOrigin } from "../../../../lib/api";
 
 async function handler(req: NextRequest, context: { params: Promise<{ resource: string }> }) {
   const { resource } = await context.params;
-  if (!(req.method === "GET" ? ["accounts", "trips", "timeline"] : ["invite", "account-status", "advance", "incident", "prepare", "assign"]).includes(resource)) return new Response(null, { status: 404 });
+  if (!(req.method === "GET" ? ["accounts", "trips", "timeline"] : ["invite", "account-status", "advance", "incident", "prepare", "assign", "cancel", "reschedule", "correct", "resolve-incident"]).includes(resource)) return new Response(null, { status: 404 });
   const cookie = req.cookies.get(cookieName());
   if (!cookie) return new Response(null, { status: 401 });
   if (req.method === "POST" && (req.headers.get("origin") !== portalOrigin() ||

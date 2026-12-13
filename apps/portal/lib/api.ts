@@ -26,13 +26,17 @@ export function apiOrigin() {
   return url.origin;
 }
 
-export async function getSession(): Promise<PortalSession | null> {
+export async function privateApi(path: string): Promise<Response> {
   const cookie = (await cookies()).get(cookieName());
-  if (!cookie) return null;
-  const response = await fetch(apiOrigin() + "/api/v1/auth/me", {
+  if (!cookie) return new Response(null, { status: 401 });
+  return fetch(apiOrigin() + path, {
     headers: { cookie: cookie.name + "=" + cookie.value },
     cache: "no-store", redirect: "error", signal: AbortSignal.timeout(10000),
   });
+}
+
+export async function getSession(): Promise<PortalSession | null> {
+  const response = await privateApi("/api/v1/auth/me");
   if (response.status === 401 || response.status === 403) return null;
   if (!response.ok) throw new Error("Session service unavailable");
   return response.json() as Promise<PortalSession>;

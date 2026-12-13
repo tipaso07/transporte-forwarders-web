@@ -1,4 +1,7 @@
 using System.Threading.RateLimiting;
+using System.Net;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
@@ -31,7 +34,22 @@ if (!dev && (string.IsNullOrWhiteSpace(builder.Configuration["Turnstile:Secret"]
     throw new InvalidOperationException("Configure Turnstile before enabling production authentication.");
 
 builder.Services.AddProblemDetails();
-builder.Services.AddHealthChecks();
+var proxyAddresses = builder.Configuration.GetSection("Proxy:KnownAddresses").Get<string[]>() ?? [];
+if (proxyAddresses.Length > 0)
+{
+    var proxies = proxyAddresses.Select(IPAddress.Parse).ToArray();
+    builder.Services.Configure<ForwardedHeadersOptions>(options =>
+    {
+        // Only the immediate trusted proxy can assert the original HTTPS scheme.
+        options.ForwardedHeaders = ForwardedHeaders.XForwardedProto;
+        options.ForwardLimit = 1;
+        options.KnownIPNetworks.Clear();
+        options.KnownProxies.Clear();
+        foreach (var proxy in proxies) options.KnownProxies.Add(proxy);
+    });
+}
+builder.Services.AddHealthChecks()
+    .AddCheck<DatabaseReadinessCheck>("database", tags: ["ready"], timeout: TimeSpan.FromSeconds(3));
 builder.Services.AddDbContext<PortalDbContext>(options =>
     options.UseNpgsql(connection, npgsql => npgsql.MigrationsHistoryTable("__ef_migrations", "tf")));
 var protection = builder.Services.AddDataProtection().SetApplicationName("TransporteForwarders.Portal");
@@ -110,6 +128,7 @@ if (args.Contains("--provision-dev-fixtures", StringComparer.Ordinal))
     await DevelopmentProvisioning.ProvisionAsync(app, connection);
     return;
 }
+if (proxyAddresses.Length > 0) app.UseForwardedHeaders();
 app.UseExceptionHandler();
 if (!dev) { app.UseHsts(); app.UseHttpsRedirection(); }
 app.Use(async (context, next) =>
@@ -132,7 +151,8 @@ app.Use(async (context, next) =>
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
-app.MapHealthChecks("/health").AllowAnonymous();
+app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
+app.MapHealthChecks("/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") }).AllowAnonymous();
 app.MapTrackingEndpoints();
 app.MapAuthEndpoints();
 app.MapCompanyEndpoints();

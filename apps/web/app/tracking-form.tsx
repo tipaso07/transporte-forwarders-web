@@ -1,30 +1,88 @@
 "use client";
 
-import { FormEvent, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import Script from "next/script";
+import Link from "next/link";
 
-export default function TrackingForm() {
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (element: HTMLElement, options: Record<string, unknown>) => string;
+      reset: (id: string) => void;
+      remove: (id: string) => void;
+    };
+  }
+}
+
+type Tracking = { code: string; state: string; scheduledPickup: string; scheduledDelivery: string;
+  milestones: { state: string; date: string }[] };
+const states: Record<string, string> = {
+  pending_pickup: "Pendiente de recojo", cargo_picked_up: "Recogido", in_transit: "En camino",
+  delivered: "Entregado", cancelled: "Cancelado",
+};
+const dateText = (date: string) => new Date(date + "T00:00:00Z").toLocaleDateString("es-PE", {
+  timeZone: "UTC", day: "numeric", month: "short", year: "numeric",
+});
+
+export default function TrackingForm({ siteKey }: { siteKey?: string }) {
   const codeId = useId();
   const passwordId = useId();
-  const noticeTimer = useRef<number | null>(null);
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<{ code?: string; password?: string }>({});
-  const [notice, setNotice] = useState(false);
+  const [message, setMessage] = useState("");
+  const [result, setResult] = useState<Tracking | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [token, setToken] = useState("");
+  const mount = useRef<HTMLDivElement>(null);
+  const widget = useRef<string | null>(null);
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  useEffect(() => {
+    if (!siteKey || !ready || !mount.current || !window.turnstile) return;
+    const api = window.turnstile;
+    const id = api.render(mount.current, {
+      sitekey: siteKey, action: "public-tracking", size: "flexible",
+      callback: (value: string) => { setToken(value); setMessage(""); },
+      "expired-callback": () => setToken(""),
+      "error-callback": () => { setToken(""); setMessage("No se pudo iniciar la verificación."); },
+    });
+    widget.current = id;
+    return () => { api.remove(id); widget.current = null; };
+  }, [siteKey, ready]);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
+    const normalizedCode = code.trim().toUpperCase();
+    const key = password.trim();
     const nextErrors = {
-      code: code.trim() ? undefined : "Ingresa el código de seguimiento.",
-      password: password ? undefined : "Ingresa la contraseña.",
+      code: /^TF-\d{6,19}$/.test(normalizedCode) ? undefined : "Ingresa un código como TF-000123.",
+      password: key ? undefined : "Ingresa la clave de seguimiento.",
     };
     setErrors(nextErrors);
-
-    if (nextErrors.code || nextErrors.password) return;
-
-    setNotice(true);
-    if (noticeTimer.current) window.clearTimeout(noticeTimer.current);
-    noticeTimer.current = window.setTimeout(() => setNotice(false), 6000);
+    setResult(null);
+    setMessage("");
+    if (nextErrors.code || nextErrors.password || (siteKey && !token)) return;
+    setBusy(true);
+    setShowPassword(false);
+    try {
+      const response = await fetch("/api/tracking", {
+        method: "POST", credentials: "omit", cache: "no-store",
+        headers: { "Content-Type": "application/json", "X-TF-Request": "tracking" },
+        body: JSON.stringify({ code: normalizedCode, key, turnstileToken: token || null }),
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) { setMessage(data?.message ?? "No se pudo consultar el pedido. Inténtalo nuevamente."); return; }
+      setResult(data);
+      setPassword("");
+    } catch { setMessage("No se pudo conectar con el servicio."); }
+    finally {
+      setBusy(false);
+      setToken("");
+      if (widget.current !== null) window.turnstile?.reset(widget.current);
+    }
   }
 
   return (
@@ -34,7 +92,8 @@ export default function TrackingForm() {
         <input
           id={codeId}
           value={code}
-          onChange={(event) => setCode(event.target.value)}
+          onChange={(event) => { setCode(event.target.value); setResult(null); setMessage(""); }}
+          disabled={busy} maxLength={22}
           placeholder="Ej. TF-000123"
           autoComplete="off"
           aria-invalid={Boolean(errors.code)}
@@ -48,9 +107,10 @@ export default function TrackingForm() {
             id={passwordId}
             type={showPassword ? "text" : "password"}
             value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            onChange={(event) => { setPassword(event.target.value); setResult(null); setMessage(""); }}
+            disabled={busy} maxLength={64}
             placeholder="Ingresa tu contraseña"
-            autoComplete="current-password"
+            autoComplete="off"
             aria-invalid={Boolean(errors.password)}
             aria-describedby={errors.password ? `${passwordId}-error` : undefined}
           />
@@ -74,9 +134,28 @@ export default function TrackingForm() {
         </div>
         {errors.password && <small className="fieldError" id={`${passwordId}-error`}>{errors.password}</small>}
 
-        <button className="trackingSubmit" type="submit">Consultar pedido</button>
+        {siteKey && <>
+          <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+            strategy="afterInteractive" onReady={() => setReady(true)}
+            onError={() => setMessage("No se pudo cargar la verificación.")} />
+          <div ref={mount} />
+        </>}
+        <button className="trackingSubmit" type="submit" disabled={busy || Boolean(siteKey && !token)}>
+          {busy ? "Consultando…" : "Consultar pedido"}
+        </button>
       </form>
-      {notice && <div className="trackingToast" role="status">El seguimiento de pedidos estará disponible próximamente, cuando se habilite la extranet.</div>}
+      {message && <p className="fieldError" role="alert">{message}</p>}
+      <div aria-live="polite">
+        {result && <section className="publicTrackingResult" aria-label="Estado del pedido">
+          <p>{result.code}</p>
+          <h2>{states[result.state]}</h2>
+          <dl><div><dt>Recojo programado</dt><dd>{dateText(result.scheduledPickup)}</dd></div>
+            <div><dt>Entrega programada</dt><dd>{dateText(result.scheduledDelivery)}</dd></div></dl>
+          {result.milestones.length > 0 && <ol>{result.milestones.map(item =>
+            <li key={item.state}><strong>{states[item.state]}</strong><time dateTime={item.date}>{dateText(item.date)}</time></li>)}</ol>}
+          <Link href="/contacto">Contactar a soporte</Link>
+        </section>}
+      </div>
     </>
   );
 }

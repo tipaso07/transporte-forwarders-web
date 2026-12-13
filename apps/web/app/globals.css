@@ -1739,3 +1739,29 @@ main .quote h2, main.contactPage .quotePage h2, main.trackingPage .trackingCopy 
 .quote form { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .quote form input,.quote form textarea { width:100%; min-width:0; }
 @media (max-width:620px) { .quote form { grid-template-columns:minmax(0,1fr); } }
+
+.publicTrackingResult {
+  margin-top: 2rem;
+  padding-block: 1.25rem;
+  border-top: 1px solid #bdcada;
+}
+.publicTrackingResult h2 { margin-block: .25rem 1rem; }
+.publicTrackingResult dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 1.5rem;
+  margin-block: 1rem;
+}
+.publicTrackingResult dt, .publicTrackingResult time { font-size: .9em; }
+.publicTrackingResult dd { margin: .2rem 0 0; font-weight: 600; }
+.publicTrackingResult ol { list-style: none; margin: 1rem 0; padding: 0; }
+.publicTrackingResult li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .25rem 1rem;
+  padding: .65rem 0;
+  border-bottom: 1px solid #d7dfe9;
+}
+.publicTrackingResult a { text-decoration: underline; text-underline-offset: .2em; }
+.trackingForm .trackingSubmit:disabled { opacity: .7; cursor: wait; }

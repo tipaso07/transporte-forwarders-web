@@ -7,6 +7,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/seguimiento" },
 };
 
+export const dynamic = "force-dynamic";
+
 export default function TrackingPage() {
   return (
     <main className="trackingPage">
@@ -18,7 +20,7 @@ export default function TrackingPage() {
         <div className="trackingPanel">
           <h2>Consulta tu pedido</h2>
           <p>Utiliza el código y la contraseña proporcionados al registrar la operación.</p>
-          <TrackingForm />
+          <TrackingForm siteKey={process.env.TRACKING_TURNSTILE_SITE_KEY} />
         </div>
       </section>
     </main>
