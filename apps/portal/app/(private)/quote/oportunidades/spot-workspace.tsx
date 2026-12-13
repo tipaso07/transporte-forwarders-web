@@ -3,6 +3,7 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { createRequestId } from "../../../../lib/request-id";
 
 type Opportunity = { id: string; origin: string; destination: string; availableFrom: string; availableUntil: string;
   expiresOn: string; maxWeightKg: number; maxVolumeM3: number; orderNumber?: number; state?: string };
@@ -66,7 +67,7 @@ function Customer() {
     if (busy) return;
     const form = new FormData(event.currentTarget);
     const fields = {
-      clientRequestId: crypto.randomUUID(), origin: String(form.get("origin")), destination: String(form.get("destination")),
+      clientRequestId: createRequestId(), origin: String(form.get("origin")), destination: String(form.get("destination")),
       pickupDate: String(form.get("pickup")), deliveryDate: String(form.get("delivery")), weightKg: Number(form.get("weight")),
       volumeM3: Number(form.get("volume")), description: String(form.get("description")), clientReference: String(form.get("reference")),
     };

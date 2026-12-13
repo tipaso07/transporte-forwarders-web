@@ -7,7 +7,7 @@ using TransporteForwarders.Api.Modules.Quotes.Domain;
 namespace TransporteForwarders.Api.Modules.Quotes.Presentation;
 
 public sealed record TariffInput(string Origin, string Destination, Guid VehicleTypeId, decimal Amount, string Currency, DateOnly ValidFrom, DateOnly ValidUntil, string? Conditions);
-public sealed record EstimateInput(string Origin, string Destination, DateOnly PickupDate, DateOnly DeliveryDate, decimal WeightKg, decimal VolumeM3);
+public sealed record EstimateInput(string Origin, string Destination, DateOnly PickupDate, DateOnly DeliveryDate, decimal WeightKg, decimal VolumeM3, bool RequiresManualReview = false);
 public sealed record TariffStatusInput(Guid Id);
 
 public static class QuoteEndpoints
@@ -96,6 +96,8 @@ public static class QuoteEndpoints
             input.WeightKg <= 0 || input.WeightKg > 100000 || input.VolumeM3 <= 0 || input.VolumeM3 > 1000 ||
             decimal.Round(input.WeightKg, 2) != input.WeightKg || decimal.Round(input.VolumeM3, 3) != input.VolumeM3)
             return Results.BadRequest(new { message = "Revisa la ruta, fechas, peso y volumen de la carga." });
+        if (input.RequiresManualReview)
+            return Results.Ok(new { items = Array.Empty<object>(), status = "review_required", requiresConfirmation = true });
         var start = StartOfDay(input.PickupDate).ToUniversalTime();
         var end = StartOfDay(input.DeliveryDate.AddDays(1)).ToUniversalTime();
         var items = await db.RouteTariffs.AsNoTracking()

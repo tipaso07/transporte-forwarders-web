@@ -10,7 +10,7 @@ using static TransporteForwarders.Api.Modules.Quotes.Presentation.QuoteEndpoints
 
 namespace TransporteForwarders.Api.Modules.Quotes.Presentation;
 
-public sealed record RequestInput(Guid ClientRequestId, Guid? TariffId, string Origin, string Destination, DateOnly PickupDate, DateOnly DeliveryDate, decimal WeightKg, decimal VolumeM3, string? Description, string? ClientReference);
+public sealed record RequestInput(Guid ClientRequestId, Guid? TariffId, string Origin, string Destination, DateOnly PickupDate, DateOnly DeliveryDate, decimal WeightKg, decimal VolumeM3, string? Description, string? ClientReference, bool RequiresManualReview = false);
 public sealed record EditRequestInput(Guid Id, int Version, RequestInput Details);
 public sealed record ReviewInput(Guid Id, int Version, string Decision, Guid? VehicleTypeId, decimal? Amount, string? Currency, string? Conditions, DateOnly? OfferValidUntil, string? Note);
 public sealed record WorkflowInput(Guid Id, int Version);
@@ -48,7 +48,7 @@ public static class QuoteWorkflowEndpoints
         d.PickupDate >= Today && d.DeliveryDate >= d.PickupDate && d.DeliveryDate <= Today.AddDays(90) &&
         d.WeightKg > 0 && d.WeightKg <= 100000 && decimal.Round(d.WeightKg, 2) == d.WeightKg &&
         d.VolumeM3 > 0 && d.VolumeM3 <= 1000 && decimal.Round(d.VolumeM3, 3) == d.VolumeM3 &&
-        Text(d.Description).Length <= 500 && Text(d.ClientReference).Length <= 100;
+        Text(d.Description).Length <= 500 && Text(d.ClientReference).Length <= 100 && (!d.RequiresManualReview || d.TariffId is null);
 
     private static IQueryable<Vehicle> Available(PortalDbContext db, Guid type, DateOnly pickup, DateOnly delivery, decimal weight, decimal volume)
     {

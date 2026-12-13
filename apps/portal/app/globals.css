@@ -2,7 +2,7 @@
 @import "@transportefwd/ui/tokens.css";
 
 * { box-sizing: border-box; }
-html, body { width:100%; height:100%; overflow:hidden; }
+html, body { width:100%; min-height:100%; overflow-x:clip; }
 body { margin:0; color:var(--ink); background:#fff; font-family:var(--font-poppins),Arial,sans-serif; }
 a { color: inherit; text-decoration: none; }
 button, input { font: inherit; }
@@ -20,7 +20,6 @@ button, input { font: inherit; }
 .accessCard input:disabled { opacity:1; cursor:not-allowed; }
 .accessCard button { width:100%; min-height:48px; margin-top:22px; padding:14px 24px; color:#fff; background:#9eafc2; border:0; border-radius:2px; font-weight:700; cursor:not-allowed; }
 @media (max-width:900px) {
-  html, body { overflow:auto; }
   .portalHeader { padding:0 28px; }
   .portalAccess { min-height:100dvh; padding:112px 24px 32px; }
   .accessCard { padding:30px 24px; box-shadow:none; }
@@ -31,7 +30,8 @@ button, input { font: inherit; }
 }
 
 /* Authenticated portal uses the institutional palette without the marketing imagery. */
-html, body { width:100%; min-height:100%; height:auto; overflow-x:hidden; overflow-y:auto; }
+html:has(.appShell) { scroll-padding-top:88px; }
+@media(max-width:420px) { html:has(.appShell) { scroll-padding-top:118px; } }
 .accessCard input:not(:disabled) { color:var(--ink); }
 .accessCard button[type=submit] { background:var(--navy); cursor:pointer; }
 .accessCard button[type=submit]:disabled { background:#9eafc2; cursor:not-allowed; }
@@ -103,7 +103,7 @@ html, body { width:100%; min-height:100%; height:auto; overflow-x:hidden; overfl
 :root[data-portal-size="compact"] { --portal-scale:.9; }
 :root[data-portal-size="large"] { --portal-scale:1.15; }
 .appShell { font-size:calc(14px * var(--portal-scale)); grid-template-columns:232px minmax(0,1fr); background:#f6f8fb; min-height:100dvh; }
-.appSidebar { position:sticky; top:0; height:100dvh; padding:23px 16px 18px; gap:34px; background:var(--navy); }
+.appSidebar { position:sticky; top:0; align-self:start; height:100dvh; padding:23px 16px 18px; gap:34px; background:var(--navy); }
 .sidebarBrandRow { display:flex; justify-content:space-between; align-items:center; }
 .appBrand { width:184px; height:64px; }
 .appBrand img { width:184px; }
@@ -558,3 +558,52 @@ html, body { width:100%; min-height:100%; height:auto; overflow-x:hidden; overfl
 .staffRecoveryCodes { display:block; width:100%; padding:12px; margin:0; resize:none; background:#f2f5f9; border:1px solid #dce4ed; font: .875rem/1.5 ui-monospace, monospace; color:var(--ink); }
 .accessCard .staffSecondary { min-height:44px; margin:0; padding:6px 0; color:var(--navy); background:transparent; text-align:left; font-size:.84rem; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 .accessCard .staffSecondary:disabled { opacity:.55; cursor:not-allowed; }
+
+.quoteWorkspace { max-width:1280px; padding:clamp(14px,1.65vw,22px); }
+.quoteCalculator { gap:14px; }
+.quoteCalculatorSection, .cargoLine, .cargoServices fieldset { border:0; margin:0; padding:0; min-width:0; }
+.quoteCalculatorSection > h2 { margin:0 0 8px; }
+.quoteCalculatorSection > .panelHeading { margin-bottom:8px; }
+.quoteCalculatorSection h2 { font-size:calc(15px * var(--portal-scale)); }
+.quoteCalculator label { gap:4px; font-size:calc(12px * var(--portal-scale)); font-weight:550; }
+.quoteCalculator label small { font-size:inherit; color:var(--muted); font-weight:400; }
+.quoteCalculator input:not([type=checkbox]), .quoteCalculator select, .quoteCalculator textarea {
+  min-height:36px; padding:6px 9px; font-size:calc(14px * var(--portal-scale)); font-weight:500;
+}
+.quoteCalculator textarea { min-height:48px; resize:vertical; }
+.quoteCalculator button { min-height:36px; padding:6px 10px; }
+.quoteCalculator .quoteClear { background:white; color:var(--navy); border:1px solid var(--workspace-border); }
+.quoteCalculator :is(input,select,textarea,button,summary):focus-visible { outline:2px solid #2e73a4; outline-offset:2px; }
+.quoteCalculator .quoteFormActions { margin-top:0; }
+.quoteCalculator .loginError { margin:0; }
+.quoteRouteGrid, .cargoGrid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px 10px; align-items:end; }
+.cargoLines, .quoteAdditional { display:grid; gap:8px; }
+.cargoLine { border:1px solid var(--workspace-border); border-radius:6px; padding:10px; background:#f8fafc; }
+.cargoLine .panelHeading { margin-bottom:6px; gap:7px; }
+.cargoLine .panelHeading h3 { margin:0; font-size:calc(13px * var(--portal-scale)); font-weight:600; }
+.cargoLineActions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.cargoGoods { grid-column:span 2; }
+.quoteCalculator .cargoCheck { display:flex; align-items:center; gap:6px; min-height:30px; }
+.quoteCalculator .cargoCheck input { width:16px; min-height:0; height:16px; margin:0; accent-color:var(--navy); }
+.quoteTotals { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:8px 0 0; padding:8px 10px; background:#eef4fa; border-radius:6px; color:var(--navy); }
+.quoteTotals dt { font-size:calc(11px * var(--portal-scale)); }
+.quoteTotals dd { margin:1px 0 0; font-variant-numeric:tabular-nums; font-weight:650; }
+.cargoServices { border:1px solid var(--workspace-border); border-radius:6px; }
+.cargoServices summary { padding:8px 10px; color:var(--navy); cursor:pointer; font-weight:600; font-size:calc(13px * var(--portal-scale)); }
+.cargoServicesGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:4px 10px 0; }
+.cargoServices legend { font-size:calc(12px * var(--portal-scale)); font-weight:600; }
+.cargoServices p { margin:3px 10px 10px; }
+.quoteNotesGrid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:8px 10px; align-items:start; }
+.quoteCargoDescription { white-space:pre-line; }
+@media(max-width:960px) { .quoteRouteGrid,.cargoGrid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:700px), (pointer:coarse) {
+  .quoteCalculator input:not([type=checkbox]), .quoteCalculator select, .quoteCalculator textarea { min-height:44px; font-size:max(16px,calc(14px * var(--portal-scale))); }
+  .quoteCalculator button,.quoteCalculator .cargoCheck,.cargoServices summary { min-height:44px; }
+  .cargoServices summary { padding-block:11px; }
+}
+@media(max-width:520px) {
+  .quoteRouteGrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .quoteRouteGrid label:has(input:not([type=date])) { grid-column:1/-1; }
+  .cargoServicesGrid,.quoteNotesGrid { grid-template-columns:1fr; }
+  .quoteTotals { gap:6px; }
+}
