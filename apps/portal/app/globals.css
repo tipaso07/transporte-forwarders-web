@@ -497,3 +497,41 @@ html, body { width:100%; min-height:100%; height:auto; overflow-x:hidden; overfl
 .passwordRules [data-met="true"],.passwordMatch[data-met="true"] { color: #17623c; }
 .passwordMatch[data-met="false"] { color: #8c2e21; }
 .passwordMatch:empty { display: none; }
+
+.orderRecords { margin: 24px 0; border-top: 1px solid var(--workspace-border); }
+.orderRecordSection { border-bottom: 1px solid var(--workspace-border); }
+.orderRecordSection > summary {
+  display: list-item;
+  padding: 14px 0;
+  min-height: 44px;
+  color: var(--navy);
+  font-size: calc(16px * var(--portal-scale));
+  font-weight: 650;
+  cursor: pointer;
+}
+.orderRecordContents { padding: 0 0 16px; display: grid; gap: 12px; }
+.orderRecordContents > button { justify-self: start; }
+.orderRecordContents p, .orderRecordEvents time { font-size: calc(14px * var(--portal-scale)); overflow-wrap: anywhere; }
+.orderRecordContents p { margin: 0; }
+.orderRecordList { list-style: none; margin: 0; padding: 0; }
+.orderRecordList > li { display: grid; gap: 8px; padding: 16px 0; border-top: 1px solid var(--workspace-border); }
+.orderRecordHeading { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 16px; flex-wrap: wrap; }
+.orderRecordHeading strong { color: var(--ink); overflow-wrap: anywhere; }
+.orderRecordState { font-size: calc(13px * var(--portal-scale)); color: var(--muted); }
+.orderRecordState[data-state="available"], .orderRecordState[data-state="approved"] { color: #175a38; }
+.orderRecordState[data-state="needs_info"] { color: #805010; }
+.orderRecordEvents { margin: 0; padding: 0 0 0 19px; }
+.orderRecordEvents li { padding: 8px 0; }
+.orderRecordEvents time { color: var(--muted); display: block; }
+.orderRecordActions { display: flex; flex-wrap: wrap; gap: 8px; }
+.orderRecordActions button, .orderRecordContents > button { min-height: 44px; }
+.orderRecordForm, .orderRecordConfirm { display: grid; gap: 12px; padding: 14px; background: #f5f7fa; border: 1px solid var(--workspace-border); border-radius: 5px; }
+.orderRecordForm { max-width: 680px; }
+.orderRecordForm input, .orderRecordForm select, .orderRecordForm textarea { font-size: max(16px, calc(14px * var(--portal-scale))); min-width: 0; }
+.orderRecordForm input[type=file] { max-width: 100%; }
+.orderRecordForm textarea { resize: vertical; }
+.orderRecordContents details summary { padding: 10px 0; cursor: pointer; }
+@media (max-width: 540px) {
+  .orderRecordHeading { align-items: flex-start; }
+  .orderRecordForm, .orderRecordConfirm { padding: 12px; }
+}

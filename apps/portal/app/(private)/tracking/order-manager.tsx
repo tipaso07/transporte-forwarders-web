@@ -1,5 +1,6 @@
 "use client";
 import { useCallback,useEffect,useState,type FormEvent } from "react";
+import OrderRecords from "./order-records";
 import OrderProgress,{orderStates} from "./order-progress";
 type Order={id:string;number:number;company:string;model:string;origin:string;destination:string;pickupDate:string;deliveryDate:string;weightKg:number;volumeM3:number;amount:number;currency:string;conditions:string;description:string;clientReference:string;purchaseOrder:string;guideReference:string;sender:string;pickupAddress:string;recipient:string;deliveryAddress:string;packagesCount:number|null;state:string;version:number;driverId:string|null;driverName:string|null};
 const code=(n:number)=>"TF-"+String(n).padStart(6,"0");
@@ -34,6 +35,9 @@ export default function OrderManager({operations}:{operations:boolean}){
     {selected&&<section className="appPanel fleetTable"><div className="panelHeading"><h2>{code(selected.number)} · {selected.origin} → {selected.destination}</h2><button className="fleetAction" disabled={busy} onClick={()=>{setSelected(null);setEditing(false)}}>Cerrar</button></div>
     <dl className="workflowDetails"><div><dt>Empresa</dt><dd>{selected.company}</dd></div><div><dt>Estado</dt><dd>{stateNames[selected.state]}</dd></div><div><dt>Modelo</dt><dd>{selected.model}</dd></div><div><dt>Recojo / Entrega</dt><dd>{selected.pickupDate} — {selected.deliveryDate}</dd></div><div><dt>Carga</dt><dd>{selected.weightKg} kg · {selected.volumeM3} m³</dd></div><div><dt>Importe aprobado</dt><dd>{new Intl.NumberFormat("es-PE",{style:"currency",currency:selected.currency}).format(selected.amount)}</dd></div><div><dt>Condiciones</dt><dd>{selected.conditions}</dd></div><div><dt>Bultos</dt><dd>{selected.packagesCount??"—"}</dd></div>{fields.map(([key,label])=><div key={key}><dt>{label}</dt><dd>{selected[key]||"—"}</dd></div>)}</dl>
     {editing&&<form className="fleetForm quoteForm" onSubmit={save} key={selected.id}><h2 className="quoteWide">Datos del servicio</h2>{fields.map(([key,label,max])=><label key={key}>{label}<input name={key} maxLength={max} defaultValue={selected[key]}/></label>)}<label>Bultos<input type="number" name="packages" min="1" max="1000000" step="1" defaultValue={selected.packagesCount??undefined}/></label><p className="quoteWide fieldHint">La ruta, las fechas, el importe y la reserva aprobados no cambian en esta edición.</p><div className="quoteFormActions"><button type="button" className="quoteClear" disabled={busy} onClick={()=>setEditing(false)}>Cancelar</button><button disabled={busy}>{busy?"Guardando...":"Guardar datos"}</button></div></form>}
+    <OrderRecords key={selected.id} orderId={selected.id} operations={operations}
+      canRequest={["request_registered","service_confirmed","pickup_scheduled","unit_assigned"].includes(selected.state)}
+      onChanged={()=>{setEditing(false);void load()}}/>
     <OrderProgress key={selected.id+selected.version} order={selected} operations={operations} onChanged={()=>{setEditing(false);setNotice("Pedido actualizado.");void load()}}/>
     </section>}
   </>;

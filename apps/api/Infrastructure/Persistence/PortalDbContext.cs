@@ -8,6 +8,8 @@ using TransporteForwarders.Api.Modules.Quotes.Domain;
 using TransporteForwarders.Api.Modules.Drivers.Domain;
 using TransporteForwarders.Api.Modules.Tracking.Domain;
 
+using TransporteForwarders.Api.Modules.OrderRecords.Domain;
+
 namespace TransporteForwarders.Api.Infrastructure.Persistence;
 
 public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
@@ -28,6 +30,10 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
     public DbSet<OrderTrackingCredential> TrackingCredentials => Set<OrderTrackingCredential>();
     public DbSet<DriverAccount> Drivers => Set<DriverAccount>();
     public DbSet<DriverInvitation> DriverInvitations => Set<DriverInvitation>();
+
+    public DbSet<OrderChange> OrderChanges => Set<OrderChange>();
+    public DbSet<OrderChangeEvent> OrderChangeEvents => Set<OrderChangeEvent>();
+    public DbSet<OrderDocument> OrderDocuments => Set<OrderDocument>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -250,6 +256,57 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
             e.HasIndex(x => x.NormalizedEmail).IsUnique().HasFilter("\"AcceptedAt\" IS NULL AND \"RevokedAt\" IS NULL");
             e.HasOne<PortalUser>().WithMany().HasForeignKey(x => x.InvitedBy).OnDelete(DeleteBehavior.Restrict);
         });
+        b.Entity<OrderChange>(e =>
+        {
+            e.ToTable("order_change_requests", t =>
+            {
+                t.HasCheckConstraint("ck_order_change_field", "\"Field\" IN ('clientReference','pickupAddress','deliveryAddress')");
+                t.HasCheckConstraint("ck_order_change_state", "\"State\" IN ('pending','needs_info','approved','rejected','withdrawn')");
+                t.HasCheckConstraint("ck_order_change_version", "\"Version\" BETWEEN 1 AND 24");
+            });
+            e.Property(x => x.Field).HasMaxLength(20);
+            e.Property(x => x.State).HasMaxLength(16);
+            e.Property(x => x.OriginalValue).HasMaxLength(300);
+            e.Property(x => x.ProposedValue).HasMaxLength(300);
+            e.Property(x => x.Version).IsConcurrencyToken();
+            e.HasIndex(x => new { x.OrderId, x.UpdatedAt, x.Id });
+            e.HasIndex(x => new { x.OrderId, x.RequestedBy, x.RequestKey }).IsUnique();
+            e.HasIndex(x => new { x.OrderId, x.Field }).IsUnique().HasFilter("\"State\" IN ('pending','needs_info')");
+            e.HasOne(x => x.Order).WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<PortalUser>().WithMany().HasForeignKey(x => x.RequestedBy).OnDelete(DeleteBehavior.Restrict);
+        });
+        b.Entity<OrderChangeEvent>(e =>
+        {
+            e.ToTable("order_change_events");
+            e.Property(x => x.Action).HasMaxLength(12);
+            e.Property(x => x.Message).HasMaxLength(600);
+            e.HasIndex(x => new { x.ChangeId, x.Version }).IsUnique();
+            e.HasOne<OrderChange>().WithMany(x => x.Events).HasForeignKey(x => x.ChangeId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<PortalUser>().WithMany().HasForeignKey(x => x.ActorId).OnDelete(DeleteBehavior.Restrict);
+        });
+        b.Entity<OrderDocument>(e =>
+        {
+            e.ToTable("order_documents", t =>
+            {
+                t.HasCheckConstraint("ck_order_document_state", "\"State\" IN ('uploading','quarantined','available','rejected','archived','failed')");
+                t.HasCheckConstraint("ck_order_document_visibility", "\"Visibility\" IN ('client','internal')");
+                t.HasCheckConstraint("ck_order_document_category", "\"Category\" IN ('guide','proof','photo','receipt')");
+                t.HasCheckConstraint("ck_order_document_size", "\"SizeBytes\" BETWEEN 5 AND 4194304");
+                t.HasCheckConstraint("ck_order_document_type", "\"ContentType\" IN ('application/pdf','image/jpeg','image/png')");
+            });
+            e.Property(x => x.FileName).HasMaxLength(160);
+            e.Property(x => x.ContentType).HasMaxLength(32);
+            e.Property(x => x.Category).HasMaxLength(12);
+            e.Property(x => x.Visibility).HasMaxLength(12);
+            e.Property(x => x.State).HasMaxLength(16);
+            e.Property(x => x.Sha256).HasMaxLength(64);
+            e.Property(x => x.Version).IsConcurrencyToken();
+            e.HasIndex(x => new { x.OrderId, x.CreatedAt, x.Id });
+            e.HasIndex(x => new { x.OrderId, x.CreatedAt, x.Id }, "IX_order_documents_client_visible")
+                .HasFilter("\"State\" = 'available' AND \"Visibility\" = 'client'");
+            e.HasOne(x => x.Order).WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<PortalUser>().WithMany().HasForeignKey(x => x.UploadedBy).OnDelete(DeleteBehavior.Restrict);
+        });
         b.Entity<AuditEvent>(e =>
         {
             e.ToTable("audit_events");
@@ -271,7 +328,8 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options)
     }
     private void CheckAudit()
     {
-        if (ChangeTracker.Entries<AuditEvent>().Any(e => e.State is EntityState.Modified or EntityState.Deleted) || ChangeTracker.Entries<WorkflowEvent>().Any(e => e.State is EntityState.Modified or EntityState.Deleted))
+        if (ChangeTracker.Entries<AuditEvent>().Any(e => e.State is EntityState.Modified or EntityState.Deleted) || ChangeTracker.Entries<WorkflowEvent>().Any(e => e.State is EntityState.Modified or EntityState.Deleted) ||
+            ChangeTracker.Entries<OrderChangeEvent>().Any(e => e.State is EntityState.Modified or EntityState.Deleted))
             throw new InvalidOperationException("Audit events are append-only.");
     }
 }

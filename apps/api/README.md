@@ -26,8 +26,6 @@ Solo para una base local llamada transfwd_dev en loopback, se pueden crear fixtu
 
 El servidor requiere Portal__AllowProductionAccess=true explícito, ConnectionStrings__Portal, Portal__Origin, Turnstile__Secret, Turnstile__Hostname y DataProtection__KeyPath. NO activar todavía. Antes del piloto: MFA para personal interno, proceso controlado de alta inicial de administrador y recuperación de contraseña, autorización de proveedores, TLS y reverse proxy confiable, claves de Data Protection cifradas en reposo y protegidas por permisos, cuenta DB runtime sin privilegios de migración ni UPDATE/DELETE sobre auditoría; Data API deshabilitada y permisos anon/authenticated revocados. Probar revocación y aislamiento después de migrar a Supabase. Turnstile_SITE_KEY en Next.js se configura como TURNSTILE_SITE_KEY; solo la clave pública llega al navegador.
 
-## Siguiente fase
-Gestión de solicitudes de cambio y documentos privados. No se asigna ni reserva una unidad al consultar precios.
 ## Flota y pruebas
 Operaciones tiene acceso a /flota para registrar tipos (capacidades en kg y m³) y unidades (placa normalizada única). API: GET/POST /api/v1/fleet/types, GET/POST /api/v1/fleet/vehicles, POST /api/v1/fleet/vehicles/{id}/blocks y GET /api/v1/fleet/availability. Los bloques de calendario se comprueban bajo bloqueo de fila de la unidad, dentro de una transacción. Las unidades inactivas, incompatibles o bloqueadas se excluyen de disponibilidad. Solo datos de prueba en desarrollo.
 
@@ -69,3 +67,11 @@ La PWA usa manifest, iconos e instalación en Android/iOS según navegador; el s
 - Una empresa activa busca con POST /api/v1/quotes/spot-search e inicia solicitud con POST /api/v1/quotes/spot usando opportunityId y details. La búsqueda filtra por ruta, días, capacidad y disponibilidad. El resultado no incluye empresa, código del viaje base, unidad, conductor ni precio. Solicitar o aceptar una oferta no reserva flota.
 - Operaciones registra el importe y condiciones mediante la aprobación comercial existente. La conversión exige aceptación vigente, entrega del viaje base y disponibilidad de la misma unidad. Se bloquean pedido base y unidad dentro de la transacción; se consume una sola alternativa y se retiran las otras del mismo viaje. Queda registro de quién publicó, retiró o convirtió. El piloto utiliza una unidad por pedido Spot, con fechas completas y sin consolidación de cargas ni descuento automático.
 - Aplicar SpotQuoteOpportunities a PostgreSQL de desarrollo. Test-SpotQuoteLocal.ps1 prueba datos privados, ventanas, permisos, precio y dos conversiones simultáneas de la misma unidad con cuentas de prueba. La interfaz Spot se puede conectar por el intermediario del portal cuando se trabaje el frontend.
+
+## Cambios de pedido y documentos privados
+
+Desde el detalle de Seguimiento, el cliente puede pedir un cambio de referencia o dirección antes del recojo. Operaciones puede aprobar, rechazar o pedir información. La aprobación comprueba el estado y el dato original, y guarda el cambio junto con su historial en una sola transacción.
+
+Operaciones carga y revisa archivos PDF, JPEG o PNG de hasta 4 MiB. El cliente solo accede a documentos aprobados que Operaciones compartió con su empresa. El bucket R2 debe ser privado. En producción configurar Documents__Enabled, Documents__R2AccountId, Documents__R2Bucket, Documents__R2AccessKeyId, Documents__R2SecretAccessKey, Documents__ClamAvHost y, si corresponde, Documents__ClamAvPort. Usar credenciales limitadas al bucket y un ClamAV accesible desde la red privada de la API, con firmas actualizadas. Una caída del escáner impide nuevas cargas. El enlace firmado de R2 vence a los tres minutos. Archivar evita emitir enlaces nuevos; los ya emitidos conservan su vigencia hasta que expiren.
+
+Para la prueba local, habilitar Documents__Enabled=true en Development y configurar Documents__LocalRoot fuera del directorio de la aplicación. Ese modo permite probar el flujo sin R2 ni antivirus. Ejecutar apps/api/scripts/Test-OrderRecordsLocal.ps1 con TF_DEV_FIXTURE_PASSWORD y servidores locales activos. Aplicar la migración OrderChangesAndDocuments antes de iniciar la API.

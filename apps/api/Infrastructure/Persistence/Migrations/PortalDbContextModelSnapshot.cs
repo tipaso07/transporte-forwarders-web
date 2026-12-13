@@ -576,6 +576,184 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
                     b.ToTable("identity_users", "tf");
                 });
 
+            modelBuilder.Entity("TransporteForwarders.Api.Modules.OrderRecords.Domain.OrderChange", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Field")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("OriginalValue")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("ProposedValue")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<Guid>("RequestKey")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("RequestedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RequestedBy");
+
+                    b.HasIndex("OrderId", "Field")
+                        .IsUnique()
+                        .HasFilter("\"State\" IN ('pending','needs_info')");
+
+                    b.HasIndex("OrderId", "RequestedBy", "RequestKey")
+                        .IsUnique();
+
+                    b.HasIndex("OrderId", "UpdatedAt", "Id");
+
+                    b.ToTable("order_change_requests", "tf", t =>
+                        {
+                            t.HasCheckConstraint("ck_order_change_field", "\"Field\" IN ('clientReference','pickupAddress','deliveryAddress')");
+
+                            t.HasCheckConstraint("ck_order_change_state", "\"State\" IN ('pending','needs_info','approved','rejected','withdrawn')");
+
+                            t.HasCheckConstraint("ck_order_change_version", "\"Version\" BETWEEN 1 AND 24");
+                        });
+                });
+
+            modelBuilder.Entity("TransporteForwarders.Api.Modules.OrderRecords.Domain.OrderChangeEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)");
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ChangeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("character varying(600)");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorId");
+
+                    b.HasIndex("ChangeId", "Version")
+                        .IsUnique();
+
+                    b.ToTable("order_change_events", "tf");
+                });
+
+            modelBuilder.Entity("TransporteForwarders.Api.Modules.OrderRecords.Domain.OrderDocument", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<int>("SizeBytes")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<Guid>("UploadedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Visibility")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UploadedBy");
+
+                    b.HasIndex("OrderId", "CreatedAt", "Id");
+
+                    b.HasIndex(new[] { "OrderId", "CreatedAt", "Id" }, "IX_order_documents_client_visible")
+                        .HasFilter("\"State\" = 'available' AND \"Visibility\" = 'client'");
+
+                    b.ToTable("order_documents", "tf", t =>
+                        {
+                            t.HasCheckConstraint("ck_order_document_category", "\"Category\" IN ('guide','proof','photo','receipt')");
+
+                            t.HasCheckConstraint("ck_order_document_size", "\"SizeBytes\" BETWEEN 5 AND 4194304");
+
+                            t.HasCheckConstraint("ck_order_document_state", "\"State\" IN ('uploading','quarantined','available','rejected','archived','failed')");
+
+                            t.HasCheckConstraint("ck_order_document_type", "\"ContentType\" IN ('application/pdf','image/jpeg','image/png')");
+
+                            t.HasCheckConstraint("ck_order_document_visibility", "\"Visibility\" IN ('client','internal')");
+                        });
+                });
+
             modelBuilder.Entity("TransporteForwarders.Api.Modules.Quotes.Domain.QuoteRequest", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1171,6 +1349,55 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
                     b.Navigation("Vehicle");
                 });
 
+            modelBuilder.Entity("TransporteForwarders.Api.Modules.OrderRecords.Domain.OrderChange", b =>
+                {
+                    b.HasOne("TransporteForwarders.Api.Modules.Quotes.Domain.TransportOrder", "Order")
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TransporteForwarders.Api.Modules.Identity.Domain.PortalUser", null)
+                        .WithMany()
+                        .HasForeignKey("RequestedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("TransporteForwarders.Api.Modules.OrderRecords.Domain.OrderChangeEvent", b =>
+                {
+                    b.HasOne("TransporteForwarders.Api.Modules.Identity.Domain.PortalUser", null)
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TransporteForwarders.Api.Modules.OrderRecords.Domain.OrderChange", null)
+                        .WithMany("Events")
+                        .HasForeignKey("ChangeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TransporteForwarders.Api.Modules.OrderRecords.Domain.OrderDocument", b =>
+                {
+                    b.HasOne("TransporteForwarders.Api.Modules.Quotes.Domain.TransportOrder", "Order")
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TransporteForwarders.Api.Modules.Identity.Domain.PortalUser", null)
+                        .WithMany()
+                        .HasForeignKey("UploadedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+                });
+
             modelBuilder.Entity("TransporteForwarders.Api.Modules.Quotes.Domain.QuoteRequest", b =>
                 {
                     b.HasOne("TransporteForwarders.Api.Modules.Customers.Domain.Company", "Company")
@@ -1302,6 +1529,11 @@ namespace TransporteForwarders.Api.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("TransporteForwarders.Api.Modules.OrderRecords.Domain.OrderChange", b =>
+                {
+                    b.Navigation("Events");
                 });
 
             modelBuilder.Entity("TransporteForwarders.Api.Modules.Quotes.Domain.QuoteRequest", b =>

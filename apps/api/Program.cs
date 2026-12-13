@@ -13,6 +13,8 @@ using TransporteForwarders.Api.Modules.Fleet.Presentation;
 using TransporteForwarders.Api.Modules.Quotes.Presentation;
 using TransporteForwarders.Api.Modules.Drivers.Presentation;
 using TransporteForwarders.Api.Modules.Dashboard.Presentation;
+using TransporteForwarders.Api.Modules.OrderRecords.Infrastructure;
+using TransporteForwarders.Api.Modules.OrderRecords.Presentation;
 
 var builder = WebApplication.CreateBuilder(args);
 var dev = builder.Environment.IsDevelopment();
@@ -80,10 +82,15 @@ builder.Services.AddAuthorization(o =>
     o.AddPolicy("ManageDrivers", p => p.RequireRole(PortalRoles.Operations, PortalRoles.Administrator));
 });
 builder.Services.AddHttpClient<TurnstileVerifier>(client => client.Timeout = TimeSpan.FromSeconds(8));
+builder.Services.AddSingleton<DocumentStorage>();
+builder.Services.AddSingleton<DocumentScanner>();
 builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = 429;
     o.AddPolicy("quote", http => RateLimitPartition.GetFixedWindowLimiter(http.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "unknown", _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1), QueueLimit = 0, AutoReplenishment = true }));
+    o.AddPolicy("document-upload", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 8, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
     o.AddPolicy("tracking", http => RateLimitPartition.GetFixedWindowLimiter(
         http.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions
         {
@@ -134,6 +141,9 @@ app.MapFleetEndpoints();
 app.MapQuoteEndpoints();
 app.MapDriverEndpoints();
 app.MapDashboardEndpoints();
+var orderRecords = app.MapGroup("/api/v1/order-records/{orderId:guid}").RequireAuthorization().WithTags("OrderRecords");
+OrderChangeEndpoints.Map(orderRecords);
+OrderDocumentEndpoints.Map(orderRecords);
 app.Run();
 
 public partial class Program;
