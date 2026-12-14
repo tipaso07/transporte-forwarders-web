@@ -22,6 +22,7 @@ public static class AuthEndpoints
         group.MapPost("/change-password", ChangePassword).RequireAuthorization().RequireRateLimiting("login");
         group.MapGet("/me", Me).RequireAuthorization();
         StaffMfaEndpoints.Map(group);
+        StaffAccountEndpoints.Map(group);
         PasswordRecoveryEndpoints.Map(group);
         return routes;
     }

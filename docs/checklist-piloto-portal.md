@@ -45,7 +45,8 @@ Se probó la revisión `ad9a51e` con cuentas ficticias, PostgreSQL local, almace
 - [ ] Prioridad 1. Confirmar quién revisará cada hoja, solicitar los datos al equipo y validarlos antes de cargarlos en el portal.
 - [x] Documentar el [alta y reemplazo de MFA y la baja de accesos](procedimiento-mfa-bajas-respaldo.md), con pasos de verificación para clientes y conductores.
 - [x] Ensayar respaldo y restauración de PostgreSQL 18 en una base local separada el 13/12/2026. Coincidieron los datos de 30 tablas y 16 migraciones. La API arrancó sobre la copia, aceptó un código de respaldo una sola vez y rechazó la sesión anterior de un cliente dado de baja y su nuevo inicio de sesión.
-- [ ] Habilitar y ensayar el alta, reemplazo de MFA y baja auditada de cuentas reales de Administración y Operaciones antes del piloto.
+- [x] Implementar y probar en local la baja auditada de Administración y Operaciones en **Intranet → Cuentas internas**. Se rechazaron dos sesiones abiertas de Operaciones, una de Administración, un desafío de MFA pendiente y los nuevos ingresos. El reintento no duplicó la auditoría. Una baja simultánea entre administradores dejó a uno con acceso.
+- [ ] Habilitar el alta y reemplazo de MFA para cuentas reales y ensayar su baja auditada en el entorno aprobado antes del piloto.
 - [ ] Preparar y ensayar el procedimiento de actualización y reversión de la API.
 - [ ] Revisar rendimiento con datos ficticios representativos. Medir tiempos del listado de pedidos, métricas y cotizaciones para tener una referencia antes del despliegue.
 

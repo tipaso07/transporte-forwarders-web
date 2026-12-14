@@ -55,6 +55,7 @@ export default function PortalShell({session,children}:{session:PortalSession;ch
     [base + "/conductores"]: "Conductores",
     [base + "/tarifas"]: "Tarifas",
     [base + "/empresas"]: "Empresas",
+    [base + "/cuentas-internas"]: "Cuentas internas",
     [base + "/empresas/nueva"]: "Registrar empresa",
     "/contrasena": "Cambiar contraseña",
   };
@@ -95,7 +96,7 @@ export default function PortalShell({session,children}:{session:PortalSession;ch
         </>}
         {canOpenWorkspacePage(session, area, "operations") && <>{link("flota", "Flota", "truck")}{link("tarifas", "Tarifas", "quote")}</>}
         {canOpenWorkspacePage(session, area, "staff") && <>{link("conductores", "Conductores", "users")}{link("vencimientos", "Vencimientos", "shield")}</>}
-        {canOpenWorkspacePage(session, area, "administrator") && link("empresas", "Empresas", "company")}
+        {canOpenWorkspacePage(session, area, "administrator") && <>{link("empresas", "Empresas", "company")}{link("cuentas-internas", "Cuentas internas", "users")}</>}
       </nav>
       <div className="appSidebarFoot"><Icon name="shield"/><span>{getRoleLabel(session)}</span></div>
     </aside>
