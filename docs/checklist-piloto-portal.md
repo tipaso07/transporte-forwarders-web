@@ -43,7 +43,10 @@ Se probó la revisión `ad9a51e` con cuentas ficticias, PostgreSQL local, almace
 - [x] Recorrido de punta a punta con el pedido ficticio TF-000042. La cotización estimada pasó por aprobación de Operaciones, aceptación del cliente y conversión al mismo pedido. El conductor registró recojo, tránsito y entrega. El cliente vio los hitos en la extranet y la web pública los mostró con código y clave. Operaciones cargó y liberó un cargo en PDF para el cliente. Se comprobó que la descarga coincide con el archivo original y que otra empresa o una sesión anónima no puede usar el enlace en el entorno local.
 - [x] Preparar el Excel `plantillas-datos-piloto.xlsx`, con hojas para flota, vencimientos de SOAT y revisión técnica, tarifas, empresas y conductores con sus licencias. La guía propone responsables por área y explica cómo revisar registros duplicados, incompletos o con fechas inválidas.
 - [ ] Prioridad 1. Confirmar quién revisará cada hoja, solicitar los datos al equipo y validarlos antes de cargarlos en el portal.
-- [ ] Preparar un procedimiento de alta y reemplazo de MFA, baja de accesos, actualización y reversión de la API. Ensayar respaldo y restauración de PostgreSQL en una base separada.
+- [x] Documentar el [alta y reemplazo de MFA y la baja de accesos](procedimiento-mfa-bajas-respaldo.md), con pasos de verificación para clientes y conductores.
+- [x] Ensayar respaldo y restauración de PostgreSQL 18 en una base local separada el 13/12/2026. Coincidieron los datos de 30 tablas y 16 migraciones. La API arrancó sobre la copia, aceptó un código de respaldo una sola vez y rechazó la sesión anterior de un cliente dado de baja y su nuevo inicio de sesión.
+- [ ] Habilitar y ensayar el alta, reemplazo de MFA y baja auditada de cuentas reales de Administración y Operaciones antes del piloto.
+- [ ] Preparar y ensayar el procedimiento de actualización y reversión de la API.
 - [ ] Revisar rendimiento con datos ficticios representativos. Medir tiempos del listado de pedidos, métricas y cotizaciones para tener una referencia antes del despliegue.
 
 ## Por confirmar con Infraestructura
